@@ -1,0 +1,24 @@
+public enum Reward {
+    SIMPLE(0),
+    CORNERS(1),
+    QUILL(2),
+    INKWELL(3),
+    MANUSCRIPT(4);
+
+    private int value;
+    Reward(int value){
+        this.value=value;
+    }
+    private int value(){return this.value;}
+
+
+    //returns Reward given its value (0 to 4)
+    public static Reward getByValue(int v){
+        for(Reward r: values()){
+            if(r.value()==v){
+                return r;
+            }
+        }
+        return null;
+    }
+}
