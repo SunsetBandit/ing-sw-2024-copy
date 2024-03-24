@@ -1,3 +1,4 @@
+package card;
 public class Card {
     protected int points;
     protected int id;

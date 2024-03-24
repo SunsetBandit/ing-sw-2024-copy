@@ -1,3 +1,4 @@
+package card;
 public enum Reward {
     SIMPLE(0),
     CORNERS(1),

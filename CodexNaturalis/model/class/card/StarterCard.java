@@ -1,3 +1,4 @@
+package card;
 public class StarterCard extends PlayingCard{
     private boolean side;
 

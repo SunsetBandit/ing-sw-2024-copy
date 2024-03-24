@@ -1,3 +1,4 @@
+package card;
 import java.util.ArrayList;
 
 public class PlayingCard extends Card{

@@ -1,3 +1,4 @@
+package card;
 public class ObjectiveCard extends Card{
     private Objective objective;
     private Item item;
