@@ -3,7 +3,7 @@ public enum Objective {
     TwoObjects(0),
     ThreeObjects(1),
     Diagonal(2),
-    LetterL(4);
+    LetterL(3);
 
     private int value;
     Objective(int value){

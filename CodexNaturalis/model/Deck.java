@@ -79,7 +79,6 @@ public class Deck {
                     c.setPoints(s.nextInt());
                     while(!s.hasNextInt()){s.next();}
                     c.setObjective(Objective.getByValue(s.nextInt()));
-                    s.next();
                     c.setItem(Item.getByValue(s.nextInt()));
                     s.nextLine();
                     System.out.println(c.getId());
