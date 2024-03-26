@@ -18,13 +18,22 @@ public class CommonArea {
 
     private ArrayList<Card> commonObjective; // the 2 common objectives.
 
-    CommonArea (){
+    public static void main(String args[]){
 //leggere i deck in ordine: back(8) resource(40) gold (40), starters (12), objective(16)
-this.backDeck= new Deck(8, "resource");
-this.resourceDeck= new Deck(40, "resource");
-this.goldDeck= new Deck (40, "gold");
-this.starterDeck = new Deck(12, "starter");
-this.objectiveDeck= new Deck(16, "objective");
+
+        try(FileInputStream fis = new FileInputStream("CodexNaturalis/db/cardDB.csv");) {
+            Scanner s = new Scanner(fis).useDelimiter(",|\n");
+            System.out.println(s.nextLine());
+            Deck backDeck = new Deck(8, "resource", s);
+            Deck resourceDeck = new Deck(40, "resource", s);
+            Deck goldDeck = new Deck(40, "gold", s);
+            Deck starterDeck = new Deck(12, "starter", s);
+            Deck objectiveDeck = new Deck(16, "objective",s);
+            s.close();
+        }catch(IOException e){
+            throw new RuntimeException();
+        }
+
 
 
     }
@@ -67,4 +76,7 @@ this.objectiveDeck= new Deck(16, "objective");
     public Deck getGoldDeck() {
         return goldDeck;
     }
+
+
+
 }
