@@ -1,5 +1,7 @@
 package model;
 import model.card.*;
+
+import java.io.File;
 import java.util.ArrayList;
 
 public class Deck {
@@ -10,7 +12,9 @@ public class Deck {
         return cards;
     }
 
-    public void setCards(ArrayList<Card> cards) {
-        this.cards = cards;
+    public void setCards(File file) {
+
     }
+
+
 }
