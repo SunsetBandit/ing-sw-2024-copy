@@ -1,4 +1,6 @@
 package model;
+import model.card.*;
+import java.util.ArrayList;
 
 public class CommonArea {
 
