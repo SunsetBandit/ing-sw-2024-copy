@@ -5,9 +5,14 @@ import java.io.*;
 import java.util.ArrayList;
 import java.util.Scanner;
 
+/**
+ *
+ *
+ *
+ */
 public class Deck {
 
-    public Deck(int a, String b) {
+    public Deck(int a, String b, Scanner s) {
 
        switch (b){
             case"resource":
