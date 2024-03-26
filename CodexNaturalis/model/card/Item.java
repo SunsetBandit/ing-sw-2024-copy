@@ -1,4 +1,4 @@
-package card;
+package model.card;
 public enum Item {
     EMPTY(0),
     MUSHROOM(1),

@@ -1,3 +1,3 @@
-package card;
+package model.card;
 public class ResourceCard extends PlayingCard{
 }

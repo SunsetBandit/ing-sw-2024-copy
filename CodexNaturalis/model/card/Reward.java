@@ -1,4 +1,4 @@
-package card;
+package model.card;
 public enum Reward {
     SIMPLE(0),
     CORNERS(1),
