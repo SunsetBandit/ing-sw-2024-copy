@@ -4,16 +4,30 @@ import java.util.ArrayList;
 
 public class CommonArea {
 
-    private Deck goldDeck;
+    private Deck backDeck;  //here we save the back sides of resource and gold card. Not visible to the player
 
-    private Deck objectiveDeck;
+    private Deck starterDeck; //here we save starter cards. Not visible to the player.
 
-    private Deck commonCards;
+    private Deck objectiveDeck; // Not visible to the player.
 
-    private Deck resourceDeck;
+    private Deck resourceDeck; //visible
 
-    private ArrayList<Card> commonObjective;
+    private Deck goldDeck; //visible
 
+    private Deck commonCards;  // the 4 cards shown on the table that a player can draw.
+
+    private ArrayList<Card> commonObjective; // the 2 common objectives.
+
+    CommonArea (){
+//leggere i deck in ordine: back(8) resource(40) gold (40), starters (12), objective(16)
+this.backDeck= new Deck(8, "resource");
+this.resourceDeck= new Deck(40, "resource");
+this.goldDeck= new Deck (40, "gold");
+this.starterDeck = new Deck(12, "starter");
+this.objectiveDeck= new Deck(16, "objective");
+
+
+    }
     public void setResourceDeck(Deck resourceDeck) {
         this.resourceDeck = resourceDeck;
     }
