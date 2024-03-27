@@ -2,6 +2,8 @@ package main.java.model;
 import main.java.model.card.*;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.Scanner;
 
 /**
@@ -128,6 +130,21 @@ public class Deck {
         this.cards = cards;
     }
 
+    public void shuffle(){
+        Collections.shuffle(cards);
+    }
+
+    public Card draw(){
+        return cards.getLast();
+    }
+
+    public Card draw(int index){
+        return cards.get(index);
+    }
+
+    public boolean isEmpty(){
+        return(cards.isEmpty());
+    }
 
 }
 

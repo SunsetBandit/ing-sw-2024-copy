@@ -37,21 +37,6 @@ public class CommonArea {
             throw new RuntimeException();
         }
     }
-    public void setResourceDeck(Deck resourceDeck) {
-        this.resourceDeck = resourceDeck;
-    }
-
-    public void setCommonCards(Deck commonCards) {
-        this.commonCards = commonCards;
-    }
-
-    public void setObjectiveDeck(Deck objectiveDeck) {
-        this.objectiveDeck = objectiveDeck;
-    }
-
-    public void setGoldDeck(Deck goldDeck) {
-        this.goldDeck = goldDeck;
-    }
 
     public ArrayList<Card> getCommonObjective() {
         return commonObjective;
