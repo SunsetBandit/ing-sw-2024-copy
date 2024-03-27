@@ -1,7 +1,6 @@
 package main.java.model;
 import main.java.model.card.*;
 
-import java.io.*;
 import java.util.ArrayList;
 import java.util.Scanner;
 
@@ -31,9 +30,9 @@ public class Deck {
                             c.setCorners(items);
 
                             s.nextLine();
-                            System.out.println(c.getId());
+                            /*System.out.println(c.getId());
                             System.out.println(c.getKingdom());
-                            System.out.println(c.getCorners());
+                            System.out.println(c.getCorners()+"\n");*/
                             this.cards.add(c);
                         }
                     }
@@ -58,11 +57,12 @@ public class Deck {
                     c.setCost(cost);
 
                     s.nextLine();
-                    System.out.println(c.getId());
+                    /*System.out.println(c.getId());
                     System.out.println(c.getKingdom());
                     System.out.println(c.getCorners());
+                    System.out.println(c.getPoints());
                     System.out.println(c.getReward());
-                    System.out.println(c.getCost());
+                    System.out.println(c.getCost()+"\n");*/
                     this.cards.add(c);
                 }
             }
@@ -81,9 +81,9 @@ public class Deck {
                     c.setObjective(Objective.getByValue(s.nextInt()));
                     c.setItem(Item.getByValue(s.nextInt()));
                     s.nextLine();
-                    System.out.println(c.getId());
+                    /*System.out.println(c.getId());
                     System.out.println(c.getObjective());
-                    System.out.println(c.getItem());
+                    System.out.println(c.getItem()+"\n");*/
                     this.cards.add(c);
                 }
             }
@@ -104,9 +104,10 @@ public class Deck {
                     c.setCorners(items);
 
                     s.nextLine();
-                    System.out.println(c.getId());
+
+                   /* System.out.println(c.getId());
                     System.out.println(c.getKingdom());
-                    System.out.println(c.getCorners());
+                    System.out.println(c.getCorners()+"\n");*/
                     this.cards.add(c);
                 }
             }
@@ -126,11 +127,7 @@ public class Deck {
     public void setCards(ArrayList<Card> cards) {
         this.cards = cards;
     }
-    public static void main(String[] args) throws RuntimeException {
 
-
-
-    }
 
 }
 
