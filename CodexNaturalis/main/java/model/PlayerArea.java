@@ -1,5 +1,5 @@
-package model;
-import model.card.*;
+package main.java.model;
+import main.java.model.card.*;
 import java.util.Map;
 
 public class PlayerArea {

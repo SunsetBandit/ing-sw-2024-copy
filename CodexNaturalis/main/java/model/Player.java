@@ -1,5 +1,5 @@
-package model;
-import model.card.Card;
+package main.java.model;
+import main.java.model.card.*;
 import java.util.ArrayList;
 
 public class Player {

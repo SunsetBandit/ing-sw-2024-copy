@@ -1,4 +1,4 @@
-package model.card;
+package main.java.model.card;
 public enum Objective {
     TwoObjects(0),
     ThreeObjects(1),

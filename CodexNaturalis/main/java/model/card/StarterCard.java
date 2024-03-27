@@ -1,4 +1,4 @@
-package model.card;
+package main.java.model.card;
 public class StarterCard extends PlayingCard{
     private boolean side;
 

@@ -1,4 +1,4 @@
-package model.card;
+package main.java.model.card;
 public class Card {
     protected int points;
     protected int id;

@@ -1,4 +1,4 @@
-package model.card;
+package main.java.model.card;
 public enum Reward {
     SIMPLE(0),
     CORNERS(1),

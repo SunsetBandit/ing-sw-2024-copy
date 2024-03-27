@@ -1,6 +1,5 @@
-package model;
-import model.card.*;
-
+package main.java.model;
+import main.java.model.card.*;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.ArrayList;
