@@ -25,7 +25,7 @@ public class CommonArea {
     public static void main(String args[]){
 //leggere i deck in ordine: back(8) resource(40) gold (40), starters (12), objective(16)
 
-        try(FileInputStream fis = new FileInputStream("CodexNaturalis/db/cardDB.csv");) {
+        try(FileInputStream fis = new FileInputStream("CodexNaturalis/main/resources/cardDB.csv");) {
             Scanner s = new Scanner(fis).useDelimiter(",|\n");
             System.out.println(s.nextLine());
             Deck backDeck = new Deck(8, "resource", s);
