@@ -4,11 +4,11 @@ import java.util.Map;
 
 public class PlayerArea {
 
-    private Card[][] field;
+    private PlayingCard[][] field;
 
     private Map<Item,Integer> counter;
 
-    public Card[][] getField() {
+    public PlayingCard[][] getField() {
         return field;
     }
 
@@ -16,7 +16,11 @@ public class PlayerArea {
         return counter;
     }
 
-    public void setField(Card[][] field) {
+    public void setField(PlayingCard[][] field) {
         this.field = field;
+    }
+
+    public PlayerArea(){
+
     }
 }

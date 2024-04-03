@@ -26,7 +26,7 @@ public class CommonArea {
 
         try(FileInputStream fis = new FileInputStream("CodexNaturalis/main/resources/cardDB.csv");) {
             Scanner s = new Scanner(fis).useDelimiter(",|\n");
-            System.out.println(s.nextLine());
+            s.nextLine();
             this.backDeck = new Deck(8, "resource", s);
             this.resourceDeck = new Deck(40, "resource", s);
             this.goldDeck = new Deck(40, "gold", s);

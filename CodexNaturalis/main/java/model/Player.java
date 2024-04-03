@@ -14,9 +14,9 @@ public class Player {
 
     private ArrayList<Card> hand;
 
-    private Card objective;
+    private ObjectiveCard objective;
 
-    public Player player;
+    public Player(){};
 
     public PlayerArea getPlayerArea() {
         return playerArea;
@@ -34,7 +34,7 @@ public class Player {
         return score;
     }
 
-    public Card getObjective() {
+    public ObjectiveCard getObjective() {
         return objective;
     }
 
@@ -62,7 +62,7 @@ public class Player {
         this.color = color;
     }
 
-    public void setObjective(Card objective) {
+    public void setObjective(ObjectiveCard objective) {
         this.objective = objective;
     }
 }
