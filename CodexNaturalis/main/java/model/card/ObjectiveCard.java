@@ -59,15 +59,15 @@ public class ObjectiveCard extends Card {
 
                     case ANIMAL: return ( playerArea.getCounter().get(Item.ANIMAL)%3)*getPoints();
 
-                    case Item.BLOCKED: return Math.min(((Integer)playerArea.getCounter().get(Item.QUILL)),
-                                         Math.min((Integer) playerArea.getCounter().get(Item.INKWELL), ((Integer)playerArea.getCounter().get(Item.MANUSCRIPT))))*getPoints();
+                    case Item.BLOCKED: return Math.min((playerArea.getCounter().get(Item.QUILL)),
+                                         Math.min( playerArea.getCounter().get(Item.INKWELL), (playerArea.getCounter().get(Item.MANUSCRIPT))))*getPoints();
                 }
                 break;
             case Diagonal:
                 return checkDiagonal(playerArea);
 
             case LetterL:
-                return checlLetterL(playerArea);
+                return checkLetterL(playerArea);
 
         }
         return 0;
@@ -79,123 +79,114 @@ public class ObjectiveCard extends Card {
         int found = 0;
         switch (item) {
             case MUSHROOM:
-                for (int i = 2; i < 100; i++) {
-                    for (int j = 0; j < 98; j++) {
-                        if (field[i][j] != null && field [i - 1][j + 1] != null && field [i - 2][j + 2] != null
-                                && field[i][j].getKingdom() == Item.MUSHROOM && field[i - 1][j + 1].getKingdom() == Item.MUSHROOM && field[i - 2][j + 2].getKingdom() == Item.MUSHROOM) {
-                            found++;
-                            field[i][j] = null;
-                            field[i - 1][j + 1] = null;
-                            field[i - 2][j + 2] = null;
-                        }
-                    }
-
-                }
-                return found * getPoints();
-            case PLANT:
                 for (int i = 0; i < 98; i++) {
                     for (int j = 0; j < 98; j++) {
-                        if (field[i][j] != null && field [i + 1][j + 1] != null && field [i + 2][j + 2] != null
-                                && field[i][j].getKingdom() == Item.PLANT && field[i + 1][j + 1].getKingdom() == Item.PLANT && field[i + 2][j + 2].getKingdom() == Item.PLANT) {
+                        if (    field[i][j] != null && field [i + 1][j + 1] != null && field [i + 2][j + 2] != null
+                                && field[i][j].getKingdom() == Item.MUSHROOM && field[i + 1][j + 1].getKingdom() == Item.MUSHROOM && field[i + 2][j + 2].getKingdom() == Item.MUSHROOM) {
                             found++;
                             field[i][j] = null;
                             field[i + 1][j + 1] = null;
                             field[i + 2][j + 2] = null;
                         }
                     }
-
-
+                }
+                return found * getPoints();
+            case PLANT:
+                for (int i = 0; i < 98 ; i++) {
+                    for (int j = 2; j < 100; j++) {
+                        if (    field[i][j] != null && field [i + 1][j - 1] != null && field [i + 2][j - 2] != null
+                                && field[i][j].getKingdom() == Item.PLANT && field[i + 1][j - 1].getKingdom() == Item.PLANT && field[i + 2][j - 2].getKingdom() == Item.PLANT) {
+                            found++;
+                            field[i][j] = null;
+                            field[i + 1][j - 1] = null;
+                            field[i + 2][j - 2] = null;
+                        }
+                    }
                 }
                 return found * getPoints();
             case INSECT:
                 for (int i = 0; i < 98; i++) {
+                    for (int j = 2; j < 100; j++) {
+                        if (    field[i][j] != null && field [i + 1][j - 1] != null && field [i + 2][j - 2] != null
+                                && field[i][j].getKingdom() == Item.INSECT && field[i + 1][j - 1].getKingdom() == Item.INSECT && field[i + 2][j - 2].getKingdom() == Item.INSECT) {
+                            found++;
+                            field[i][j] = null;
+                            field[i + 1][j - 1] = null;
+                            field[i + 2][j - 2] = null;
+                        }
+                    }
+                }
+                return found * getPoints();
+            case ANIMAL:
+                for (int i = 0; i < 98; i++) {
                     for (int j = 0; j < 98; j++) {
-                        if (field[i][j] != null && field [i + 1][j + 1] != null && field [i + 2][j + 2] != null
-                                && field[i][j].getKingdom() == Item.INSECT && field[i + 1][j + 1].getKingdom() == Item.INSECT && field[i + 2][j + 2].getKingdom() == Item.INSECT) {
+                        if (    field[i][j] != null && field [i + 1][j + 1] != null && field [i + 2][j + 2] != null
+                                && field[i][j].getKingdom() == Item.ANIMAL && field[i + 1][j + 1].getKingdom() == Item.ANIMAL && field[i + 2][j + 2].getKingdom() == Item.ANIMAL) {
                             found++;
                             field[i][j] = null;
                             field[i + 1][j + 1] = null;
                             field[i + 2][j + 2] = null;
                         }
                     }
-
                 }
                 return found * getPoints();
-            case ANIMAL:
-                for (int i = 2; i < 100; i++) {
-                    for (int j = 0; j < 98; j++) {
-                        if (field[i][j] != null && field [i - 1][j + 1] != null && field [i - 2][j + 2] != null
-                                && field[i][j].getKingdom() == Item.ANIMAL && field[i - 1][j + 1].getKingdom() == Item.ANIMAL && field[i - 2][j + 2].getKingdom() == Item.ANIMAL) {
-                            found++;
-                            field[i][j] = null;
-                            field[i - 1][j + 1] = null;
-                            field[i - 2][j + 2] = null;
-                        }
-                    }
-
-                }
-                return found * getPoints();
-
         }
-
         return 0;
     }
-    private int checlLetterL(PlayerArea playerArea){
+    private int checkLetterL(PlayerArea playerArea){
         PlayingCard[][] field = playerArea.getField();
         ArrayList<Integer> checked = new ArrayList<>();
         int i, found = 0;
         switch (item) {
             case MUSHROOM:
-                for (i = 0; i < 97; i++) {
-                    for (int j = 0; j < 99; j++) {
-                        if (field[i][j] != null && field [i + 2][j] != null && field [i + 3][j + 1] != null &&
-                                field[i][j].getKingdom() == Item.MUSHROOM && field[i + 2][j].getKingdom() == Item.MUSHROOM && field[i + 3][j + 1].getKingdom() == Item.PLANT) {
+                for (i = 0; i < 99; i++) {
+                    for (int j = 3; j < 100; j++) {
+                        if (    field[i][j] != null && field [i][j - 2] != null && field [i + 1][j - 3] != null &&
+                                field[i][j].getKingdom() == Item.MUSHROOM && field[i][j - 2].getKingdom() == Item.MUSHROOM && field[i + 1][j - 3].getKingdom() == Item.PLANT) {
                             found++;
                             field[i][j] = null;
-                            field[i + 2][j] = null;
-                            field[i + 3][j + 1] = null;
+                            field[i][j - 2] = null;
+                            field[i + 1][j - 3] = null;
                         }
                     }
-
                 }
                 return found * getPoints();
             case PLANT:
-                for ( i = 3; i < 100; i++) {
-                    for (int j = 0; j < 99; j++) {
-                        if (field[i][j] != null && field [i - 1][j + 1] != null && field [i - 2][j + 1] != null
-                                && field[i][j].getKingdom() == Item.INSECT && field[i - 1][j + 1].getKingdom() == Item.PLANT && field[i - 2][j + 1].getKingdom() == Item.PLANT) {
+                for ( i = 0; i < 100; i++) {
+                    for (int j = 0; j < 97; j++) {
+                        if (field[i][j] != null && field [i + 1][j + 1] != null && field [i + 1][j + 3] != null
+                                && field[i][j].getKingdom() == Item.INSECT && field[i + 1][j + 1].getKingdom() == Item.PLANT && field[i + 1][j + 3].getKingdom() == Item.PLANT) {
                             found++;
                             field[i][j] = null;
-                            field[i - 1][j + 1] = null;
-                            field[i - 2][j + 1] = null;
+                            field[i + 1][j + 1] = null;
+                            field[i + 1][j + 3] = null;
                         }
                     }
-
-
                 }
                 return found * getPoints();
             case ANIMAL:
-                for (i = 3; i < 100; i++) {
-                    for (int j = 0; j < 99; j++) {
-                        if (field[i][j] != null && field [i - 2][j] != null && field [i - 3][j + 1] != null
-                                && field[i][j].getKingdom() == Item.ANIMAL && field[i + 2][j].getKingdom() == Item.ANIMAL && field[i + 3][j + 1].getKingdom() == Item.MUSHROOM) {
+                for (i = 0; i < 99; i++) {
+                    for (int j = 0; j < 97; j++) {
+                        if (    field[i][j] != null && field [i][j + 2] != null && field [i + 1][j + 3] != null
+                                && field[i][j].getKingdom() == Item.ANIMAL && field[i][j + 2].getKingdom() == Item.ANIMAL && field[i + 1][j + 3].getKingdom() == Item.MUSHROOM) {
                             found++;
                             field[i][j] = null;
-                            field[i + 2][j] = null ;
-                            field[i + 3][j + 1] = null;
+                            field[i][j + 2] = null ;
+                            field[i + 1][j + 3] = null;
                         }
                     }
 
                 }
                 return found * getPoints();
             case INSECT:
-                for (i = 0; i < 97; i++) {
-                    for (int j = 0; j < 99; j++) {
-                        if (field[i][j] != null && field[i][j].getKingdom() == Item.ANIMAL && field[i + 1][j + 1].getKingdom() == Item.INSECT && field[i + 3][j + 1].getKingdom() == Item.INSECT) {
+                for (i = 0; i < 99; i++) {
+                    for (int j = 3; j < 97; j++) {
+                        if (    field[i][j] != null && field [i + 1][j - 1] != null && field [i + 1][j - 3] != null
+                                && field[i][j].getKingdom() == Item.ANIMAL && field[i + 1][j - 1].getKingdom() == Item.INSECT && field[i + 1][j - 3].getKingdom() == Item.INSECT) {
                             found++;
                             field[i][j] = null;
-                            field[i + 1][j + 1] = null;
-                            field[i + 3][j + 1] = null;
+                            field[i + 1][j - 1] = null;
+                            field[i + 1][j - 3] = null;
                         }
                     }
 

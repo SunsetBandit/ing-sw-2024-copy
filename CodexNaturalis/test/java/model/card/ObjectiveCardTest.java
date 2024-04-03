@@ -3,13 +3,14 @@ package test.java.model.card;
 import main.java.model.CommonArea;
 import main.java.model.Player;
 import main.java.model.PlayerArea;
+import main.java.model.card.Item;
 import main.java.model.card.ObjectiveCard;
 import main.java.model.card.PlayingCard;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-
-import static org.junit.jupiter.api.Assertions.*;
+import java.util.Collection;
+import java.util.Map;
+import java.util.Set;
 
 public class ObjectiveCardTest {
 
@@ -17,38 +18,41 @@ public class ObjectiveCardTest {
     Player giacomo;
 
     void setUp() {
+
         CommonArea commonArea = new CommonArea();
 
         giacomo= new Player();
 
         giacomo.setPlayerArea(new PlayerArea());
+        PlayerArea pa = giacomo.getPlayerArea();
+        giacomo.setObjective((ObjectiveCard) commonArea.getObjectiveDeck().draw(8));
 
-        giacomo.setObjective((ObjectiveCard) commonArea.getObjectiveDeck().draw(0));
         System.out.println(giacomo.getObjective().getObjective());
         System.out.println(giacomo.getObjective().getItem());
 
 
         PlayingCard[][] matrice = new PlayingCard[100][100];
 
-        /* for (int i = 50; i < 100; i++) {
-                    for (int j = 50; j < 100; j++) {
-                        matrice[i][j] = (PlayingCard) commonArea.getResourceDeck().draw(0);
-                matrice[i][j] = (PlayingCard) commonArea.getResourceDeck().draw(0);
-                matrice[i][j] = (PlayingCard) commonArea.getResourceDeck().draw(0);
+         /*for (int i = 0; i < 100; i++) {
+                    for (int j = 0; j < 100; j++) {
+                        matrice[i][j] = (PlayingCard) commonArea.getResourceDeck().draw(18);
                }
-            }*/
-        matrice[10][10] = (PlayingCard) commonArea.getResourceDeck().draw(0);
-        matrice[9][11] = (PlayingCard) commonArea.getResourceDeck().draw(0);
-        matrice[8][12] = (PlayingCard) commonArea.getResourceDeck().draw(0);
-        matrice[7][13] = (PlayingCard) commonArea.getResourceDeck().draw(0);
-        matrice[6][14] = (PlayingCard) commonArea.getResourceDeck().draw(0);
-        matrice[5][15] = (PlayingCard) commonArea.getResourceDeck().draw(0);
+           }*/
+
+        //letterL OK: mushroom, animal, insect, plant
+        //diagonal ok: plant, insect, mushroom, animal
+        //count:
+
+
+        matrice[5][5] = (PlayingCard) commonArea.getResourceDeck().draw(21);
+        matrice[6][6] = (PlayingCard) commonArea.getResourceDeck().draw(21);
+        matrice[7][7] = (PlayingCard) commonArea.getResourceDeck().draw(21);
+        //matrice[13][13] = (PlayingCard) commonArea.getResourceDeck().draw(1);
+        //matrice[14][14] = (PlayingCard) commonArea.getResourceDeck().draw(1);
+        //matrice[15][15] = (PlayingCard) commonArea.getResourceDeck().draw(1);
         giacomo.getPlayerArea().setField(matrice);
     }
 
-
-
-    @org.junit.jupiter.api.Test
 
     @Test
     public void checkScore() {
