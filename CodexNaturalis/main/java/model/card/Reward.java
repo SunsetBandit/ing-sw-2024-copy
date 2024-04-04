@@ -6,7 +6,7 @@ public enum Reward {
     INKWELL(3),
     MANUSCRIPT(4);
 
-    private int value;
+    private final int value;
     Reward(int value){
         this.value=value;
     }

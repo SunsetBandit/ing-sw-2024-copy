@@ -1,17 +1,13 @@
-package main.java.model;
+package main.java.model.game;
 import main.java.model.card.*;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.Scanner;
 
-/**
- *
- *
- *
- */
 public class Deck {
+
+    protected ArrayList<Card> cards = new ArrayList<>();
 
     public Deck(int a, String b, Scanner s) {
 
@@ -117,10 +113,7 @@ public class Deck {
             default:
             }
 
-        }
-
-
-    protected ArrayList<Card> cards = new ArrayList<>();
+    }
 
     public ArrayList<Card> getCards() {
         return cards;
