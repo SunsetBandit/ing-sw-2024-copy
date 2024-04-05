@@ -9,10 +9,12 @@ public class PlayableCard{
      * Default face of the card is faceup.
      */
     private PlayingCard card;
+
     /**
      * The facedown of the card.
      */
     private PlayingCard cardFaceDown;
+
     /**
      * the face choosed to place in the grid.
      */
@@ -23,6 +25,10 @@ public class PlayableCard{
      */
     private PlacementCard placement;
 
+    /*
+     * Refers to an index or counter that tracks the order or sequence of cards.
+    private Integer sequenceIndex;
+     */
     public PlayableCard(PlayingCard cardToMakePlayable){
         card = cardToMakePlayable;
     }
@@ -46,6 +52,18 @@ public class PlayableCard{
         cardFaceDown = cardFaceDownToMakePlayable;
         face = faceOfTheCard;
         placement = placementOfTheCard;
+    }
+
+    public FaceCard getFace() {
+        return face;
+    }
+
+    public PlayingCard getCardFaceDown() {
+        return cardFaceDown;
+    }
+
+    public PlayingCard getCard() {
+        return card;
     }
 
     public PlacementCard getPlacement() {

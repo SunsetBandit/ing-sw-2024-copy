@@ -30,16 +30,10 @@ public class PlayerArea {
         int halfY = gridOfCards.getHeight() % 2 == 0 ? (gridOfCards.getHeight()/2)-1 : (gridOfCards.getHeight()/2);
         if(gridOfCards.getCard(new PlacementCard(halfX,halfY)) != null)
             throw new RuntimeException("StarterCard is placed yet.");
-        PlayingCard retroStarterCard = null;
-        if(face == FaceCard.FACEDOWN) {
-            retroStarterCard = commonArea.getFaceDownOfTheStarterCard(starterCard);
-            if(retroStarterCard==null)
-                throw new RuntimeException("No found facedown associated to the card.");
-        }
         gridOfCards.putCard(
                 new PlayableCard(
                         starterCard,
-                        retroStarterCard,
+                        commonArea.getFaceDownOfTheStarterCard(starterCard),
                         face,
                         new PlacementCard(halfX, halfY))
         );

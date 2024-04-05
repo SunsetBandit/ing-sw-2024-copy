@@ -2,7 +2,6 @@ package main.java.model.player;
 import main.java.model.game.Color;
 import main.java.model.card.*;
 import main.java.model.game.Game;
-import main.java.model.player.playarea.Hand;
 import main.java.model.player.playarea.PlayableCard;
 import main.java.model.player.playarea.PlayerArea;
 

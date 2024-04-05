@@ -1,23 +1,33 @@
 package main.java.model.player.playarea;
 
 import main.java.model.card.Item;
+import main.java.model.card.StarterCard;
 
 import java.util.HashMap;
 import java.util.Map;
 
 public class PlayableGrid {
+
     /**
      * Max width of the grid.
      */
     private final Integer width;
+
     /**
      * Max height of the grid.
      */
     private final Integer height;
+
     /**
      * The grid to place the cards of the player.
      */
     private final PlayableCard[][] grid;
+
+    /**
+     * The origin of the grid;
+     */
+    private PlayableCard origin;
+
     /**
      * Counter that tracks each item in the card grid.
      */
@@ -50,13 +60,15 @@ public class PlayableGrid {
         if(grid[card.getPlacement().getpositionX()][card.getPlacement().getpositionY()] != null){
             throw new RuntimeException("There is this card" +
                     "["+
-                    grid[card.getPlacement().getpositionX()][card.getPlacement().getpositionY()].toString()+
+                    grid[card.getPlacement().getpositionX()][card.getPlacement().getpositionY()]+
                     "] " +
                     "in the same place["+
-                    card.getPlacement().toString()+
+                    card.getPlacement()+
                     "] to set new one.");
         }else {
             grid[card.getPlacement().getpositionX()][card.getPlacement().getpositionY()] = card;
+            if (card.getCard() instanceof StarterCard)
+                origin = card;
         }
     }
 
@@ -79,6 +91,15 @@ public class PlayableGrid {
     }
 
     public PlayableCard[][] getGrid() {
-        return grid;
+        // Return a copy of the grid to avoid unexpected modification on original grid.
+        PlayableCard[][] gridCopy = new PlayableCard[grid.length][];
+        for (int i = 0; i < grid.length; i++) {
+            gridCopy[i] = grid[i].clone();
+        }
+        return gridCopy;
+    }
+
+    public PlayableCard getOrigin() {
+        return origin;
     }
 }

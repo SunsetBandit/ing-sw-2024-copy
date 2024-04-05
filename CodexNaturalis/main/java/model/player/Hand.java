@@ -1,4 +1,4 @@
-package main.java.model.player.playarea;
+package main.java.model.player;
 
 import main.java.model.card.Card;
 
