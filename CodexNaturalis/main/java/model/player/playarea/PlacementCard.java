@@ -1,19 +1,19 @@
 package main.java.model.player.playarea;
 
 public class PlacementCard {
-    final private Integer expectedPositionX;
-    final private Integer expectedPositionY;
+    private final Integer positionX;
+    private final Integer positionY;
 
     public PlacementCard(Integer positionX, Integer positionY){
-        this.expectedPositionX = positionX;
-        this.expectedPositionY = positionY;
+        this.positionX = positionX;
+        this.positionY = positionY;
     }
 
-    public Integer getExpectedPositionX() {
-        return expectedPositionX;
+    public Integer getpositionX() {
+        return positionX;
     }
 
-    public Integer getExpectedPositionY() {
-        return expectedPositionY;
+    public Integer getpositionY() {
+        return positionY;
     }
 }

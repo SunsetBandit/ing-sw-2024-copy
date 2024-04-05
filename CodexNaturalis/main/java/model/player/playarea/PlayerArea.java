@@ -2,100 +2,103 @@ package main.java.model.player.playarea;
 import main.java.model.card.*;
 import main.java.model.game.CommonArea;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 public class PlayerArea {
-    /**
-     * Max width of the grid.
-     */
-    static public Integer width = 3;
-    /**
-     * Max height of the grid.
-     */
-    static public Integer height = 3;
-    /**
-     * The grid to place the cards of the player.
-     */
-    private PlayingCard[][] gridOfCards;
-    /**
-     * Counter that tracks each item in the card grid.
-     */
-    private Map<Item,Integer> counterItem;
 
-    PlayerArea(){
-        this.gridOfCards = new PlayingCard[PlayerArea.width][PlayerArea.height];
-        this.initializeCounterItem();
-    }
+    PlayableGrid gridOfCards;
+    CommonArea commonArea;
 
-    private void initializeCounterItem(){
-        this.counterItem = new HashMap<>();
-        for(Item item:Item.values()) {
-            this.counterItem.put(item,0);
-        }
-    }
-
-    private void updateCounterItem(Item item){
-        Integer counter = this.counterItem.get(item);
-        this.counterItem.put(item,counter++);
+    public PlayerArea(Integer maximumWidthOfTheGrid,Integer maximumHeightOfTheGrid,
+                      CommonArea commonArea){
+        gridOfCards = new PlayableGrid(maximumWidthOfTheGrid,maximumHeightOfTheGrid);
+        this.commonArea = commonArea;
     }
 
     /**
      * @param starterCard The StarterCard to place at the beginning of a game
+     * @param face Face of the card to place.
      * @throws RuntimeException Throws if the StarterCard is placed yet.
      */
-    private void placeStarterCard(StarterCard starterCard) throws RuntimeException{
+    private void placeStarterCard(StarterCard starterCard, FaceCard face) throws RuntimeException{
         /*
         * halfX and halfY are defined in 2 ways because the values of the grid
         * might be even or odd. And with the natural casting by division in int
         * we lose an increment.
         * */
-        int halfX = PlayerArea.width % 2 == 0 ? (PlayerArea.width/2)-1 : (PlayerArea.width/2);
-        int halfY = PlayerArea.height % 2 == 0 ? (PlayerArea.height/2)-1 : (PlayerArea.height/2);
-        if(this.gridOfCards[halfX][halfY] != null)
+        int halfX = gridOfCards.getWidth() % 2 == 0 ? (gridOfCards.getWidth()/2)-1 : (gridOfCards.getWidth()/2);
+        int halfY = gridOfCards.getHeight() % 2 == 0 ? (gridOfCards.getHeight()/2)-1 : (gridOfCards.getHeight()/2);
+        if(gridOfCards.getCard(new PlacementCard(halfX,halfY)) != null)
             throw new RuntimeException("StarterCard is placed yet.");
-        this.gridOfCards[halfX][halfY]  = starterCard;
+        PlayingCard retroStarterCard = null;
+        if(face == FaceCard.FACEDOWN) {
+            retroStarterCard = commonArea.getFaceDownOfTheStarterCard(starterCard);
+            if(retroStarterCard==null)
+                throw new RuntimeException("No found facedown of the StarterCard card.");
+        }
+        gridOfCards.putCard(
+                new PlayableCard(
+                        starterCard,
+                        retroStarterCard,
+                        face,
+                        new PlacementCard(halfX, halfY))
+        );
     }
 
     /**
      * @param cardToPlace The card to place.
-     * @param placeOfCard Which placement of the card in the grid.
-     * @param faceToPlace Faceup or Facedown.
      * @throws RuntimeException Throws if a PlayingCard is placed yet in the placement defined.
      */
-    private void placeCard(PlayingCard cardToPlace, PlacementCard placeOfCard, boolean faceToPlace) throws RuntimeException{
-        if(placeOfCard.getExpectedPositionX() < PlayerArea.width || placeOfCard.getExpectedPositionY() < PlayerArea.height) {
-            if (this.gridOfCards[placeOfCard.getExpectedPositionX()][placeOfCard.getExpectedPositionY()] != null)
+    private void placeCard(PlayableCard cardToPlace) throws RuntimeException{
+        if(cardToPlace.getPlacement().getpositionX() < gridOfCards.getWidth() &&
+                cardToPlace.getPlacement().getpositionY() < gridOfCards.getHeight()) {
+            if (gridOfCards.getCard(cardToPlace.getPlacement()) != null)
                 throw new RuntimeException("A PlayingCard is placed yet.");
-            this.gridOfCards[placeOfCard.getExpectedPositionX()][placeOfCard.getExpectedPositionY()]
-                    = cardToPlace;
+            gridOfCards.putCard(cardToPlace);
         }else
             throw new RuntimeException("Impossible to place card because the position is out of bound.");
     }
 
     private void showGrid(){
-        for(int x=0;x<=PlayerArea.width-1;x++){
+        for(int x=0;x<=gridOfCards.getWidth()-1;x++){
             System.out.println("\n----------------");
-            for(int y=0;y<=PlayerArea.height-1;y++) {
-                if(this.gridOfCards[x][y] == null)
+            for(int y=0;y<=gridOfCards.getHeight()-1;y++) {
+                if(gridOfCards.getCard(new PlacementCard(x,y)) == null)
                     System.out.print("<>");
                 else
-                    System.out.print("<"+this.gridOfCards[x][y].toString()+">");
+                    System.out.print("<"+gridOfCards.getCard(new PlacementCard(x,y)).toString()+">");
             }
         }
     }
 
     public static void main(String[] args) {
-        PlayerArea playerArea = new PlayerArea();
         try {
             CommonArea commonArea = new CommonArea(2,2,2,
                     "main/resources/cardDB.csv");
-            playerArea.placeStarterCard((StarterCard) commonArea.drawFromStarterDeck());
-            playerArea.placeCard((PlayingCard) commonArea.drawCardFromResourceDeck(),
-                    new PlacementCard(0,1),true);
+            Scanner input = new Scanner(System.in);
+            String flag = null;
+            ArrayList<PlayingCard> list= new ArrayList<>();
+            PlayingCard c;
+            do {
+                c = commonArea.drawFromStarterDeck();
+                if(c != null) {
+                    System.out.println(c);
+                    System.out.println(commonArea.getFaceDownOfTheStarterCard(c));
+                    list.add(c);
+                    System.out.println("Continue? y or n:");
+                    flag = input.nextLine();
+                }
+                else{
+                    System.out.println("Deck empty");
+                }
+            }
+            while(Objects.equals(flag, "y") && !Objects.equals(c, null));
+            for(PlayingCard card:list){
+                System.out.println("------------");
+                System.out.println(card);
+            }
         }catch (RuntimeException exception) {
             System.out.println(exception.getMessage());
         }
-        playerArea.showGrid();
     }
 }

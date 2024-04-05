@@ -1,6 +1,5 @@
 package main.java.model.game;
 import main.java.model.card.*;
-import main.java.model.player.Player;
 
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -16,33 +15,38 @@ public class CommonArea {
     private ArrayList<ResourceCard> commonResourceCards;
     private ArrayList<GoldCard> commonGoldCards;
     private ArrayList<ObjectiveCard> commonObjectiveCards;
-    private Deck backDeck;
-    private Deck starterDeck;
-    private Deck objectiveDeck;
-    private Deck resourceDeck;
-    private Deck goldDeck;
+    private DeckFromCSV<PlayingCard> starterDeckFromCSV;
+    private DeckFromCSV<ObjectiveCard> objectiveDeckFromCSV;
+    private DeckFromCSV<PlayingCard> resourceDeckFromCSV;
+    private DeckFromCSV<PlayingCard> goldDeckFromCSV;
+    private DeckFromCSV<PlayingCard> backResourceDeckFromCSV;
+    private DeckFromCSV<PlayingCard> backGoldDeckFromCSV;
+    private DeckFromCSV<PlayingCard> backStarterDeckFromCSV;
 
     private void shuffleAllDecks(){
-        starterDeck.shuffle();
-        objectiveDeck.shuffle();
-        resourceDeck.shuffle();
-        goldDeck.shuffle();
+        starterDeckFromCSV.shuffle();
+        objectiveDeckFromCSV.shuffle();
+        resourceDeckFromCSV.shuffle();
+        goldDeckFromCSV.shuffle();
     }
     
     private void initializeDecksFromCSV(String pathOfCSVFile) throws IOException{
         //leggere i deck in ordine: back(8) resource(40) gold (40), starters (12), objective(16)
 
         try(FileInputStream fis = new FileInputStream(pathOfCSVFile);) {
-            Scanner s = new Scanner(fis).useDelimiter(",|\n");
-            s.nextLine();
-            this.backDeck = new Deck(8, "resource", s);
-            this.resourceDeck = new Deck(40, "resource", s);
-            this.goldDeck = new Deck(40, "gold", s);
-            this.starterDeck = new Deck(12, "starter", s);
-            this.objectiveDeck = new Deck(16, "objective",s);
-            s.close();
+            Scanner scannerOfCSVFile = new Scanner(fis).useDelimiter(",|\n");
+            scannerOfCSVFile.nextLine();
+            backResourceDeckFromCSV = new DeckFromCSV(new ArrayList<PlayingCard>(),4, "resource", scannerOfCSVFile);
+            backGoldDeckFromCSV = new DeckFromCSV(new ArrayList<PlayingCard>(),4, "resource", scannerOfCSVFile);
+            resourceDeckFromCSV = new DeckFromCSV(new ArrayList<PlayingCard>(),40, "resource", scannerOfCSVFile);
+            goldDeckFromCSV = new DeckFromCSV(new ArrayList<PlayingCard>(),40, "gold", scannerOfCSVFile);
+            starterDeckFromCSV = new DeckFromCSV(new ArrayList<PlayingCard>(),6, "starter", scannerOfCSVFile);
+            backStarterDeckFromCSV = new DeckFromCSV(new ArrayList<PlayingCard>(),6, "starter", scannerOfCSVFile);
+            objectiveDeckFromCSV = new DeckFromCSV(new ArrayList<ObjectiveCard>(),16, "objective",scannerOfCSVFile);
+            scannerOfCSVFile.close();
         }
     }
+
     public CommonArea(int maximumCommonResourceCards,
                       int maximumCommonGoldCards,
                       int maximumCommonObjectiveCards,
@@ -59,49 +63,47 @@ public class CommonArea {
     }
 
     private boolean addResourceCardToCommonResourceCards(ResourceCard card){
-        if(this.commonResourceCards.toArray().length<this.maximumcommonResourceCards){
-            this.commonResourceCards.add(card);
+        if(commonResourceCards.toArray().length<maximumcommonResourceCards){
+            commonResourceCards.add(card);
             return true;
         }
         return false;
     }
     private boolean addGoldCardToCommonGoldCards(GoldCard card){
-        if(this.commonGoldCards.toArray().length<this.maximumCommonGoldCards){
-            this.commonGoldCards.add(card);
+        if(commonGoldCards.toArray().length<maximumCommonGoldCards){
+            commonGoldCards.add(card);
             return true;
         }
         return false;
     }
 
     private boolean addObjectiveCardToCommonObjectiveCards(ObjectiveCard card){
-        if(this.commonObjectiveCards.toArray().length<this.maximumCommonObjectiveCards){
-            this.commonObjectiveCards.add(card);
+        if(commonObjectiveCards.toArray().length<maximumCommonObjectiveCards){
+            commonObjectiveCards.add(card);
             return true;
         }
         return false;
     }
 
     public PlayingCard drawCardFromResourceDeck(){
-        return (PlayingCard) resourceDeck.draw();
+        return (PlayingCard) resourceDeckFromCSV.draw();
     }
     public PlayingCard drawFromCardGoldDeck(){
-        return (PlayingCard) goldDeck.draw();
+        return (PlayingCard) goldDeckFromCSV.draw();
     }
-
     public ObjectiveCard drawFromObjectiveDeck(){
-        return (ObjectiveCard) objectiveDeck.draw();
+        return (ObjectiveCard) objectiveDeckFromCSV.draw();
     }
-    
-    public PlayingCard drawFromStarterDeck(){
-        return (PlayingCard) starterDeck.draw();
-    }
-    public List<Card> getCommonResourceCards() {
-        return Collections.unmodifiableList(new ArrayList<>(commonResourceCards));
-    }
+    public PlayingCard drawFromStarterDeck(){return (PlayingCard) starterDeckFromCSV.draw();}
+    public PlayingCard getFaceDownOfTheResourceCard(PlayingCard card){ return backResourceDeckFromCSV.getFaceDownOfTheCard(card); }
+    public PlayingCard getFaceDownOfTheGoldCard(PlayingCard card){ return backGoldDeckFromCSV.getFaceDownOfTheCard(card); }
+    public PlayingCard getFaceDownOfTheStarterCard(PlayingCard card){ return backStarterDeckFromCSV.getFaceDownOfTheStarterCard(card); }
+    public List<Card> getCommonResourceCards() {return Collections.unmodifiableList(new ArrayList<>(commonResourceCards));}
     public List<Card> getCommonGoldCards() {
         return Collections.unmodifiableList(new ArrayList<>(commonGoldCards));
     }
-    public List<Card> getCommonObjectiveCards() {
-        return Collections.unmodifiableList(new ArrayList<>(commonObjectiveCards));
-    }
+    public List<Card> getCommonObjectiveCards() {return Collections.unmodifiableList(new ArrayList<>(commonObjectiveCards));}
+    public void shuffleResourceDesk(){resourceDeckFromCSV.shuffle();}
+    public void shuffleGoldDesk(){goldDeckFromCSV.shuffle();}
+    public void shufflestarterDesk(){starterDeckFromCSV.shuffle();}
 }
