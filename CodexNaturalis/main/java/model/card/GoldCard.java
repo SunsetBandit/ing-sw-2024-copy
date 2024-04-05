@@ -20,6 +20,4 @@ public class GoldCard extends PlayingCard{
     public void setCost(ArrayList<Item> cost) {
         this.cost = cost;
     }
-
-
 }
