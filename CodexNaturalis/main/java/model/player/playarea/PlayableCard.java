@@ -23,9 +23,12 @@ public class PlayableCard{
      */
     private PlacementCard placement;
 
-    public PlayableCard(PlayingCard cardToMakePlayable, PlayingCard cardFaceDownToMakePlayable){
+    public PlayableCard(PlayingCard cardToMakePlayable){
         card = cardToMakePlayable;
-        cardFaceDown = cardFaceDownToMakePlayable;
+    }
+
+    public PlayableCard(PlayingCard cardToMakePlayable, PlacementCard placementOfTheCard){
+        card = cardToMakePlayable;
     }
 
     public PlayableCard(PlayingCard cardToMakePlayable,

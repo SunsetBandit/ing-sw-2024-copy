@@ -34,7 +34,7 @@ public class PlayerArea {
         if(face == FaceCard.FACEDOWN) {
             retroStarterCard = commonArea.getFaceDownOfTheStarterCard(starterCard);
             if(retroStarterCard==null)
-                throw new RuntimeException("No found facedown of the StarterCard card.");
+                throw new RuntimeException("No found facedown associated to the card.");
         }
         gridOfCards.putCard(
                 new PlayableCard(
