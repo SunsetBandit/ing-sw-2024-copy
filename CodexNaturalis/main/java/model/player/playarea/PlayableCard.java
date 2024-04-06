@@ -35,6 +35,7 @@ public class PlayableCard{
 
     public PlayableCard(PlayingCard cardToMakePlayable, PlacementCard placementOfTheCard){
         card = cardToMakePlayable;
+        placement = placementOfTheCard;
     }
 
     public PlayableCard(PlayingCard cardToMakePlayable,
@@ -76,5 +77,15 @@ public class PlayableCard{
 
     public void setPlacement(PlacementCard placementToDefine) {
         placement = placementToDefine;
+    }
+
+    @Override
+    public String toString() {
+        return "PlayableCard{" +
+                "card=" + card +
+                ", cardFaceDown=" + cardFaceDown +
+                ", face=" + face +
+                ", placement=" + placement +
+                '}';
     }
 }

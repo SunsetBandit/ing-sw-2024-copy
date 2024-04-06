@@ -1,5 +1,9 @@
 package main.java.model.player.playarea;
 
+import main.java.model.card.Item;
+
+import java.util.ArrayList;
+
 public class VerifierPlacement {
 
     public boolean isAForbiddenPlace(PlacementCard origin,PlacementCard destination){
@@ -32,7 +36,7 @@ public class VerifierPlacement {
                 destination.getpositionY() - origin.getpositionY()
         );
         /*
-         *Check if the position is beneath one the bisector.
+         *Check if the position is in one of the 4 triangles.
          * */
         if((destinationRelativeFromOrigin.getpositionY()<destinationRelativeFromOrigin.getpositionX())&&
                 (destinationRelativeFromOrigin.getpositionY()>(-1)*destinationRelativeFromOrigin.getpositionX())){
@@ -58,30 +62,54 @@ public class VerifierPlacement {
     }
 
     private boolean isForbiddenPlaceX(PlacementCard destination){
-        return ((destination.getpositionX() % 2) == 0) ? ((destination.getpositionY() % 2) != 0) : ((destination.getpositionY() % 2) == 0);
+        return ((destination.getpositionX() % 2) == 0) == ((destination.getpositionY() % 2) != 0);
     }
     private boolean isForbiddenPlaceY(PlacementCard destination){
-        return ((destination.getpositionY() % 2) == 0) ? ((destination.getpositionX() % 2) != 0) : ((destination.getpositionX() % 2) == 0);
+        return ((destination.getpositionY() % 2) == 0) == ((destination.getpositionX() % 2) != 0);
     }
-    public boolean isEnableToPlaceACard(PlayableGrid grid, PlacementCard placement){
-        if(this.isAForbiddenPlace(grid.getOrigin().getPlacement(),placement)){
-            /*
-            * TO DO: verify the nearby cards. And check the criteria to place.
-            * */
+
+    public boolean isEnableToPlaceACard(PlayableGrid grid, PlayableCard card){
+        boolean isEnable = !this.isAForbiddenPlace(grid.getOrigin().getPlacement(),card.getPlacement());
+        /*
+         * TO DO: verify the nearby cards. And check the criteria to place.
+         * */
+        return isEnable;
+    }
+
+    public boolean isCardPlaceable(PlayableCard[] subGrid, PlayableCard card){
+        boolean placeable = true;
+        for(int positionCardRelativeCardToPlace=0;
+            (positionCardRelativeCardToPlace<subGrid.length)&&(placeable);
+            positionCardRelativeCardToPlace++){
+            if(subGrid[positionCardRelativeCardToPlace]!=null){
+                /*
+                 * cards: 0 1 2 3
+                 * corners: 2 3 0 1
+                 * relationship between position relative the card and the corner of the card to relate
+                 * */
+                int indexCorner;
+                if(positionCardRelativeCardToPlace < 2) indexCorner = positionCardRelativeCardToPlace + 2;
+                else indexCorner = positionCardRelativeCardToPlace - 2;
+
+                if(subGrid[positionCardRelativeCardToPlace].getCard().getCorners().get(indexCorner) == Item.BLOCKED)
+                    placeable = false;
+            }
+
         }
-        return false;
+        return placeable;
     }
 
     public static void main(String[] args) {
         VerifierPlacement vf = new VerifierPlacement();
-        for(int i=0;i<20;i++){
-            for(int j=0;j<20;j++){
+        for(int i=20;i>=0;i--){
+            for(int j=0;j>=-20;j--){
                 if(vf.isAForbiddenPlace(new PlacementCard(0,0),new PlacementCard(i,j)))
-                    System.out.print("("+i+","+j+")x");
+                    System.out.print("["+i+","+j+"]");
                 else
-                    System.out.print("("+i+","+j+")o");
+                    System.out.print("("+i+","+j+")");
             }
             System.out.println();
         }
+        System.out.println("[x,y]:forbidden (x,y):allowed");
     }
 }

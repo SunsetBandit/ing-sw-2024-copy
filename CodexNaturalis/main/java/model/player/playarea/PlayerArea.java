@@ -8,10 +8,12 @@ public class PlayerArea {
 
     PlayableGrid gridOfCards;
     CommonArea commonArea;
+    VerifierPlacement verifier;
 
     public PlayerArea(Integer maximumWidthOfTheGrid,Integer maximumHeightOfTheGrid,
                       CommonArea commonArea){
         gridOfCards = new PlayableGrid(maximumWidthOfTheGrid,maximumHeightOfTheGrid);
+        verifier = new VerifierPlacement();
         this.commonArea = commonArea;
     }
 
@@ -28,9 +30,9 @@ public class PlayerArea {
         * */
         int halfX = gridOfCards.getWidth() % 2 == 0 ? (gridOfCards.getWidth()/2)-1 : (gridOfCards.getWidth()/2);
         int halfY = gridOfCards.getHeight() % 2 == 0 ? (gridOfCards.getHeight()/2)-1 : (gridOfCards.getHeight()/2);
-        if(gridOfCards.getCard(new PlacementCard(halfX,halfY)) != null)
+        if(gridOfCards.getOrigin() != null)
             throw new RuntimeException("StarterCard is placed yet.");
-        gridOfCards.putCard(
+        gridOfCards.setOrigin(
                 new PlayableCard(
                         starterCard,
                         commonArea.getFaceDownOfTheStarterCard(starterCard),
@@ -44,13 +46,18 @@ public class PlayerArea {
      * @throws RuntimeException Throws if a PlayingCard is placed yet in the placement defined.
      */
     private void placeCard(PlayableCard cardToPlace) throws RuntimeException{
-        if(cardToPlace.getPlacement().getpositionX() < gridOfCards.getWidth() &&
-                cardToPlace.getPlacement().getpositionY() < gridOfCards.getHeight()) {
+        try{
             if (gridOfCards.getCard(cardToPlace.getPlacement()) != null)
                 throw new RuntimeException("A PlayingCard is placed yet.");
-            gridOfCards.putCard(cardToPlace);
-        }else
-            throw new RuntimeException("Impossible to place card because the position is out of bound.");
+            if(verifier.isEnableToPlaceACard(this.gridOfCards,cardToPlace)) {
+                gridOfCards.putCard(cardToPlace);
+                System.out.println(cardToPlace+" is placed.");
+            }else {
+                System.out.println(cardToPlace+" is not placed.");
+            }
+        }catch (RuntimeException e){
+            System.out.println(e.getMessage());
+        }
     }
 
     private void showGrid(){
@@ -66,7 +73,7 @@ public class PlayerArea {
     }
 
     public static void main(String[] args) {
-        try {
+        /*try {
             CommonArea commonArea = new CommonArea(2,2,2,
                     "main/resources/cardDB.csv");
             Scanner input = new Scanner(System.in);
@@ -93,6 +100,53 @@ public class PlayerArea {
             }
         }catch (RuntimeException exception) {
             System.out.println(exception.getMessage());
-        }
+        }*/
+
+
+        CommonArea commonArea = new CommonArea(2,2,2,
+                "main/resources/cardDB.csv");
+        PlayingCard starterCard = commonArea.drawFromStarterDeck();
+        PlayerArea playerArea = new PlayerArea(5,5,commonArea);
+        playerArea.placeStarterCard((StarterCard) starterCard,FaceCard.FACEUP);
+        PlayingCard resourceCard = playerArea.commonArea.drawCardFromResourceDeck();
+        PlayableCard card = new PlayableCard(resourceCard,new PlacementCard(-1,1));
+        playerArea.placeCard(card);
+        card = new PlayableCard(resourceCard,new PlacementCard(1,1));
+        playerArea.placeCard(card);
+        card = new PlayableCard(resourceCard,new PlacementCard(2,2));
+        playerArea.placeCard(card);
+        card = new PlayableCard(resourceCard,new PlacementCard(-1,-1));
+        playerArea.placeCard(card);
+        card = new PlayableCard(resourceCard,new PlacementCard(-2,-2));
+        playerArea.placeCard(card);
+        card = new PlayableCard(resourceCard,new PlacementCard(-2,-1));
+        playerArea.placeCard(card);
+        card = new PlayableCard(resourceCard,new PlacementCard(0,1));
+        playerArea.placeCard(card);
+        card = new PlayableCard(resourceCard,new PlacementCard(0,-1));
+        playerArea.placeCard(card);
+        card = new PlayableCard(resourceCard,new PlacementCard(1,0));
+        playerArea.placeCard(card);
+        card = new PlayableCard(resourceCard,new PlacementCard(1,-1));
+        playerArea.placeCard(card);
+        card = new PlayableCard(resourceCard,new PlacementCard(2,-2));
+        playerArea.placeCard(card);
+        card = new PlayableCard(resourceCard,new PlacementCard(-2,2));
+        playerArea.placeCard(card);
+        card = new PlayableCard(resourceCard,new PlacementCard(-2,0));
+        playerArea.placeCard(card);
+        card = new PlayableCard(resourceCard,new PlacementCard(2,0));
+        playerArea.placeCard(card);
+        card = new PlayableCard(resourceCard,new PlacementCard(0,2));
+        playerArea.placeCard(card);
+        card = new PlayableCard(resourceCard,new PlacementCard(0,-2));
+        playerArea.placeCard(card);
+        card = new PlayableCard(resourceCard,new PlacementCard(2,1));
+        playerArea.placeCard(card);
+        card = playerArea.gridOfCards.getCard(new PlacementCard(0,1));
+        if(card != null)
+            playerArea.placeCard(card);
+        playerArea.gridOfCards.showGrid();
+
     }
 }

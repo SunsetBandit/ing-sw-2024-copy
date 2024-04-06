@@ -3,6 +3,7 @@ package main.java.model.player.playarea;
 import main.java.model.card.Item;
 import main.java.model.card.StarterCard;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -36,7 +37,7 @@ public class PlayableGrid {
     PlayableGrid(Integer width,Integer height){
         this.width = width;
         this.height = height;
-        grid = new PlayableCard[width][height];
+        grid = new PlayableCard[height][width];
         this.initializeCounterItem();
     }
 
@@ -57,29 +58,28 @@ public class PlayableGrid {
     }
 
     public void putCard(PlayableCard card)throws RuntimeException{
-        if(grid[card.getPlacement().getpositionX()][card.getPlacement().getpositionY()] != null){
-            throw new RuntimeException("There is this card" +
-                    "["+
-                    grid[card.getPlacement().getpositionX()][card.getPlacement().getpositionY()]+
-                    "] " +
-                    "in the same place["+
-                    card.getPlacement()+
-                    "] to set new one.");
-        }else {
-            grid[card.getPlacement().getpositionX()][card.getPlacement().getpositionY()] = card;
-            if (card.getCard() instanceof StarterCard)
-                origin = card;
+        if(this.isPlacementValid(card.getPlacement())) {
+            PlacementCard projection = this.projectsPlacement(card.getPlacement());
+            if (grid[projection.getpositionY()][projection.getpositionX()] != null) {
+                throw new RuntimeException("There is this card" +
+                        "[" +
+                        grid[projection.getpositionY()][projection.getpositionX()] +
+                        "] " +
+                        "in the same place[" +
+                        card.getPlacement() +
+                        "] to set new one.");
+            } else
+                grid[projection.getpositionY()][projection.getpositionX()] = card;
         }
+        else throw new RuntimeException("Impossible to place card because the position is out of bound.");
     }
 
-    public PlayableCard getCard(PlacementCard placementOfTheCard)throws RuntimeException{
-        if(grid[placementOfTheCard.getpositionX()][placementOfTheCard.getpositionY()] == null){
-            throw new RuntimeException("There is no card in the place" +
-                    "["+
-                    placementOfTheCard
-                    +"]");
+    public PlayableCard getCard(PlacementCard placement){
+        if(this.isPlacementValid(placement)) {
+            PlacementCard projection = this.projectsPlacement(placement);
+            return grid[projection.getpositionY()][projection.getpositionX()];
         }
-        return grid[placementOfTheCard.getpositionX()][placementOfTheCard.getpositionY()];
+        return null;
     }
 
     public Integer getWidth() {
@@ -99,7 +99,57 @@ public class PlayableGrid {
         return gridCopy;
     }
 
+    private PlacementCard projectsPlacement(PlacementCard placement){
+        PlacementCard placementCard = new PlacementCard(
+                placement.getpositionX() + origin.getPlacement().getpositionX(),
+                placement.getpositionY() - origin.getPlacement().getpositionY());
+        if(placementCard.getpositionY() < 0)
+            placementCard.setPositionY((-1)*placementCard.getpositionY());
+        return placementCard;
+    }
+
+    private PlacementCard projectsCard(PlacementCard placement){
+        return new PlacementCard(
+                placement.getpositionX() - origin.getPlacement().getpositionX(),
+                (-1)*(placement.getpositionY() - origin.getPlacement().getpositionY()));
+    }
+
     public PlayableCard getOrigin() {
         return origin;
+    }
+
+    public void setOrigin(PlayableCard origin) {
+        /*
+        TO DO: check face to place.
+        * */
+        this.origin = origin;
+        grid[origin.getPlacement().getpositionY()][origin.getPlacement().getpositionX()] = origin;
+    }
+
+    private boolean isPlacementValid(PlacementCard placement){
+        return ((placement.getpositionX() < width) && (placement.getpositionY() < height)) ||
+                ((placement.getpositionX() > (-1)*width) && (placement.getpositionY() > (-1)*height));
+    }
+
+    public PlayableCard[] getSubGridOfCards(PlacementCard placement){
+        PlayableCard[] subGrid = null;
+        final int maxLength = 4;
+        if(this.isPlacementValid(placement)) {
+            subGrid = new PlayableCard[maxLength];
+            int index = 0;
+        }
+        return subGrid;
+    }
+
+    public void showGrid(){
+        for(int i=0;i<width;i++){
+            for(int j=0;j<height;j++){
+                if(grid[i][j] == null)
+                    System.out.print("o");
+                else
+                    System.out.print("X");
+            }
+            System.out.println();
+        }
     }
 }
