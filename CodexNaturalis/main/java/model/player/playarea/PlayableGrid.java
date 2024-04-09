@@ -1,7 +1,6 @@
 package main.java.model.player.playarea;
 
-import main.java.model.card.Item;
-import main.java.model.card.StarterCard;
+import main.java.model.card.*;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -48,28 +47,79 @@ public class PlayableGrid {
         }
     }
 
-    private void updateCounterItem(Item item){
+    private void incrementCounterItem(Item item){
         Integer counter = this.counterItem.get(item);
-        this.counterItem.put(item,counter++);
+        this.counterItem.put(item,++counter);
     }
 
-    public Map<Item, Integer> getCounterItem() {
-        return counterItem;
+    private void decrementCounterItem(Item item){
+        Integer counter = this.counterItem.get(item);
+        this.counterItem.put(item,--counter);
+    }
+
+    private void updateCounter(PlayableCard[] subGrid,PlayableCard card){
+        if(subGrid != null) {
+            for (int index = 0; index < card.getCardToPlace().getCorners().size(); index++) {
+                if(index<4){
+                    if (subGrid[index] != null) {
+                        int indexCorner;
+                        if (index < 2) indexCorner = index + 2;
+                        else indexCorner = index - 2;
+                        this.decrementCounterItem(subGrid[index].getCard().getCorners().get(indexCorner));
+                    }
+                }
+                if((card.getCardToPlace().getCorners().get(index)!=Item.EMPTY)&&
+                        (card.getCardToPlace().getCorners().get(index)!=Item.BLOCKED))
+                    this.incrementCounterItem(card.getCardToPlace().getCorners().get(index));
+            }
+        }
+    }
+
+    public Integer getCounterItem(Item item) {
+        return counterItem.get(item);
+    }
+
+    private Integer collectPointsOfAGoldCard(GoldCard card) {
+        Integer points = 0;
+        if(card.getReward() == Reward.CORNERS){
+            PlayableCard[] nearCards = this.getSubGridOfCards(
+                    this.findCard(card).getPlacement()
+            );
+            for (PlayableCard nearCard : nearCards) {
+                if (nearCard != null) points++;
+            }
+        }else{
+            if(card.getReward() != Reward.SIMPLE)
+                points = card.getPoints() * this.getCounterItem(Reward.convertToItem(card.getReward()));
+            else
+                points = card.getPoints();
+        }
+        return points;
+    }
+    public Integer collectPointsOfACard(PlayingCard card){
+        if(card instanceof GoldCard)
+            return this.collectPointsOfAGoldCard((GoldCard) card);
+        return card.getPoints();
+    }
+    public PlayableCard findCard(PlayingCard card){
+        for(int row = 0; row < height ; row++ ){
+            for(int coloumn = 0; coloumn < width ; coloumn++){
+                if(grid[row][coloumn].getCard().equals(card))
+                    return grid[row][coloumn];
+            }
+        }
+        return null;
     }
 
     public void putCard(PlayableCard card)throws RuntimeException{
         if(this.isPlacementValid(card.getPlacement())) {
             PlacementCard projection = this.projectsPlacement(card.getPlacement());
             if (grid[projection.getpositionY()][projection.getpositionX()] != null) {
-                throw new RuntimeException("There is this card" +
-                        "[" +
-                        grid[projection.getpositionY()][projection.getpositionX()] +
-                        "] " +
-                        "in the same place[" +
-                        card.getPlacement() +
-                        "] to set new one.");
-            } else
+                throw new RuntimeException("There is a card in the same place to set the new one.");
+            } else {
+                this.updateCounter(this.getSubGridOfCards(card.getPlacement()),card);
                 grid[projection.getpositionY()][projection.getpositionX()] = card;
+            }
         }
         else throw new RuntimeException("Impossible to place card because the position is out of bound.");
     }
@@ -108,35 +158,33 @@ public class PlayableGrid {
         return placementCard;
     }
 
-    private PlacementCard projectsCard(PlacementCard placement){
-        return new PlacementCard(
-                placement.getpositionX() - origin.getPlacement().getpositionX(),
-                (-1)*(placement.getpositionY() - origin.getPlacement().getpositionY()));
-    }
-
     public PlayableCard getOrigin() {
         return origin;
     }
 
     public void setOrigin(PlayableCard origin) {
-        /*
-        TO DO: check face to place.
-        * */
         this.origin = origin;
         grid[origin.getPlacement().getpositionY()][origin.getPlacement().getpositionX()] = origin;
-    }
+        this.updateCounter(this.getSubGridOfCards(new PlacementCard(0,0)),origin);
+     }
 
     private boolean isPlacementValid(PlacementCard placement){
-        return ((placement.getpositionX() < width) && (placement.getpositionY() < height)) ||
-                ((placement.getpositionX() > (-1)*width) && (placement.getpositionY() > (-1)*height));
+        return ((placement.getpositionX() < (width/2) ) && (placement.getpositionY() < (height/2))) ||
+                ((placement.getpositionX() > (-1)*(width/2)) && (placement.getpositionY() > (-1)*(height/2)));
     }
 
     public PlayableCard[] getSubGridOfCards(PlacementCard placement){
         PlayableCard[] subGrid = null;
-        final int maxLength = 4;
         if(this.isPlacementValid(placement)) {
-            subGrid = new PlayableCard[maxLength];
-            int index = 0;
+            subGrid = new PlayableCard[4];
+            subGrid[0]=this.getCard(new PlacementCard(placement.getpositionX()-1,
+                    placement.getpositionY()+1));
+            subGrid[1]=this.getCard(new PlacementCard(placement.getpositionX()+1,
+                    placement.getpositionY()+1));
+            subGrid[2]=this.getCard(new PlacementCard(placement.getpositionX()+1,
+                    placement.getpositionY()-1));
+            subGrid[3]=this.getCard(new PlacementCard(placement.getpositionX()-1,
+                    placement.getpositionY()-1));
         }
         return subGrid;
     }
@@ -150,6 +198,12 @@ public class PlayableGrid {
                     System.out.print("X");
             }
             System.out.println();
+        }
+    }
+
+    public void printCounterOfItems(){
+        for(Item item:Item.values()){
+            System.out.println("Counter of "+item.toString()+": "+counterItem.get(item));
         }
     }
 }

@@ -1,11 +1,9 @@
 package main.java.model.player;
 
 import main.java.model.card.Card;
+import main.java.model.card.PlayingCard;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class Hand<T> {
 
@@ -26,10 +24,20 @@ public class Hand<T> {
         }
         return false;
     }
-    public boolean getCard(T card){
+    public boolean dropCard(T card){
         return this.cards.remove(card);
     }
-    public List<T> getCards() {
-        return Collections.unmodifiableList(new ArrayList<>(cards));
+    public Iterator<T> getCards() {
+        return (Iterator<T>) Collections.unmodifiableList(new ArrayList<>(cards)).iterator();
+    }
+
+    public boolean isEmpty(){ return cards.isEmpty();}
+
+    public static void main(String[] args) {
+        Hand<PlayingCard> hand = new Hand<>(3);
+        int i = 0;
+        while(hand.putCard(new PlayingCard())){
+            System.out.println(++i);
+        }
     }
 }

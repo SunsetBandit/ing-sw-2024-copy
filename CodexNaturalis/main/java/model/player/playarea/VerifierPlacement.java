@@ -1,8 +1,11 @@
 package main.java.model.player.playarea;
 
+import main.java.model.card.GoldCard;
 import main.java.model.card.Item;
+import main.java.model.card.PlayingCard;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 
 public class VerifierPlacement {
 
@@ -70,33 +73,63 @@ public class VerifierPlacement {
 
     public boolean isEnableToPlaceACard(PlayableGrid grid, PlayableCard card){
         boolean isEnable = !this.isAForbiddenPlace(grid.getOrigin().getPlacement(),card.getPlacement());
-        /*
-         * TO DO: verify the nearby cards. And check the criteria to place.
-         * */
+        if(isEnable && grid.getCard(card.getPlacement())==null){
+            isEnable = this.isCardPlaceable(grid.getSubGridOfCards(card.getPlacement()));
+            if(card.getCard() instanceof GoldCard)
+                isEnable = this.isSatisfiesTheCostOfTheGoldCard(grid, (GoldCard) card.getCard());
+        }
         return isEnable;
     }
 
-    public boolean isCardPlaceable(PlayableCard[] subGrid, PlayableCard card){
+    public boolean isSatisfiesTheCostOfTheGoldCard(PlayableGrid grid, GoldCard card){
+        HashMap<Item,Integer> occorruncesOfTheItems = new HashMap<>();
+        for(Item item:card.getCost()){
+            if(occorruncesOfTheItems.get(item)==null) {
+                int occurrencesOfTheItem = 0;
+                for (Item item1 : card.getCost()) {
+                    if (item == item1) occurrencesOfTheItem++;
+                }
+                occorruncesOfTheItems.put(item, occurrencesOfTheItem);
+            }
+        }
+        boolean isEnable = true;
+        for(int indexItem = 0;(indexItem<Item.values().length) && isEnable;indexItem++){
+            Integer counterOfItemInTheGrid = grid.getCounterItem(Item.values()[indexItem]);
+            Integer occurrencesOfTheItem = occorruncesOfTheItems.get(Item.values()[indexItem]) == null ?
+                    0 : occorruncesOfTheItems.get(Item.values()[indexItem]);
+            if(counterOfItemInTheGrid<=occurrencesOfTheItem)
+                isEnable = false;
+        }
+        return  isEnable;
+    }
+
+    public boolean isCardPlaceable(PlayableCard[] subGridOfTheCardToPlace){
         boolean placeable = true;
+        boolean isACardToLink = false;
         for(int positionCardRelativeCardToPlace=0;
-            (positionCardRelativeCardToPlace<subGrid.length)&&(placeable);
+            (positionCardRelativeCardToPlace<subGridOfTheCardToPlace.length)&&(placeable);
             positionCardRelativeCardToPlace++){
-            if(subGrid[positionCardRelativeCardToPlace]!=null){
+            if(subGridOfTheCardToPlace[positionCardRelativeCardToPlace]!=null){
                 /*
                  * cards: 0 1 2 3
                  * corners: 2 3 0 1
-                 * relationship between position relative the card and the corner of the card to relate
+                 * relationship between relative position of the card and the corner of the card to relate
                  * */
                 int indexCorner;
                 if(positionCardRelativeCardToPlace < 2) indexCorner = positionCardRelativeCardToPlace + 2;
                 else indexCorner = positionCardRelativeCardToPlace - 2;
 
-                if(subGrid[positionCardRelativeCardToPlace].getCard().getCorners().get(indexCorner) == Item.BLOCKED)
+                PlayingCard card = subGridOfTheCardToPlace[positionCardRelativeCardToPlace].getCard();
+                if(subGridOfTheCardToPlace[positionCardRelativeCardToPlace].getFace() == FaceCard.FACEDOWN)
+                    card = subGridOfTheCardToPlace[positionCardRelativeCardToPlace].getCardFaceDown();
+
+                if(card.getCorners().get(indexCorner) == Item.BLOCKED)
                     placeable = false;
+                isACardToLink = true;
             }
 
         }
-        return placeable;
+        return placeable && isACardToLink;
     }
 
     public static void main(String[] args) {

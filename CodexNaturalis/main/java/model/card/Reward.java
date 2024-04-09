@@ -22,4 +22,12 @@ public enum Reward {
         }
         return null;
     }
+
+    public static Item convertToItem(Reward reward){
+        Item item = null;
+        if((reward != Reward.SIMPLE) || (reward != Reward.CORNERS)){
+            item = Item.values()[reward.ordinal()+3];
+        }
+        return item;
+    }
 }

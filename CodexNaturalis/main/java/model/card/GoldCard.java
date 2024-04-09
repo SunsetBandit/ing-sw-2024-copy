@@ -20,4 +20,12 @@ public class GoldCard extends PlayingCard{
     public void setCost(ArrayList<Item> cost) {
         this.cost = cost;
     }
+
+    @Override
+    public String toString() {
+        return "GoldCard{" +
+                "reward=" + reward +
+                ", cost=" + cost +
+                "} " + super.toString();
+    }
 }

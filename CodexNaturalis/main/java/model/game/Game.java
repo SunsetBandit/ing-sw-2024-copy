@@ -3,14 +3,15 @@ import main.java.model.player.Player;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 
 public class Game {
     static final private int maximumPlayers=4;
 
-    private ArrayList<Player> players;
+    private final ArrayList<Player> players;
 
-    private CommonArea commonArea;
+    private final CommonArea commonArea;
 
     public Game(CommonArea commonAreaToAddInTheGame){
         commonArea = commonAreaToAddInTheGame;
@@ -25,8 +26,8 @@ public class Game {
         return false;
     }
 
-    public List<Player> getPlayers() {
-        return Collections.unmodifiableList(new ArrayList<>(players));
+    public Iterator<Player> getPlayers() {
+        return players.iterator();
     }
 
     public CommonArea getCommonArea() {

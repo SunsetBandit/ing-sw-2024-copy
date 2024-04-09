@@ -132,7 +132,7 @@ public class DeckFromCSV<GenericTypeCard> {
                     indexOfTheHeadCard++;
                 }
             } else if (this.cards.getLast() instanceof GoldCard) {
-                if (indexOfTheHeadCard < supExtremeGoldBackCards - supExtremeResourceCards) {
+                if (indexOfTheHeadCard < supExtremeGoldCards - supExtremeResourceCards) {
                     card = this.draw(indexOfTheHeadCard);
                     indexOfTheHeadCard++;
                 }
@@ -180,6 +180,11 @@ public class DeckFromCSV<GenericTypeCard> {
     public boolean isEmpty(){
         return cards.isEmpty();
     }
+
+    public Integer getSizeOfTheDeck(){return this.cards.size();}
+    public Integer getNumOfCardsInTheDeck(){return this.cards.size() - indexOfTheHeadCard;}
+
+
 
 }
 

@@ -16,9 +16,11 @@ public class PlayingCard extends Card{
     public void setCorners(ArrayList<Item> corners) {
         this.corners = corners;
     }
-
     @Override
     public String toString() {
-        return super.toString();
+        return "PlayingCard{" +
+                "kingdom=" + kingdom +
+                ", corners=" + corners +
+                "} " + super.toString();
     }
 }

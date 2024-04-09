@@ -25,10 +25,9 @@ public class PlayableCard{
      */
     private PlacementCard placement;
 
-    /*
-     * Refers to an index or counter that tracks the order or sequence of cards.
-    private Integer sequenceIndex;
-     */
+
+    public PlayableCard(){}
+
     public PlayableCard(PlayingCard cardToMakePlayable){
         card = cardToMakePlayable;
     }
@@ -71,14 +70,31 @@ public class PlayableCard{
         return placement;
     }
 
-    public void setFaceToPlace(FaceCard faceToPlace) {
-        face = faceToPlace;
+    public void setCard(PlayingCard card) {
+        this.card = card;
     }
 
-    public void setPlacement(PlacementCard placementToDefine) {
-        placement = placementToDefine;
+    public void setCardFaceDown(PlayingCard cardFaceDown) {
+        this.cardFaceDown = cardFaceDown;
     }
 
+    public void setFace(FaceCard face) {
+        this.face = face;
+    }
+
+    public void setPlacement(PlacementCard placement) {
+        this.placement = placement;
+    }
+
+    public PlayingCard getCardToPlace(){
+        if(face != null){
+            if(face == FaceCard.FACEUP)
+                return card;
+            else
+                return cardFaceDown;
+        }
+        return null;
+    }
     @Override
     public String toString() {
         return "PlayableCard{" +
