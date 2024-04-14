@@ -2,7 +2,6 @@ package main.java.model.player;
 import main.java.model.game.Color;
 import main.java.model.card.*;
 import main.java.model.game.CommonArea;
-import main.java.model.game.Game;
 import main.java.model.player.playarea.PlayableCard;
 import main.java.model.player.playarea.PlayerArea;
 
@@ -81,6 +80,7 @@ public class Player {
 
     private void draw(Draw typeDraw,Integer indexCommon){
         PlayableCard cardPlayable = new PlayableCard();
+        /*
         switch (typeDraw){
             case RESOURCE_FROM_DECK -> {
                 cardPlayable.setCard(commonArea.drawCardFromResourceDeck());
@@ -111,7 +111,7 @@ public class Player {
                 ;
             }
             default -> throw new IllegalStateException("Unexpected value: " + typeDraw);
-        }
+        }*/
         hand.putCard(cardPlayable);
     }
 
@@ -120,17 +120,13 @@ public class Player {
         hand.putCard(cardPlayable);
     }
 
-    public boolean placeStarterCard(PlayableCard card) {
-        if (card.getPlacement() != null && card.getFace() != null) {
-            playerArea.placeCard(card);
-            hand.dropCard(card);
-            return true;
-        }
-        return false;
+    public void placeStarterCard(PlayableCard card) {
+        playerArea.placeStarterCard(card);
+        hand.dropCard(card);
     }
 
     public boolean place(PlayableCard card){
-        if(card.getPlacement()!=null && card.getFace()!=null) {
+        if(card.getPlacement()!=null) {
             playerArea.placeCard(card);
             hand.dropCard(card);
             return true;
@@ -162,4 +158,8 @@ public class Player {
     }
 
     public Integer getScore(){ return playerArea.getScore();}
+
+    public void verifyObjectiveCard(ObjectiveCard card){
+
+    }
 }

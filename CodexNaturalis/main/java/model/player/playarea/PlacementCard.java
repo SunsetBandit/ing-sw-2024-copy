@@ -4,7 +4,7 @@ public class PlacementCard {
     private Integer positionX;
     private Integer positionY;
 
-    public PlacementCard(Integer positionX, Integer positionY){
+    public PlacementCard(Integer positionX, Integer positionY) {
         this.positionX = positionX;
         this.positionY = positionY;
     }
@@ -27,9 +27,6 @@ public class PlacementCard {
 
     @Override
     public String toString() {
-        return "PlacementCard{" +
-                "positionX=" + positionX +
-                ", positionY=" + positionY +
-                '}';
+        return "PlacementCard{" + "positionX=" + positionX + ", positionY=" + positionY + '}';
     }
 }

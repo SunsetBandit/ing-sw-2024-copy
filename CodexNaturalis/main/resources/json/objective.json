@@ -1,0 +1,210 @@
+{
+  "type": "objective",
+  "cards": [
+    {
+      "id": 87,
+      "points": 2,
+      "objective": {
+        "type": "DIAGONAL",
+        "symmetricX": false,
+        "symmetricY": false,
+        "item": [
+          "MUSHROOM",
+          "MUSHROOM",
+          "MUSHROOM"
+        ]
+      }
+    },
+    {
+      "id": 88,
+      "points": 2,
+      "objective": {
+        "type": "DIAGONAL",
+        "symmetricX": false,
+        "symmetricY": true,
+        "item": [
+          "PLANT",
+          "PLANT",
+          "PLANT"
+        ]
+      }
+    },
+    {
+      "id": 89,
+      "points": 2,
+      "objective": {
+        "type": "DIAGONAL",
+        "symmetricX": false,
+        "symmetricY": false,
+        "item": [
+          "ANIMAL",
+          "ANIMAL",
+          "ANIMAL"
+        ]
+      }
+    },
+    {
+      "id": 90,
+      "points": 2,
+      "objective": {
+        "type": "DIAGONAL",
+        "symmetricX": false,
+        "symmetricY": true,
+        "item": [
+          "INSECT",
+          "INSECT",
+          "INSECT"
+        ]
+      }
+    },
+    {
+      "id": 91,
+      "points": 3,
+      "objective": {
+        "type": "LETTER_L",
+        "symmetricX": false,
+        "symmetricY": false,
+        "item": [
+          "PLANT",
+          "MUSHROOM",
+          "MUSHROOM"
+        ]
+      }
+    },
+    {
+      "id": 92,
+      "points": 3,
+      "objective": {
+        "type": "LETTER_L",
+        "symmetricX": false,
+        "symmetricY": true,
+        "item": [
+          "INSECT",
+          "PLANT",
+          "PLANT"
+        ]
+      }
+    },
+    {
+      "id": 93,
+      "points": 3,
+      "objective": {
+        "type": "LETTER_L",
+        "symmetricX": true,
+        "symmetricY": false,
+        "item": [
+          "MUSHROOM",
+          "ANIMAL",
+          "ANIMAL"
+        ]
+      }
+    },
+    {
+      "id": 94,
+      "points": 3,
+      "objective": {
+        "type": "LETTER_L",
+        "symmetricX": true,
+        "symmetricY": true,
+        "item": [
+          "ANIMAL",
+          "INSECT",
+          "INSECT"
+        ]
+      }
+    },
+    {
+      "id": 95,
+      "points": 2,
+      "objective": {
+        "type": "THREE_OBJECTS",
+        "item": [
+          "MUSHROOM",
+          "MUSHROOM",
+          "MUSHROOM"
+        ]
+      }
+    },
+    {
+      "id": 96,
+      "points": 2,
+      "objective": {
+        "type": "THREE_OBJECTS",
+        "item": [
+          "PLANT",
+          "PLANT",
+          "PLANT"
+        ]
+      }
+    },
+    {
+      "id": 97,
+      "points": 2,
+      "objective": {
+        "type": "THREE_OBJECTS",
+        "item": [
+          "ANIMAL",
+          "ANIMAL",
+          "ANIMAL"
+        ]
+      }
+    },
+    {
+      "id": 98,
+      "points": 2,
+      "objective": {
+        "type": "THREE_OBJECTS",
+        "item": [
+          "INSECT",
+          "INSECT",
+          "INSECT"
+        ]
+      }
+    },
+    {
+      "id": 99,
+      "points": 3,
+      "objective": {
+        "type": "THREE_OBJECTS",
+        "item": [
+          "QUILL",
+          "INKWELL",
+          "MANUSCRIPT"
+        ]
+      }
+    },
+    {
+      "id": 100,
+      "points": 2,
+      "objective": {
+        "type": "TWO_OBJECTS",
+        "item": [
+          "MANUSCRIPT",
+          "MANUSCRIPT"
+        ]
+      }
+    },
+    {
+      "id": 101,
+      "points": 2,
+      "objective": {
+        "type": "TWO_OBJECTS",
+        "item": [
+          "INKWELL",
+          "INKWELL"
+        ]
+      }
+    },
+    {
+      "id": 102,
+      "points": 2,
+      "objective": {
+        "type": "TWO_OBJECTS",
+        "item": [
+          "QUILL",
+          "QUILL"
+        ]
+      }
+    }
+  ]
+}

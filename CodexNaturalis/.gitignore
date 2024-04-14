@@ -60,6 +60,7 @@ cmake-build-*/
 *.iws
 
 # IntelliJ
+.idea/
 .idea/*
 out/
 

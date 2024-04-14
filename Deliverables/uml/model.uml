@@ -3,23 +3,21 @@
   <ID>JAVA</ID>
   <OriginalElement>main.java.model.player</OriginalElement>
   <nodes>
-    <node x="-174.0" y="68.5">main.java.model.card.Card</node>
-    <node x="250.0" y="3277.5">main.java.model.player.Player</node>
-    <node x="-35.5" y="1401.5">main.java.model.game.DeckFromCSV</node>
-    <node x="-38.0" y="4161.5">main.java.model.game.Game</node>
-    <node x="194.5" y="1157.5">main.java.model.card.StarterCard</node>
-    <node x="370.0" y="2629.5">main.java.model.player.Hand</node>
-    <node x="196.0" y="-14.5">main.java.model.card.Item</node>
     <node x="-152.5" y="2293.5">main.java.model.game.CommonArea</node>
-    <node x="47.0" y="980.0">main.java.model.card.ResourceCard</node>
-    <node x="348.5" y="889.5">main.java.model.card.GoldCard</node>
+    <node x="196.0" y="-14.5">main.java.model.card.Item</node>
+    <node x="370.0" y="2629.5">main.java.model.player.Hand</node>
+    <node x="-38.0" y="4161.5">main.java.model.game.Game</node>
     <node x="98.5" y="509.5">main.java.model.card.PlayingCard</node>
-    <node x="-166.0" y="1121.5">main.java.model.card.ObjectiveCard</node>
-    <node x="267.5" y="4240.0">main.java.model.player.playarea</node>
-    <node x="414.0" y="461.5">main.java.model.card.Reward</node>
     <node x="257.0" y="2049.5">main.java.model.game.Color</node>
-    <node x="-180.0" y="485.5">main.java.model.card.Objective</node>
+    <node x="250.0" y="3277.5">main.java.model.player.Player</node>
+    <node x="47.0" y="980.0">main.java.model.card.ResourceCard</node>
+    <node x="267.5" y="4240.0">main.java.model.player.playarea</node>
+    <node x="348.5" y="889.5">main.java.model.card.GoldCard</node>
+    <node x="-166.0" y="1121.5">main.java.model.card.ObjectiveCard</node>
     <node x="111.5" y="3941.5">main.java.model.player.Draw</node>
+    <node x="-174.0" y="68.5">main.java.model.card.Card</node>
+    <node x="-180.0" y="485.5">main.java.model.card.Objective</node>
+    <node x="194.5" y="1157.5">main.java.model.card.StarterCard</node>
   </nodes>
   <notes />
   <edges>
@@ -33,6 +31,14 @@
       <point x="-109.5" y="1654.0" />
       <point x="-56.5" y="92.5" />
     </edge>
+    <edge source="main.java.model.card.ObjectiveCard" target="main.java.model.card.Card" relationship="GENERALIZATION">
+      <point x="-56.5" y="-92.5" />
+      <point x="-109.5" y="1094.0" />
+      <point x="-213.0" y="1094.0" />
+      <point x="-213.0" y="474.0" />
+      <point x="-93.0" y="474.0" />
+      <point x="0.0" y="105.5" />
+    </edge>
     <edge source="main.java.model.card.ObjectiveCard" target="main.java.model.card.Objective" relationship="TO_ONE">
       <point x="56.5" y="-92.5" />
       <point x="3.5" y="1094.0" />
@@ -40,6 +46,18 @@
       <point x="7.0" y="774.0" />
       <point x="-73.0" y="774.0" />
       <point x="0.0" y="128.5" />
+    </edge>
+    <edge source="main.java.model.player.Player" target="main.java.model.game.CommonArea" relationship="TO_ONE">
+      <point x="-98.5" y="-296.5" />
+      <point x="348.5" y="3254.0" />
+      <point x="347.0" y="3254.0" />
+      <point x="347.0" y="3234.0" />
+      <point x="87.0" y="3234.0" />
+      <point x="0.0" y="440.5" />
+    </edge>
+    <edge source="main.java.model.player.Player" target="main.java.model.player.Hand" relationship="CREATE">
+      <point x="98.5" y="-296.5" />
+      <point x="58.5" y="104.5" />
     </edge>
     <edge source="main.java.model.game.Game" target="main.java.model.player.Player" relationship="TO_MANY">
       <point x="0.0" y="-92.5" />
@@ -61,6 +79,12 @@
       <point x="287.0" y="454.0" />
       <point x="0.0" y="188.5" />
     </edge>
+    <edge source="main.java.model.card.PlayingCard" target="main.java.model.card.Card" relationship="GENERALIZATION">
+      <point x="-64.25" y="-104.5" />
+      <point x="162.75" y="474.0" />
+      <point x="-93.0" y="474.0" />
+      <point x="0.0" y="105.5" />
+    </edge>
     <edge source="main.java.model.card.ResourceCard" target="main.java.model.card.PlayingCard" relationship="GENERALIZATION">
       <point x="0.0" y="-14.0" />
       <point x="127.0" y="854.0" />
@@ -69,15 +93,13 @@
       <point x="162.75" y="754.0" />
       <point x="-64.25" y="104.5" />
     </edge>
-    <edge source="main.java.model.card.ObjectiveCard" target="main.java.model.card.Item" relationship="TO_ONE">
-      <point x="56.5" y="-92.5" />
-      <point x="3.5" y="1094.0" />
-      <point x="7.0" y="1094.0" />
-      <point x="7.0" y="774.0" />
-      <point x="67.0" y="774.0" />
-      <point x="67.0" y="454.0" />
-      <point x="287.0" y="454.0" />
-      <point x="0.0" y="188.5" />
+    <edge source="main.java.model.card.StarterCard" target="main.java.model.card.PlayingCard" relationship="GENERALIZATION">
+      <point x="0.0" y="-56.5" />
+      <point x="287.0" y="854.0" />
+      <point x="167.0" y="854.0" />
+      <point x="167.0" y="754.0" />
+      <point x="162.75" y="754.0" />
+      <point x="-64.25" y="104.5" />
     </edge>
     <edge source="main.java.model.game.Game" target="main.java.model.game.CommonArea" relationship="TO_ONE">
       <point x="0.0" y="-92.5" />
@@ -92,92 +114,6 @@
       <point x="527.0" y="1654.0" />
       <point x="526.25" y="1654.0" />
       <point x="59.25" y="104.5" />
-    </edge>
-    <edge source="main.java.model.game.CommonArea" target="main.java.model.game.DeckFromCSV" relationship="TO_ONE">
-      <point x="-119.75" y="-440.5" />
-      <point x="-32.75" y="2254.0" />
-      <point x="-33.0" y="2254.0" />
-      <point x="-33.0" y="1974.0" />
-      <point x="65.75" y="1974.0" />
-      <point x="-101.25" y="272.5" />
-    </edge>
-    <edge source="main.java.model.card.GoldCard" target="main.java.model.card.Reward" relationship="TO_ONE">
-      <point x="59.25" y="-104.5" />
-      <point x="526.25" y="854.0" />
-      <point x="487.0" y="854.0" />
-      <point x="487.0" y="794.0" />
-      <point x="527.0" y="794.0" />
-      <point x="0.0" y="152.5" />
-    </edge>
-    <edge source="main.java.model.player.Player" target="main.java.model.player.Hand" relationship="TO_ONE">
-      <point x="-98.5" y="-296.5" />
-      <point x="348.5" y="3254.0" />
-      <point x="347.0" y="3254.0" />
-      <point x="347.0" y="3214.0" />
-      <point x="428.5" y="3214.0" />
-      <point x="-58.5" y="104.5" />
-    </edge>
-    <edge source="main.java.model.game.DeckFromCSV" target="main.java.model.card.GoldCard" relationship="CREATE">
-      <point x="0.0" y="-272.5" />
-      <point x="167.0" y="1334.0" />
-      <point x="407.75" y="1334.0" />
-      <point x="-59.25" y="104.5" />
-    </edge>
-    <edge source="main.java.model.card.ObjectiveCard" target="main.java.model.card.Card" relationship="GENERALIZATION">
-      <point x="-56.5" y="-92.5" />
-      <point x="-109.5" y="1094.0" />
-      <point x="-213.0" y="1094.0" />
-      <point x="-213.0" y="474.0" />
-      <point x="-93.0" y="474.0" />
-      <point x="0.0" y="105.5" />
-    </edge>
-    <edge source="main.java.model.game.DeckFromCSV" target="main.java.model.card.ResourceCard" relationship="CREATE">
-      <point x="0.0" y="-272.5" />
-      <point x="40.0" y="14.0" />
-    </edge>
-    <edge source="main.java.model.player.Player" target="main.java.model.game.CommonArea" relationship="TO_ONE">
-      <point x="-98.5" y="-296.5" />
-      <point x="348.5" y="3254.0" />
-      <point x="347.0" y="3254.0" />
-      <point x="347.0" y="3234.0" />
-      <point x="87.0" y="3234.0" />
-      <point x="0.0" y="440.5" />
-    </edge>
-    <edge source="main.java.model.player.Player" target="main.java.model.player.Hand" relationship="CREATE">
-      <point x="98.5" y="-296.5" />
-      <point x="58.5" y="104.5" />
-    </edge>
-    <edge source="main.java.model.game.DeckFromCSV" target="main.java.model.card.ObjectiveCard" relationship="CREATE">
-      <point x="0.0" y="-272.5" />
-      <point x="167.0" y="1334.0" />
-      <point x="3.5" y="1334.0" />
-      <point x="56.5" y="92.5" />
-    </edge>
-    <edge source="main.java.model.game.DeckFromCSV" target="main.java.model.card.StarterCard" relationship="CREATE">
-      <point x="0.0" y="-272.5" />
-      <point x="167.0" y="1334.0" />
-      <point x="287.0" y="1334.0" />
-      <point x="0.0" y="56.5" />
-    </edge>
-    <edge source="main.java.model.card.PlayingCard" target="main.java.model.card.Card" relationship="GENERALIZATION">
-      <point x="-64.25" y="-104.5" />
-      <point x="162.75" y="474.0" />
-      <point x="-93.0" y="474.0" />
-      <point x="0.0" y="105.5" />
-    </edge>
-    <edge source="main.java.model.game.CommonArea" target="main.java.model.game.DeckFromCSV" relationship="CREATE">
-      <point x="119.75" y="-440.5" />
-      <point x="206.75" y="1994.0" />
-      <point x="268.25" y="1994.0" />
-      <point x="101.25" y="272.5" />
-    </edge>
-    <edge source="main.java.model.card.StarterCard" target="main.java.model.card.PlayingCard" relationship="GENERALIZATION">
-      <point x="0.0" y="-56.5" />
-      <point x="287.0" y="854.0" />
-      <point x="167.0" y="854.0" />
-      <point x="167.0" y="754.0" />
-      <point x="162.75" y="754.0" />
-      <point x="-64.25" y="104.5" />
     </edge>
     <edge source="main.java.model.card.GoldCard" target="main.java.model.card.Item" relationship="TO_MANY">
       <point x="59.25" y="-104.5" />
@@ -199,22 +135,22 @@
       <point x="87.0" y="1374.0" />
       <point x="-40.0" y="14.0" />
     </edge>
+    <edge source="main.java.model.player.Player" target="main.java.model.player.Hand" relationship="TO_ONE">
+      <point x="-98.5" y="-296.5" />
+      <point x="348.5" y="3254.0" />
+      <point x="347.0" y="3254.0" />
+      <point x="347.0" y="3214.0" />
+      <point x="428.5" y="3214.0" />
+      <point x="-58.5" y="104.5" />
+    </edge>
     <edge source="main.java.model.player.Player" target="main.java.model.game.Color" relationship="TO_ONE">
       <point x="-98.5" y="-296.5" />
       <point x="348.5" y="3254.0" />
       <point x="347.0" y="3254.0" />
       <point x="0.0" y="104.5" />
     </edge>
-    <edge source="main.java.model.player.Hand" target="main.java.model.card.PlayingCard" relationship="CREATE">
-      <point x="0.0" y="-104.5" />
-      <point x="487.0" y="2594.0" />
-      <point x="607.0" y="2594.0" />
-      <point x="607.0" y="834.0" />
-      <point x="291.25" y="834.0" />
-      <point x="64.25" y="104.5" />
-    </edge>
   </edges>
-  <settings layout="Hierarchic Compact" zoom="0.427608237534231" showDependencies="true" x="531.9986649641695" y="1380.5224529302932" />
+  <settings layout="Hierarchic Compact" zoom="0.5345102969177891" showDependencies="true" x="188.61591031918522" y="3229.654766905537" />
   <SelectedNodes />
   <Categories>
     <Category>Fields</Category>

@@ -2,8 +2,6 @@ package main.java.model.player.playarea;
 import main.java.model.card.*;
 import main.java.model.game.CommonArea;
 
-import java.util.*;
-
 public class PlayerArea {
     private final PlayableGrid gridOfCards;
     private final VerifierPlacement verifier;
@@ -33,8 +31,6 @@ public class PlayerArea {
         gridOfCards.setOrigin(starterCard);
     }
 
-
-
     /**
      * @param cardToPlace The card to place.
      * @throws RuntimeException Throws if a PlayingCard is placed yet in the placement defined.
@@ -44,7 +40,7 @@ public class PlayerArea {
             if (gridOfCards.getCard(cardToPlace.getPlacement()) != null)
                 throw new RuntimeException("A PlayableCard is placed yet.");
             if(verifier.isEnableToPlaceACard(gridOfCards,cardToPlace)) {
-                if(cardToPlace.getFace()==FaceCard.FACEUP)
+                if(!cardToPlace.getCard().isSide())
                     score += gridOfCards.collectPointsOfACard(cardToPlace.getCard());
                 gridOfCards.putCard(cardToPlace);
             }
@@ -70,41 +66,19 @@ public class PlayerArea {
     }
 
     public static void main(String[] args) {
-        /*
-        * sistemare il tipo di istanza della carta che viene pescata.
-        * */
-        CommonArea commonArea = new CommonArea(2,2,2,
-                "main/resources/cardDB.csv");
-        PlayingCard starterCard = commonArea.drawFromStarterDeck();
+        CommonArea commonArea = new CommonArea(2, 2, 2,
+                "main/resources/json/resource.json",
+                "main/resources/json/gold.json",
+                "main/resources/json/starter.json",
+                "main/resources/json/objective.json");
+        StarterCard starterCard = commonArea.drawFromStarterDeck();
         System.out.println(starterCard);
         PlayerArea playerArea = new PlayerArea(45,45);
-        playerArea.placeStarterCard(
-                new PlayableCard(starterCard,
-                        commonArea.getFaceDownOfTheStarterCard(starterCard),
-                        FaceCard.FACEUP));
-
-        ResourceCard resourceCard = commonArea.drawCardFromResourceDeck();
-        PlayableCard card = new PlayableCard(resourceCard,
-                commonArea.getFaceDownOfTheGoldCard(resourceCard),
-                FaceCard.FACEUP,
+        playerArea.placeStarterCard(new PlayableCard(starterCard));
+        PlayableCard card = new PlayableCard(commonArea.drawCardFromResourceDeck(),
                 new PlacementCard(1,1));
-        playerArea.placeCard(card);
-        GoldCard goldCard = commonArea.drawFromCardGoldDeck();
-        card = new PlayableCard(goldCard,
-                commonArea.getFaceDownOfTheGoldCard(goldCard),
-                FaceCard.FACEUP,
-                new PlacementCard(-1,1));
-        playerArea.placeCard(card);
-        do{
-        resourceCard = commonArea.drawCardFromResourceDeck();
-        }while(resourceCard.getPoints()==0);
-        card = new PlayableCard(resourceCard,
-                commonArea.getFaceDownOfTheGoldCard(goldCard),
-                FaceCard.FACEUP,
-                new PlacementCard(-2,2));
         playerArea.placeCard(card);
         playerArea.gridOfCards.showGrid();
         System.out.println("score:"+playerArea.getScore());
-        commonArea.printSizeDecks();
     }
 }

@@ -1,7 +1,6 @@
 package main.java.model.player;
 
-import main.java.model.card.Card;
-import main.java.model.card.PlayingCard;
+import main.java.model.cardOld.PlayingCard;
 
 import java.util.*;
 
@@ -24,8 +23,8 @@ public class Hand<T> {
         }
         return false;
     }
-    public boolean dropCard(T card){
-        return this.cards.remove(card);
+    public void dropCard(T card){
+        this.cards.remove(card);
     }
     public Iterator<T> getCards() {
         return (Iterator<T>) Collections.unmodifiableList(new ArrayList<>(cards)).iterator();

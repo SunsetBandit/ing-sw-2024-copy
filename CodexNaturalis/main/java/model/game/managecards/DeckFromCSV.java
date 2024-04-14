@@ -1,11 +1,10 @@
-package main.java.model.game;
-import main.java.model.card.*;
+package main.java.model.game.managecards;
+import main.java.model.cardOld.*;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Scanner;
 
-public class DeckFromCSV<GenericTypeCard> {
+public class DeckFromCSV<T> extends Deck{
     static public final Integer supExtremeResourceBackCards = 4 + 1;
     static public final Integer supExtremeGoldBackCards = supExtremeResourceBackCards + 4;
     static public final Integer supExtremeResourceCards = supExtremeGoldBackCards + 40;
@@ -14,13 +13,9 @@ public class DeckFromCSV<GenericTypeCard> {
     static public final Integer supExtremeStarterBackCards = supExtremeGoldCards + 6;
     static public final Integer supExtremeObjectiveCards = supExtremeStarterBackCards + 16;
 
-    private ArrayList<GenericTypeCard> cards;
-    private Integer indexOfTheHeadCard;
-
-    public DeckFromCSV(ArrayList<GenericTypeCard> cards,Integer numOfElements,
+    public DeckFromCSV(ArrayList<T> cards,Integer numOfElements,
                        String keyOfInitialization, Scanner scanner) {
         this.cards = cards;
-        indexOfTheHeadCard = 0;
         this.initializeDeck(numOfElements,keyOfInitialization,scanner);
     }
     private void initializeDeck(Integer numOfElements,String keyOfInitialization,
@@ -41,7 +36,7 @@ public class DeckFromCSV<GenericTypeCard> {
                             c.setCorners(items);
 
                             scanner.nextLine();
-                            this.cards.add((GenericTypeCard) c);
+                            this.cards.add((T) c);
                         }
                     }
                     break;
@@ -65,7 +60,7 @@ public class DeckFromCSV<GenericTypeCard> {
                             c.setCost(cost);
 
                             scanner.nextLine();
-                            this.cards.add((GenericTypeCard) c);
+                            this.cards.add((T) c);
                         }
                     }
 
@@ -83,7 +78,7 @@ public class DeckFromCSV<GenericTypeCard> {
                             c.setObjective(Objective.getByValue(scanner.nextInt()));
                             c.setItem(Item.getByValue(scanner.nextInt()));
                             scanner.nextLine();
-                            this.cards.add((GenericTypeCard) c);
+                            this.cards.add((T) c);
                         }
                     }
                     break;
@@ -102,7 +97,7 @@ public class DeckFromCSV<GenericTypeCard> {
                             c.setCorners(items);
 
                             scanner.nextLine();
-                            this.cards.add((GenericTypeCard) c);
+                            this.cards.add((T) c);
                         }
                     }
                     break;
@@ -110,52 +105,29 @@ public class DeckFromCSV<GenericTypeCard> {
             }
     }
 
-    public ArrayList<GenericTypeCard> getCards() {
-        return cards;
-    }
-
-    public void setCards(ArrayList<GenericTypeCard> cards) {
-        this.cards = cards;
-    }
-
-    public void shuffle(){
-        Collections.shuffle(cards);
-        indexOfTheHeadCard=0;
-    }
-
-    public GenericTypeCard draw(){
-        GenericTypeCard card = null;
+    public T draw(){
         if (!this.isEmpty()) {
+            boolean enable = false;
             if (this.cards.getLast() instanceof ResourceCard) {
-                if (indexOfTheHeadCard < supExtremeResourceCards - supExtremeGoldBackCards) {
-                    card = this.draw(indexOfTheHeadCard);
-                    indexOfTheHeadCard++;
-                }
+                if (indexOfTheHeadCard < supExtremeResourceCards - supExtremeGoldBackCards)
+                    enable = true;
             } else if (this.cards.getLast() instanceof GoldCard) {
-                if (indexOfTheHeadCard < supExtremeGoldCards - supExtremeResourceCards) {
-                    card = this.draw(indexOfTheHeadCard);
-                    indexOfTheHeadCard++;
-                }
+                if (indexOfTheHeadCard < supExtremeGoldCards - supExtremeResourceCards)
+                    enable = true;
             } else if (this.cards.getLast() instanceof StarterCard) {
-                if (indexOfTheHeadCard < supExtremeStarterCards - supExtremeGoldCards) {
-                    card = this.draw(indexOfTheHeadCard);
-                    indexOfTheHeadCard++;
-                }
+                if (indexOfTheHeadCard < supExtremeStarterCards - supExtremeGoldCards)
+                    enable = true;
             } else if (this.cards.getLast() instanceof ObjectiveCard) {
-                if (indexOfTheHeadCard < supExtremeObjectiveCards - supExtremeStarterCards) {
-                    card = this.draw(indexOfTheHeadCard);
-                    indexOfTheHeadCard++;
-                }
+                if (indexOfTheHeadCard < supExtremeObjectiveCards - supExtremeStarterCards)
+                    enable = true;
             }
+            if(enable)
+                return (T) this.draw(indexOfTheHeadCard++);
         }
-        return card;
+        return null;
     }
 
-    public GenericTypeCard draw(int index){
-        return cards.get(index);
-    }
-
-    public void putCardInTheDeck(GenericTypeCard card){
+    public void putCardInTheDeck(T card){
         cards.add(card);
     }
 
@@ -176,15 +148,5 @@ public class DeckFromCSV<GenericTypeCard> {
         }
         return null;
     }
-
-    public boolean isEmpty(){
-        return cards.isEmpty();
-    }
-
-    public Integer getSizeOfTheDeck(){return this.cards.size();}
-    public Integer getNumOfCardsInTheDeck(){return this.cards.size() - indexOfTheHeadCard;}
-
-
-
 }
 
