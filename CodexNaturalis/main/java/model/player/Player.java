@@ -151,7 +151,7 @@ public class Player {
     }
 
     public void verifyObjectiveCard(ObjectiveCard card) {
-
+        playerArea.verifyObjectiveCard(card);
     }
 
     static enum Draw {

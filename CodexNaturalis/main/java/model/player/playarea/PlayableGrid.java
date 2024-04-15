@@ -283,10 +283,7 @@ public class PlayableGrid {
             case THREE_OBJECTS, TWO_OBJECTS -> {
                 HashMap<Item, Integer> occurrenceOfTheItemInObjective = new HashMap<>();
                 for (Item item : objective.getItem()) {
-                    if (occurrenceOfTheItemInObjective.get(item) != null)
-                        occurrenceOfTheItemInObjective.put(item, occurrenceOfTheItemInObjective.get(item) + 1);
-                    else
-                        occurrenceOfTheItemInObjective.put(item, 1);
+                    occurrenceOfTheItemInObjective.merge(item, 1, Integer::sum);
                 }
                 if (occurrenceOfTheItemInObjective.values().size() > 1) {
                     int minNumberOfOccurrence = 4 * width * height;

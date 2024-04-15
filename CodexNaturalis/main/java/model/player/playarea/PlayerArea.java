@@ -58,6 +58,10 @@ public class PlayerArea {
         return gridOfCards;
     }
 
+    public void verifyObjectiveCard(ObjectiveCard card) {
+        score += gridOfCards.collectPointsOfAObjectiveCard(card);
+    }
+
     public static void main(String[] args) {
         CommonArea commonArea = new CommonArea(2, 2, 2,
                 "main/resources/json/resource.json",
