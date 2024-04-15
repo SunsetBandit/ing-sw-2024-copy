@@ -2,9 +2,10 @@ package main.java.model.player.playarea;
 
 import main.java.model.card.*;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 
-public class VerifierPlacement {
+public class Verifier {
 
     public boolean isAForbiddenPlace(PlacementCard origin, PlacementCard destination) {
         /*
@@ -128,13 +129,8 @@ public class VerifierPlacement {
         }
         return placeable && isACardToLink;
     }
-
-    public boolean isSatisfiesObjective(PlayableGrid grid, ObjectiveCard card) {
-        return false;
-    }
-
     public static void main(String[] args) {
-        VerifierPlacement vf = new VerifierPlacement();
+        Verifier vf = new Verifier();
         for (int i = 20; i >= 0; i--) {
             for (int j = 0; j >= -20; j--) {
                 if (vf.isAForbiddenPlace(new PlacementCard(0, 0), new PlacementCard(i, j)))

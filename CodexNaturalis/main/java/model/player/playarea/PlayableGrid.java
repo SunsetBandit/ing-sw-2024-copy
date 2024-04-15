@@ -1,5 +1,7 @@
 package main.java.model.player.playarea;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import main.java.model.card.*;
 
 import java.util.ArrayList;
@@ -54,7 +56,7 @@ public class PlayableGrid {
 
     private void decrementCounterItem(Item item) {
         Integer counter = this.counterItem.get(item);
-        this.counterItem.put(item, --counter);
+        this.counterItem.put(item, counter == 0 ? counter : --counter);
     }
 
     private void updateCounter(PlayableCard[] subGrid, PlayableCard card) {
@@ -84,8 +86,8 @@ public class PlayableGrid {
         return counterItem.get(item);
     }
 
-    private Integer collectPointsOfAGoldCard(GoldCard card) {
-        Integer points = 0;
+    private int collectPointsOfAGoldCard(GoldCard card) {
+        int points = 0;
         if (card.getReward() == Item.CORNERS) {
             PlayableCard[] nearCards = this.getSubGridOfCards(
                     this.findCard(card).getPlacement()
@@ -105,9 +107,7 @@ public class PlayableGrid {
     public Integer collectPointsOfACard(PlayingCard card) {
         if (card instanceof GoldCard)
             return this.collectPointsOfAGoldCard((GoldCard) card);
-        return card instanceof StarterCard?
-                0: card instanceof ResourceCard ?
-                ((ResourceCard) card).getPoints() : ((GoldCard) card).getPoints();
+        return card instanceof StarterCard ? 0 : ((ResourceCard) card).getPoints();
     }
 
     public PlayableCard findCard(PlayingCard card) {
@@ -197,6 +197,129 @@ public class PlayableGrid {
         return subGrid;
     }
 
+    private ArrayList<PlayableCard> getCardsOfTheSameKingdom(Item kingdom) {
+        ArrayList<PlayableCard> cards = new ArrayList<>();
+        for (int row = 0; row < height; row++) {
+            for (int coloumn = 0; coloumn < height; coloumn++) {
+                if (grid[row][coloumn] != null) {
+                    if (grid[row][coloumn].getCard().getKingdom() == kingdom)
+                        cards.add(grid[row][coloumn]);
+                }
+            }
+        }
+        return cards;
+    }
+
+    private boolean isSatisfiesTheObjectiveDiagonal(Objective objective, PlayableCard card) {
+        boolean occurrenceOfTheObjectiveFound = true;
+        PlacementCard placementCardToCheck = new PlacementCard(card.getPlacement().getpositionX(), card.getPlacement().getpositionY());
+        for (int indexOfTheCard = 1; indexOfTheCard < objective.getItem().size() && occurrenceOfTheObjectiveFound; indexOfTheCard++) {
+            if (objective.isSymmetricY() && objective.isSymmetricX()) {
+                placementCardToCheck.setPositionY(placementCardToCheck.getpositionY() - indexOfTheCard);
+                placementCardToCheck.setPositionX(placementCardToCheck.getpositionX() - indexOfTheCard);
+            } else if (objective.isSymmetricY()) {
+                placementCardToCheck.setPositionY(placementCardToCheck.getpositionY() + indexOfTheCard);
+                placementCardToCheck.setPositionX(placementCardToCheck.getpositionX() - indexOfTheCard);
+            } else if (objective.isSymmetricX()) {
+                placementCardToCheck.setPositionY(placementCardToCheck.getpositionY() - indexOfTheCard);
+                placementCardToCheck.setPositionX(placementCardToCheck.getpositionX() + indexOfTheCard);
+            } else {
+                placementCardToCheck.setPositionY(placementCardToCheck.getpositionY() + indexOfTheCard);
+                placementCardToCheck.setPositionX(placementCardToCheck.getpositionX() + indexOfTheCard);
+            }
+            PlayableCard cardToCheck = this.getCard(placementCardToCheck);
+            if (cardToCheck != null) {
+                if (cardToCheck.getCard().getKingdom() != objective.getItem().get(indexOfTheCard))
+                    occurrenceOfTheObjectiveFound = false;
+                placementCardToCheck.setPositionY(card.getPlacement().getpositionY());
+                placementCardToCheck.setPositionX(card.getPlacement().getpositionX());
+            } else
+                occurrenceOfTheObjectiveFound = false;
+        }
+        return occurrenceOfTheObjectiveFound;
+    }
+
+    private boolean isSatisfiesTheObjectiveLetterL(Objective objective, PlayableCard card) {
+        boolean occurrenceOfTheObjectiveFound = true;
+        PlacementCard placementCardToCheck = new PlacementCard(
+                objective.isSymmetricY() ? card.getPlacement().getpositionX() + 1 : card.getPlacement().getpositionX() - 1,
+                card.getPlacement().getpositionY());
+        for (int indexOfTheCard = 1; indexOfTheCard < objective.getItem().size() && occurrenceOfTheObjectiveFound; indexOfTheCard++) {
+            if (objective.isSymmetricX()) {
+                placementCardToCheck.setPositionY(placementCardToCheck.getpositionY() - indexOfTheCard);
+                if (indexOfTheCard > 1)
+                    placementCardToCheck.setPositionY(placementCardToCheck.getpositionY() - 1);
+            } else {
+                placementCardToCheck.setPositionY(placementCardToCheck.getpositionY() + indexOfTheCard);
+                if (indexOfTheCard > 1)
+                    placementCardToCheck.setPositionY(placementCardToCheck.getpositionY() + 1);
+            }
+            PlayableCard cardToCheck = this.getCard(placementCardToCheck);
+            if (cardToCheck != null) {
+                if (cardToCheck.getCard().getKingdom() != objective.getItem().get(indexOfTheCard))
+                    occurrenceOfTheObjectiveFound = false;
+                placementCardToCheck.setPositionY(card.getPlacement().getpositionY());
+            } else
+                occurrenceOfTheObjectiveFound = false;
+        }
+        return occurrenceOfTheObjectiveFound;
+    }
+
+    private int numberOfOccurrencesOfTheObjective(ObjectiveCard objectiveCard) {
+        Objective objective = objectiveCard.getObjective();
+        int numberOfOccurrencesOfTheObjective = 0;
+        switch (objective.getType()) {
+            case DIAGONAL, LETTER_L -> {
+                ArrayList<PlayableCard> cards = this.getCardsOfTheSameKingdom(objective.getItem().getFirst());
+                for (PlayableCard card : cards) {
+                    if (objective.getType() == Objective.Type.DIAGONAL)
+                        numberOfOccurrencesOfTheObjective += this.isSatisfiesTheObjectiveDiagonal(objective, card) ?
+                                1 : 0;
+                    else
+                        numberOfOccurrencesOfTheObjective += this.isSatisfiesTheObjectiveLetterL(objective, card) ?
+                                1 : 0;
+                }
+            }
+            case THREE_OBJECTS, TWO_OBJECTS -> {
+                HashMap<Item, Integer> occurrenceOfTheItemInObjective = new HashMap<>();
+                for (Item item : objective.getItem()) {
+                    if (occurrenceOfTheItemInObjective.get(item) != null)
+                        occurrenceOfTheItemInObjective.put(item, occurrenceOfTheItemInObjective.get(item) + 1);
+                    else
+                        occurrenceOfTheItemInObjective.put(item, 1);
+                }
+                if (occurrenceOfTheItemInObjective.values().size() > 1) {
+                    int minNumberOfOccurrence = 4 * width * height;
+                    Item itemAssociatesOfMinNumberOfOccurrence = Item.EMPTY;
+                    for (Item item : objective.getItem()) {
+                        if (occurrenceOfTheItemInObjective.get(item) < minNumberOfOccurrence) {
+                            minNumberOfOccurrence = occurrenceOfTheItemInObjective.get(item);
+                            itemAssociatesOfMinNumberOfOccurrence = item;
+                        }
+                    }
+                    if (itemAssociatesOfMinNumberOfOccurrence != Item.EMPTY)
+                        numberOfOccurrencesOfTheObjective += counterItem.get(itemAssociatesOfMinNumberOfOccurrence) /
+                                occurrenceOfTheItemInObjective.get(itemAssociatesOfMinNumberOfOccurrence);
+                } else {
+                    Item item = objective.getItem().getFirst();
+                    numberOfOccurrencesOfTheObjective += counterItem.get(item) / occurrenceOfTheItemInObjective.get(item);
+                }
+            }
+            default -> throw new IllegalStateException("Unexpected value: " + objective.getType());
+        }
+        return numberOfOccurrencesOfTheObjective;
+    }
+
+    public int collectPointsOfAObjectiveCard(ObjectiveCard card) {
+        return card.getPoints() * this.numberOfOccurrencesOfTheObjective(card);
+    }
+
+    public void printCounterOfItems() {
+        for (Item item : Item.values()) {
+            System.out.println("Counter of " + item.toString() + ": " + counterItem.get(item));
+        }
+    }
+
     public void showGrid() {
         for (int i = 0; i < width; i++) {
             for (int j = 0; j < height; j++) {
@@ -209,9 +332,133 @@ public class PlayableGrid {
         }
     }
 
-    public void printCounterOfItems() {
-        for (Item item : Item.values()) {
-            System.out.println("Counter of " + item.toString() + ": " + counterItem.get(item));
+    public static void main(String[] args) {
+        String ob = "{\n" +
+                "      \"id\": 102,\n" +
+                "      \"points\": 2,\n" +
+                "      \"objective\": {\n" +
+                "        \"type\": \"TWO_OBJECTS\",\n" +
+                "        \"item\": [\n" +
+                "          \"MUSHROOM\",\n" +
+                "          \"MUSHROOM\"\n" +
+                "        ]\n" +
+                "      }\n" +
+                "    }";
+        String ob1 = "{\n" +
+                "      \"id\": 99,\n" +
+                "      \"points\": 3,\n" +
+                "      \"objective\": {\n" +
+                "        \"type\": \"THREE_OBJECTS\",\n" +
+                "        \"item\": [\n" +
+                "          \"QUILL\",\n" +
+                "          \"INKWELL\",\n" +
+                "          \"MANUSCRIPT\"\n" +
+                "        ]\n" +
+                "      }\n" +
+                "    }";
+        String ob2 = "{\n" +
+                "      \"id\": 98,\n" +
+                "      \"points\": 2,\n" +
+                "      \"objective\": {\n" +
+                "        \"type\": \"THREE_OBJECTS\",\n" +
+                "        \"item\": [\n" +
+                "          \"MUSHROOM\",\n" +
+                "          \"MUSHROOM\",\n" +
+                "          \"INSECT\"\n" +
+                "        ]\n" +
+                "      }\n" +
+                "    }";
+        String ob3 = "{\n" +
+                "      \"id\": 94,\n" +
+                "      \"points\": 3,\n" +
+                "      \"objective\": {\n" +
+                "        \"type\": \"LETTER_L\",\n" +
+                "        \"symmetricX\": false,\n" +
+                "        \"symmetricY\": true,\n" +
+                "        \"item\": [\n" +
+                "          \"MUSHROOM\",\n" +
+                "          \"MUSHROOM\",\n" +
+                "          \"MUSHROOM\"\n" +
+                "        ]\n" +
+                "      }\n" +
+                "    }";
+        String ob4 = "{\n" +
+                "      \"id\": 90,\n" +
+                "      \"points\": 2,\n" +
+                "      \"objective\": {\n" +
+                "        \"type\": \"DIAGONAL\",\n" +
+                "        \"symmetricX\": false,\n" +
+                "        \"symmetricY\": false,\n" +
+                "        \"item\": [\n" +
+                "          \"MUSHROOM\",\n" +
+                "          \"MUSHROOM\",\n" +
+                "          \"MUSHROOM\"\n" +
+                "        ]\n" +
+                "      }\n" +
+                "    }";
+        String s = "{\n" +
+                "      \"id\": 81,\n" +
+                "      \"faceUpCorners\": [\n" +
+                "        \"EMPTY\",\n" +
+                "        \"PLANT\",\n" +
+                "        \"EMPTY\",\n" +
+                "        \"INSECT\"\n" +
+                "      ],\n" +
+                "      \"faceDownCorners\": [\n" +
+                "        \"MUSHROOM\",\n" +
+                "        \"PLANT\",\n" +
+                "        \"ANIMAL\",\n" +
+                "        \"INSECT\"\n" +
+                "      ],\n" +
+                "      \"faceUpItem\": [\n" +
+                "        \"INSECT\"\n" +
+                "      ]\n" +
+                "    }";
+        String r = "{\n" +
+                "      \"id\": 1,\n" +
+                "      \"points\": 0,\n" +
+                "      \"kingdom\": \"MUSHROOM\",\n" +
+                "      \"faceUpCorners\": [\n" +
+                "        \"MUSHROOM\",\n" +
+                "        \"EMPTY\",\n" +
+                "        \"BLOCKED\",\n" +
+                "        \"MUSHROOM\"\n" +
+                "      ],\n" +
+                "      \"faceDownCorners\": [\n" +
+                "        \"EMPTY\",\n" +
+                "        \"EMPTY\",\n" +
+                "        \"EMPTY\",\n" +
+                "        \"EMPTY\"\n" +
+                "      ]\n" +
+                "    }";
+        ObjectMapper mapper = new ObjectMapper();
+        try {
+            ObjectiveCard c = mapper.readValue(ob, ObjectiveCard.class);
+            ObjectiveCard c1 = mapper.readValue(ob1, ObjectiveCard.class);
+            ObjectiveCard c2 = mapper.readValue(ob2, ObjectiveCard.class);
+            ObjectiveCard c3 = mapper.readValue(ob3, ObjectiveCard.class);
+            ObjectiveCard c4 = mapper.readValue(ob4, ObjectiveCard.class);
+            StarterCard sc = mapper.readValue(s, StarterCard.class);
+            ResourceCard rc = mapper.readValue(r, ResourceCard.class);
+            PlayerArea playerArea = new PlayerArea(45, 45);
+            playerArea.placeStarterCard(new PlayableCard(sc));
+            playerArea.placeCard(new PlayableCard(rc, new PlacementCard(1, 1)));
+            playerArea.placeCard(new PlayableCard(rc, new PlacementCard(2, 2)));
+            playerArea.placeCard(new PlayableCard(rc, new PlacementCard(3, 3)));
+            playerArea.placeCard(new PlayableCard(rc, new PlacementCard(4, 4)));
+            playerArea.placeCard(new PlayableCard(rc, new PlacementCard(2, 4)));
+
+            playerArea.getGridOfCards().showGrid();
+
+            playerArea.getGridOfCards().printCounterOfItems();
+            System.out.println("points: " + playerArea.getGridOfCards().collectPointsOfAObjectiveCard(c4));
+            System.out.println("points: " + playerArea.getGridOfCards().collectPointsOfAObjectiveCard(c3));
+            System.out.println("points: " + playerArea.getGridOfCards().collectPointsOfAObjectiveCard(c2));
+
+
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
         }
+
     }
 }

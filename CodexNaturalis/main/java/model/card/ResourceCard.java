@@ -3,7 +3,6 @@ package main.java.model.card;
 import java.util.ArrayList;
 
 public class ResourceCard extends PlayingCard {
-
     private int points;
     public ResourceCard(){}
     public ResourceCard(int id, int points, Item kingdom, ArrayList<Item> faceDownCorners, ArrayList<Item> faceUpCorners) {

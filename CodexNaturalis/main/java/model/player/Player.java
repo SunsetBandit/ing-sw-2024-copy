@@ -1,4 +1,5 @@
 package main.java.model.player;
+
 import main.java.model.game.Color;
 import main.java.model.card.*;
 import main.java.model.game.CommonArea;
@@ -40,11 +41,11 @@ public class Player {
 
     Player(String nickname, Color color, CommonArea commonArea,
            Integer maxWidthOfThePlayerArea, Integer maxHeightOfThePlayerArea,
-           Integer maxNumOfPlayableCards, Integer maxNumOfObjectives){
+           Integer maxNumOfPlayableCards, Integer maxNumOfObjectives) {
         this.nickname = nickname;
         this.color = color;
         this.commonArea = commonArea;
-        playerArea = new PlayerArea(maxWidthOfThePlayerArea,maxHeightOfThePlayerArea);
+        playerArea = new PlayerArea(maxWidthOfThePlayerArea, maxHeightOfThePlayerArea);
         hand = new Hand<>(maxNumOfPlayableCards);
         secretObjective = new Hand<>(maxNumOfObjectives);
     }
@@ -65,57 +66,43 @@ public class Player {
         return hand.getCards();
     }
 
-    public void DrawResourceCardFromResourceDeck(){
-        this.draw(Draw.RESOURCE_FROM_DECK,null);
-    }
-    public void DrawGoldCardFromGoldDeck(){
-        this.draw(Draw.GOLD_FROM_DECK,null);
-    }
-    public void DrawResourceCardFromCommonResource(Integer indexOfTheCommonCard){
-        this.draw(Draw.RESOURCE_FROM_COMMON_AREA,indexOfTheCommonCard);
-    }
-    public void DrawResourceCardFromResourceDeck(Integer indexOfTheCommonCard){
-        this.draw(Draw.RESOURCE_FROM_DECK,indexOfTheCommonCard);
+    public void DrawResourceCardFromResourceDeck() {
+        this.draw(Draw.RESOURCE_FROM_DECK, null);
     }
 
-    private void draw(Draw typeDraw,Integer indexCommon){
+    public void DrawGoldCardFromGoldDeck() {
+        this.draw(Draw.GOLD_FROM_DECK, null);
+    }
+
+    public void DrawResourceCardFromCommonResource(Integer indexOfTheCommonCard) {
+        this.draw(Draw.RESOURCE_FROM_COMMON_AREA, indexOfTheCommonCard);
+    }
+
+    public void DrawResourceCardFromResourceDeck(Integer indexOfTheCommonCard) {
+        this.draw(Draw.RESOURCE_FROM_DECK, indexOfTheCommonCard);
+    }
+
+    private void draw(Draw typeDraw, Integer indexCommon) {
         PlayableCard cardPlayable = new PlayableCard();
-        /*
-        switch (typeDraw){
+        switch (typeDraw) {
             case RESOURCE_FROM_DECK -> {
                 cardPlayable.setCard(commonArea.drawCardFromResourceDeck());
-                cardPlayable.setCardFaceDown(commonArea.getFaceDownOfTheResourceCard(
-                        cardPlayable.getCard()
-                ));
-                ;
             }
             case GOLD_FROM_DECK -> {
                 cardPlayable.setCard(commonArea.drawFromCardGoldDeck());
-                cardPlayable.setCardFaceDown(commonArea.getFaceDownOfTheGoldCard(
-                        cardPlayable.getCard()
-                ));
-                ;
             }
             case RESOURCE_FROM_COMMON_AREA -> {
                 cardPlayable.setCard(commonArea.drawCommonResourceCard(indexCommon));
-                cardPlayable.setCardFaceDown(commonArea.getFaceDownOfTheResourceCard(
-                        cardPlayable.getCard()
-                ));
-                ;
             }
             case GOLD_FROM_COMMON_AREA -> {
                 cardPlayable.setCard(commonArea.drawCommonGoldCard(indexCommon));
-                cardPlayable.setCardFaceDown(commonArea.getFaceDownOfTheGoldCard(
-                        cardPlayable.getCard()
-                ));
-                ;
             }
             default -> throw new IllegalStateException("Unexpected value: " + typeDraw);
-        }*/
+        }
         hand.putCard(cardPlayable);
     }
 
-    public void setStarterCard(StarterCard starterCard){
+    public void setStarterCard(StarterCard starterCard) {
         PlayableCard cardPlayable = new PlayableCard(starterCard);
         hand.putCard(cardPlayable);
     }
@@ -125,8 +112,8 @@ public class Player {
         hand.dropCard(card);
     }
 
-    public boolean place(PlayableCard card){
-        if(card.getPlacement()!=null) {
+    public boolean place(PlayableCard card) {
+        if (card.getPlacement() != null) {
             playerArea.placeCard(card);
             hand.dropCard(card);
             return true;
@@ -134,32 +121,43 @@ public class Player {
         return false;
     }
 
-    public void setObjectiveCards(ArrayList<ObjectiveCard> cards){
-        for(ObjectiveCard card:cards){
+    public void setObjectiveCards(ArrayList<ObjectiveCard> cards) {
+        for (ObjectiveCard card : cards) {
             secretObjective.putCard(card);
         }
     }
+
     public Iterator<ObjectiveCard> getObjectiveCards() {
         return secretObjective.getCards();
     }
 
     public void setSecretObjective(ObjectiveCard card) {
-        while(secretObjective.getCards().hasNext()){
-            ObjectiveCard toRemove = secretObjective.getCards().next();
-            if(!toRemove.equals(card))
+        Iterator<ObjectiveCard> iterator = this.getObjectiveCards();
+        while (iterator.hasNext()) {
+            ObjectiveCard toRemove = iterator.next();
+            if (!toRemove.equals(card))
                 secretObjective.getCards().remove();
         }
     }
 
     public ObjectiveCard getSecretObjective() {
-        if(!secretObjective.isEmpty())
+        if (!secretObjective.isEmpty())
             return secretObjective.getCards().next();
         return null;
     }
 
-    public Integer getScore(){ return playerArea.getScore();}
+    public Integer getScore() {
+        return playerArea.getScore();
+    }
 
-    public void verifyObjectiveCard(ObjectiveCard card){
+    public void verifyObjectiveCard(ObjectiveCard card) {
 
+    }
+
+    static enum Draw {
+        RESOURCE_FROM_DECK,
+        GOLD_FROM_DECK,
+        RESOURCE_FROM_COMMON_AREA,
+        GOLD_FROM_COMMON_AREA
     }
 }
