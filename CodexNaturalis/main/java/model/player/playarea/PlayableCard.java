@@ -1,0 +1,44 @@
+package main.java.model.player.playarea;
+
+import main.java.model.card.PlayingCard;
+
+public class PlayableCard {
+    private PlayingCard card;
+    private PlacementCard placement;
+
+    public PlayableCard() {
+    }
+
+    public PlayableCard(PlayingCard cardToMakePlayable) {
+        card = cardToMakePlayable;
+    }
+
+    public PlayableCard(PlayingCard cardToMakePlayable, PlacementCard placementOfTheCard) {
+        card = cardToMakePlayable;
+        placement = placementOfTheCard;
+    }
+
+    public PlayingCard getCard() {
+        return card;
+    }
+
+    public PlacementCard getPlacement() {
+        return placement;
+    }
+
+    public void setCard(PlayingCard card) {
+        this.card = card;
+    }
+
+    public void setPlacement(PlacementCard placement) {
+        this.placement = placement;
+    }
+
+    @Override
+    public String toString() {
+        return "PlayableCard{" +
+                "card=" + card +
+                ", placement=" + placement +
+                '}';
+    }
+}

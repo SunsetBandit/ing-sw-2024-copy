@@ -1,21 +1,28 @@
 package main.java.model.card;
-public class Card {
-    protected int points;
-    protected int id;
 
-    public int getPoints() {
-        return this.points;
+public class Card {
+    private int id;
+
+    public Card() {
+    }
+
+    public Card(int id) {
+        this.id = id;
     }
 
     public int getId() {
-        return this.id;
-    }
-
-    public void setPoints(int points) {
-        this.points = points;
+        return id;
     }
 
     public void setId(int id) {
         this.id = id;
     }
+
+    @Override
+    public String toString() {
+        return "Card{" +
+                "id=" + id +
+                '}';
+    }
 }
+

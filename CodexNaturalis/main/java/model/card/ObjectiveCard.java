@@ -1,21 +1,39 @@
 package main.java.model.card;
-public class ObjectiveCard extends Card{
+
+public class ObjectiveCard extends Card {
+    private int points;
     private Objective objective;
-    private Item item;
+
+    public ObjectiveCard() {
+    }
+
+    public ObjectiveCard(int id, int points, Objective objective) {
+        super(id);
+        this.points = points;
+        this.objective = objective;
+    }
 
     public Objective getObjective() {
         return objective;
-    }
-
-    public Item getItem() {
-        return item;
     }
 
     public void setObjective(Objective objective) {
         this.objective = objective;
     }
 
-    public void setItem(Item item) {
-        this.item = item;
+    public int getPoints() {
+        return points;
+    }
+
+    public void setPoints(int points) {
+        this.points = points;
+    }
+
+    @Override
+    public String toString() {
+        return "ObjectiveCard{" +
+                "points=" + points +
+                ", objective=" + objective +
+                "} " + super.toString();
     }
 }

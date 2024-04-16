@@ -1,4 +1,5 @@
-package main.java.model.card;
+package main.java.model.cardOld;
+
 public enum Reward {
     SIMPLE(0),
     CORNERS(1),
@@ -6,7 +7,7 @@ public enum Reward {
     INKWELL(3),
     MANUSCRIPT(4);
 
-    private int value;
+    private final int value;
     Reward(int value){
         this.value=value;
     }
@@ -21,5 +22,13 @@ public enum Reward {
             }
         }
         return null;
+    }
+
+    public static Item convertToItem(Reward reward){
+        Item item = null;
+        if((reward != Reward.SIMPLE) || (reward != Reward.CORNERS)){
+            item = Item.values()[reward.ordinal()+3];
+        }
+        return item;
     }
 }

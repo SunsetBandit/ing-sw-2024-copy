@@ -1,30 +1,28 @@
 package main.java.model.card;
+
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
+
 public enum Item {
-    EMPTY(0),
-    MUSHROOM(1),
-    INSECT(2),
-    PLANT(3),
-    ANIMAL(4),
-    QUILL(5),
-    INKWELL(6),
-    MANUSCRIPT(7),
-    BLOCKED(8);
+    MUSHROOM,
+    INSECT,
+    ANIMAL,
+    PLANT,
+    EMPTY,
+    BLOCKED,
+    QUILL,
+    INKWELL,
+    MANUSCRIPT,
+    CORNERS;
 
-    private final int value;
-
-    Item(int value) {
-        this.value = value;
+    @JsonValue
+    public String toValue() {
+        return name();
     }
-    private int value(){return this.value;}
 
-
-    //returns Item given its value (0 to 8)
-    public static Item getByValue(int v){
-        for(Item i: values()){
-            if(i.value()==v){
-                return i;
-            }
-        }
-        return null;
+    @JsonCreator
+    public static Item fromValue(String value) {
+        return valueOf(value.toUpperCase());
     }
 }
+

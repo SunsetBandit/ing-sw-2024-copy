@@ -1,0 +1,81 @@
+package main.java.model.player.playarea;
+
+import main.java.model.card.*;
+import main.java.model.game.CommonArea;
+
+public class PlayerArea {
+    private final PlayableGrid gridOfCards;
+    private final Verifier verifier;
+    private Integer score;
+
+    public PlayerArea(Integer maximumWidthOfTheGrid, Integer maximumHeightOfTheGrid) {
+        gridOfCards = new PlayableGrid(maximumWidthOfTheGrid, maximumHeightOfTheGrid);
+        verifier = new Verifier();
+        score = 0;
+    }
+
+    /**
+     * @param starterCard The StarterCard to place at the beginning of a game.
+     * @throws RuntimeException Throws if the StarterCard is placed yet.
+     */
+    public void placeStarterCard(PlayableCard starterCard) throws RuntimeException {
+        /*
+         * halfX and halfY are defined in 2 ways because the values of the grid
+         * might be even or odd. And with the natural casting by division in int
+         * we lose an increment.
+         * */
+        int halfX = gridOfCards.getWidth() % 2 == 0 ? (gridOfCards.getWidth() / 2) - 1 : (gridOfCards.getWidth() / 2);
+        int halfY = gridOfCards.getHeight() % 2 == 0 ? (gridOfCards.getHeight() / 2) - 1 : (gridOfCards.getHeight() / 2);
+        if (gridOfCards.getOrigin() != null)
+            throw new RuntimeException("StarterCard is placed yet.");
+        starterCard.setPlacement(new PlacementCard(halfX, halfY));
+        gridOfCards.setOrigin(starterCard);
+    }
+
+    /**
+     * @param cardToPlace The card to place.
+     * @throws RuntimeException Throws if a PlayingCard is placed yet in the placement defined.
+     */
+    public void placeCard(PlayableCard cardToPlace) throws RuntimeException {
+        try {
+            if (gridOfCards.getCard(cardToPlace.getPlacement()) != null)
+                throw new RuntimeException("A PlayableCard is placed yet.");
+            if (verifier.isEnableToPlaceACard(gridOfCards, cardToPlace)) {
+                if (!cardToPlace.getCard().isSide())
+                    score += gridOfCards.collectPointsOfACard(cardToPlace.getCard());
+                gridOfCards.putCard(cardToPlace);
+            }
+        } catch (RuntimeException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    public Integer getScore() {
+        return score;
+    }
+
+    public PlayableGrid getGridOfCards() {
+        return gridOfCards;
+    }
+
+    public void verifyObjectiveCard(ObjectiveCard card) {
+        score += gridOfCards.collectPointsOfAObjectiveCard(card);
+    }
+
+    public static void main(String[] args) {
+        CommonArea commonArea = new CommonArea(2, 2, 2,
+                "main/resources/json/resource.json",
+                "main/resources/json/gold.json",
+                "main/resources/json/starter.json",
+                "main/resources/json/objective.json");
+        StarterCard starterCard = commonArea.drawFromStarterDeck();
+        System.out.println(starterCard);
+        PlayerArea playerArea = new PlayerArea(45, 45);
+        playerArea.placeStarterCard(new PlayableCard(starterCard));
+        PlayableCard card = new PlayableCard(commonArea.drawCardFromResourceDeck(),
+                new PlacementCard(1, 1));
+        playerArea.placeCard(card);
+        playerArea.gridOfCards.showGrid();
+        System.out.println("score:" + playerArea.getScore());
+    }
+}
