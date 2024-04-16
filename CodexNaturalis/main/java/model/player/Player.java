@@ -154,7 +154,7 @@ public class Player {
         playerArea.verifyObjectiveCard(card);
     }
 
-    static enum Draw {
+    enum Draw {
         RESOURCE_FROM_DECK,
         GOLD_FROM_DECK,
         RESOURCE_FROM_COMMON_AREA,
