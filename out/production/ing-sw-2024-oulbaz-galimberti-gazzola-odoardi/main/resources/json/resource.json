@@ -1,0 +1,685 @@
+{
+  "type": "resource",
+  "cards": [
+    {
+      "id": 1,
+      "points": 0,
+      "kingdom": "MUSHROOM",
+      "faceUpCorners": [
+        "MUSHROOM",
+        "EMPTY",
+        "BLOCKED",
+        "MUSHROOM"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 2,
+      "points": 0,
+      "kingdom": "MUSHROOM",
+      "faceUpCorners": [
+        "MUSHROOM",
+        "MUSHROOM",
+        "EMPTY",
+        "BLOCKED"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 3,
+      "points": 0,
+      "kingdom": "MUSHROOM",
+      "faceUpCorners": [
+        "EMPTY",
+        "BLOCKED",
+        "MUSHROOM",
+        "MUSHROOM"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 4,
+      "points": 0,
+      "kingdom": "MUSHROOM",
+      "faceUpCorners": [
+        "BLOCKED",
+        "MUSHROOM",
+        "MUSHROOM",
+        "EMPTY"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 5,
+      "points": 0,
+      "kingdom": "MUSHROOM",
+      "faceUpCorners": [
+        "BLOCKED",
+        "QUILL",
+        "MUSHROOM",
+        "PLANT"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 6,
+      "points": 0,
+      "kingdom": "MUSHROOM",
+      "faceUpCorners": [
+        "INKWELL",
+        "MUSHROOM",
+        "ANIMAL",
+        "BLOCKED"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 7,
+      "points": 0,
+      "kingdom": "MUSHROOM",
+      "faceUpCorners": [
+        "MUSHROOM",
+        "INSECT",
+        "EMPTY",
+        "MANUSCRIPT"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 8,
+      "points": 1,
+      "kingdom": "MUSHROOM",
+      "faceUpCorners": [
+        "EMPTY",
+        "MUSHROOM",
+        "BLOCKED",
+        "EMPTY"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 9,
+      "points": 1,
+      "kingdom": "MUSHROOM",
+      "faceUpCorners": [
+        "MUSHROOM",
+        "BLOCKED",
+        "EMPTY",
+        "EMPTY"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 10,
+      "points": 1,
+      "kingdom": "MUSHROOM",
+      "faceUpCorners": [
+        "BLOCKED",
+        "EMPTY",
+        "EMPTY",
+        "MUSHROOM"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 11,
+      "points": 0,
+      "kingdom": "PLANT",
+      "faceUpCorners": [
+        "PLANT",
+        "EMPTY",
+        "BLOCKED",
+        "PLANT"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 12,
+      "points": 0,
+      "kingdom": "PLANT",
+      "faceUpCorners": [
+        "PLANT",
+        "PLANT",
+        "EMPTY",
+        "BLOCKED"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 13,
+      "points": 0,
+      "kingdom": "PLANT",
+      "faceUpCorners": [
+        "EMPTY",
+        "BLOCKED",
+        "PLANT",
+        "PLANT"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 14,
+      "points": 0,
+      "kingdom": "PLANT",
+      "faceUpCorners": [
+        "BLOCKED",
+        "PLANT",
+        "PLANT",
+        "EMPTY"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 15,
+      "points": 0,
+      "kingdom": "PLANT",
+      "faceUpCorners": [
+        "BLOCKED",
+        "INSECT",
+        "PLANT",
+        "QUILL"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 16,
+      "points": 0,
+      "kingdom": "PLANT",
+      "faceUpCorners": [
+        "MUSHROOM",
+        "PLANT",
+        "INKWELL",
+        "BLOCKED"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 17,
+      "points": 0,
+      "kingdom": "PLANT",
+      "faceUpCorners": [
+        "MANUSCRIPT",
+        "BLOCKED",
+        "ANIMAL",
+        "PLANT"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 18,
+      "points": 1,
+      "kingdom": "PLANT",
+      "faceUpCorners": [
+        "EMPTY",
+        "EMPTY",
+        "BLOCKED",
+        "PLANT"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 19,
+      "points": 1,
+      "kingdom": "PLANT",
+      "faceUpCorners": [
+        "EMPTY",
+        "EMPTY",
+        "PLANT",
+        "BLOCKED"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 20,
+      "points": 1,
+      "kingdom": "PLANT",
+      "faceUpCorners": [
+        "BLOCKED",
+        "PLANT",
+        "EMPTY",
+        "EMPTY"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 21,
+      "points": 0,
+      "kingdom": "ANIMAL",
+      "faceUpCorners": [
+        "ANIMAL",
+        "ANIMAL",
+        "BLOCKED",
+        "EMPTY"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 22,
+      "points": 0,
+      "kingdom": "ANIMAL",
+      "faceUpCorners": [
+        "BLOCKED",
+        "EMPTY",
+        "ANIMAL",
+        "ANIMAL"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 23,
+      "points": 0,
+      "kingdom": "ANIMAL",
+      "faceUpCorners": [
+        "ANIMAL",
+        "BLOCKED",
+        "EMPTY",
+        "ANIMAL"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 24,
+      "points": 0,
+      "kingdom": "ANIMAL",
+      "faceUpCorners": [
+        "EMPTY",
+        "ANIMAL",
+        "ANIMAL",
+        "BLOCKED"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 25,
+      "points": 0,
+      "kingdom": "ANIMAL",
+      "faceUpCorners": [
+        "BLOCKED",
+        "INSECT",
+        "ANIMAL",
+        "INKWELL"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 26,
+      "points": 0,
+      "kingdom": "ANIMAL",
+      "faceUpCorners": [
+        "PLANT",
+        "ANIMAL",
+        "MANUSCRIPT",
+        "BLOCKED"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 27,
+      "points": 0,
+      "kingdom": "ANIMAL",
+      "faceUpCorners": [
+        "QUILL",
+        "BLOCKED",
+        "MUSHROOM",
+        "ANIMAL"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 28,
+      "points": 1,
+      "kingdom": "ANIMAL",
+      "faceUpCorners": [
+        "BLOCKED",
+        "EMPTY",
+        "EMPTY",
+        "ANIMAL"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 29,
+      "points": 1,
+      "kingdom": "ANIMAL",
+      "faceUpCorners": [
+        "EMPTY",
+        "BLOCKED",
+        "ANIMAL",
+        "EMPTY"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 30,
+      "points": 1,
+      "kingdom": "ANIMAL",
+      "faceUpCorners": [
+        "EMPTY",
+        "ANIMAL",
+        "BLOCKED",
+        "EMPTY"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 31,
+      "points": 0,
+      "kingdom": "INSECT",
+      "faceUpCorners": [
+        "INSECT",
+        "INSECT",
+        "BLOCKED",
+        "EMPTY"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 32,
+      "points": 0,
+      "kingdom": "INSECT",
+      "faceUpCorners": [
+        "BLOCKED",
+        "EMPTY",
+        "INSECT",
+        "INSECT"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 33,
+      "points": 0,
+      "kingdom": "INSECT",
+      "faceUpCorners": [
+        "INSECT",
+        "BLOCKED",
+        "EMPTY",
+        "INSECT"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 34,
+      "points": 0,
+      "kingdom": "INSECT",
+      "faceUpCorners": [
+        "EMPTY",
+        "INSECT",
+        "INSECT",
+        "BLOCKED"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 35,
+      "points": 0,
+      "kingdom": "INSECT",
+      "faceUpCorners": [
+        "BLOCKED",
+        "QUILL",
+        "INSECT",
+        "ANIMAL"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 36,
+      "points": 0,
+      "kingdom": "INSECT",
+      "faceUpCorners": [
+        "MANUSCRIPT",
+        "INSECT",
+        "MUSHROOM",
+        "BLOCKED"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 37,
+      "points": 0,
+      "kingdom": "INSECT",
+      "faceUpCorners": [
+        "INSECT",
+        "PLANT",
+        "BLOCKED",
+        "INKWELL"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 38,
+      "points": 1,
+      "kingdom": "INSECT",
+      "faceUpCorners": [
+        "INSECT",
+        "BLOCKED",
+        "EMPTY",
+        "EMPTY"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 39,
+      "points": 1,
+      "kingdom": "INSECT",
+      "faceUpCorners": [
+        "EMPTY",
+        "EMPTY",
+        "INSECT",
+        "BLOCKED"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    },
+    {
+      "id": 40,
+      "points": 1,
+      "kingdom": "INSECT",
+      "faceUpCorners": [
+        "BLOCKED",
+        "INSECT",
+        "EMPTY",
+        "EMPTY"
+      ],
+      "faceDownCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ]
+    }
+  ]
+}

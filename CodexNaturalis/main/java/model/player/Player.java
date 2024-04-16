@@ -39,9 +39,9 @@ public class Player {
 
     private final CommonArea commonArea;
 
-    Player(String nickname, Color color, CommonArea commonArea,
-           Integer maxWidthOfThePlayerArea, Integer maxHeightOfThePlayerArea,
-           Integer maxNumOfPlayableCards, Integer maxNumOfObjectives) {
+    public Player(String nickname, Color color, CommonArea commonArea,
+                  Integer maxWidthOfThePlayerArea, Integer maxHeightOfThePlayerArea,
+                  Integer maxNumOfPlayableCards, Integer maxNumOfObjectives) {
         this.nickname = nickname;
         this.color = color;
         this.commonArea = commonArea;

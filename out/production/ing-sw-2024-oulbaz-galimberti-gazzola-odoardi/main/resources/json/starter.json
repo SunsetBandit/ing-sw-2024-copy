@@ -1,0 +1,122 @@
+{
+  "type": "starter",
+  "cards": [
+    {
+      "id": 81,
+      "faceUpCorners": [
+        "EMPTY",
+        "PLANT",
+        "EMPTY",
+        "INSECT"
+      ],
+      "faceDownCorners": [
+        "MUSHROOM",
+        "PLANT",
+        "ANIMAL",
+        "INSECT"
+      ],
+      "faceUpItem": [
+        "INSECT"
+      ]
+    },
+    {
+      "id": 82,
+      "kingdom": "MUSHROOM",
+      "faceUpCorners": [
+        "ANIMAL",
+        "EMPTY",
+        "MUSHROOM",
+        "EMPTY"
+      ],
+      "faceDownCorners": [
+        "PLANT",
+        "ANIMAL",
+        "INSECT",
+        "MUSHROOM"
+      ],
+      "faceUpItem": [
+        "MUSHROOM"
+      ]
+    },
+    {
+      "id": 83,
+      "faceUpCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ],
+      "faceDownCorners": [
+        "INSECT",
+        "ANIMAL",
+        "PLANT",
+        "MUSHROOM"
+      ],
+      "faceUpItem": [
+        "INSECT",
+        "MUSHROOM"
+      ]
+    },
+    {
+      "id": 84,
+      "faceUpCorners": [
+        "EMPTY",
+        "EMPTY",
+        "EMPTY",
+        "EMPTY"
+      ],
+      "faceDownCorners": [
+        "PLANT",
+        "INSECT",
+        "MUSHROOM",
+        "ANIMAL"
+      ],
+      "faceUpItem": [
+        "ANIMAL",
+        "INSECT"
+      ]
+    },
+    {
+      "id": 85,
+      "kingdom": "MUSHROOM",
+      "faceUpCorners": [
+        "EMPTY",
+        "EMPTY",
+        "BLOCKED",
+        "BLOCKED"
+      ],
+      "faceDownCorners": [
+        "INSECT",
+        "MUSHROOM",
+        "ANIMAL",
+        "PLANT"
+      ],
+      "faceUpItem": [
+        "ANIMAL",
+        "INSECT",
+        "PLANT"
+      ]
+    },
+    {
+      "id": 86,
+      "kingdom": "MUSHROOM",
+      "faceUpCorners": [
+        "EMPTY",
+        "EMPTY",
+        "BLOCKED",
+        "BLOCKED"
+      ],
+      "faceDownCorners": [
+        "MUSHROOM",
+        "ANIMAL",
+        "INSECT",
+        "PLANT"
+      ],
+      "faceUpItem": [
+        "PLANT",
+        "ANIMAL",
+        "MUSHROOM"
+      ]
+    }
+  ]
+}

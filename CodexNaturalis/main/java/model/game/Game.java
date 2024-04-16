@@ -1,17 +1,17 @@
 package main.java.model.game;
+
+import main.java.model.card.ObjectiveCard;
 import main.java.model.player.Player;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Iterator;
-import java.util.List;
 
 public class Game {
     static final private int maximumPlayers=4;
 
     private final ArrayList<Player> players;
 
-    private final CommonArea commonArea;
+    private CommonArea commonArea;
 
     public Game(CommonArea commonAreaToAddInTheGame){
         commonArea = commonAreaToAddInTheGame;
@@ -26,8 +26,25 @@ public class Game {
         return false;
     }
 
+    public Game(){
+        players = new ArrayList<>();
+    }
+
     public Iterator<Player> getPlayers() {
         return players.iterator();
+    }
+
+    public void setUpGame(){
+        Iterator<Player> playersIterator=getPlayers();
+        Player player;
+        ArrayList<ObjectiveCard> obejctiveCards = new ArrayList<>();
+        while(playersIterator.hasNext()){
+            player=playersIterator.next();
+            player.setStarterCard(commonArea.drawFromStarterDeck());
+            obejctiveCards.add(commonArea.drawFromObjectiveDeck());
+            obejctiveCards.add(commonArea.drawFromObjectiveDeck());
+            player.setObjectiveCards(obejctiveCards);
+        }
     }
 
     public CommonArea getCommonArea() {
