@@ -4,21 +4,22 @@ import main.java.model.game.Color;
 import main.java.model.game.CommonArea;
 import main.java.model.game.Game;
 import main.java.model.player.Player;
+import org.junit.Test;
 
 import java.util.ArrayList;
 
-class GameTest {
+public class GameTest {
 
-    @org.junit.jupiter.api.Test
-    void joinPlayer() {
+    @Test
+    public void joinPlayer() {
     }
 
-    @org.junit.jupiter.api.Test
-    void getPlayers() {
+    @Test
+    public void getPlayers() {
     }
 
-    @org.junit.jupiter.api.Test
-    void setUpGame() {
+    @Test
+    public void setUpGame() {
 
         CommonArea commonArea=new CommonArea(2,2,2,  "main/resources/json/resource.json",
                 "main/resources/json/gold.json",
@@ -34,8 +35,8 @@ class GameTest {
 
     }
 
-    @org.junit.jupiter.api.Test
-    void getCommonArea() {
+    @Test
+    public void getCommonArea() {
     }
 
 }
