@@ -150,6 +150,10 @@ public class Player {
         return playerArea.getScore();
     }
 
+    public PlayerArea getPlayerArea() {
+        return playerArea;
+    }
+
     public void verifyObjectiveCard(ObjectiveCard card) {
         playerArea.verifyObjectiveCard(card);
     }
@@ -160,4 +164,10 @@ public class Player {
         RESOURCE_FROM_COMMON_AREA,
         GOLD_FROM_COMMON_AREA
     }
+    public String toString(){
+        return
+                "[ Nickname: "+ nickname+
+                ", Color: "+ color+ " ]";
+    }
+
 }

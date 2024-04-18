@@ -13,9 +13,10 @@ public class Game {
 
     private CommonArea commonArea;
 
-    public Game(CommonArea commonAreaToAddInTheGame){
+    //commonArea and players are created in the lobby: the host decides the parameters, and the lobby passes the players connected.
+    public Game(CommonArea commonAreaToAddInTheGame, ArrayList<Player> players){
         commonArea = commonAreaToAddInTheGame;
-        players = new ArrayList<>();
+        this.players = players;
     }
 
     public boolean joinPlayer(Player playerToJoin){
@@ -36,14 +37,17 @@ public class Game {
 
     public void setUpGame(){
         Iterator<Player> playersIterator=getPlayers();
-        Player player;
+
         ArrayList<ObjectiveCard> obejctiveCards = new ArrayList<>();
+
         while(playersIterator.hasNext()){
-            player=playersIterator.next();
+            Player player=playersIterator.next();
+            System.out.println(player.toString());
             player.setStarterCard(commonArea.drawFromStarterDeck());
             obejctiveCards.add(commonArea.drawFromObjectiveDeck());
             obejctiveCards.add(commonArea.drawFromObjectiveDeck());
             player.setObjectiveCards(obejctiveCards);
+            System.out.println("Player set up complete");
         }
     }
 

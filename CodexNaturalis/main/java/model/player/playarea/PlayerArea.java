@@ -53,6 +53,9 @@ public class PlayerArea {
     public Integer getScore() {
         return score;
     }
+    public void setScore(int score){
+        this.score = score;
+    }
 
     public PlayableGrid getGridOfCards() {
         return gridOfCards;
