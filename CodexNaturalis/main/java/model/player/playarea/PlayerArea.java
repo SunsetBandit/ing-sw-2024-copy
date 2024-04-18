@@ -50,17 +50,18 @@ public class PlayerArea {
         }
     }
 
+    /** Getters and setters: */
     public Integer getScore() {
         return score;
     }
     public void setScore(int score){
         this.score = score;
     }
-
     public PlayableGrid getGridOfCards() {
         return gridOfCards;
     }
 
+    /** Updates the score, given an objective card.*/
     public void verifyObjectiveCard(ObjectiveCard card) {
         score += gridOfCards.collectPointsOfAObjectiveCard(card);
     }

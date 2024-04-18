@@ -10,6 +10,7 @@ public class Card {
         this.id = id;
     }
 
+    /** Getters and setters */
     public int getId() {
         return id;
     }
@@ -17,7 +18,6 @@ public class Card {
     public void setId(int id) {
         this.id = id;
     }
-
     @Override
     public String toString() {
         return "Card{" +

@@ -9,6 +9,8 @@ public class StarterCard extends PlayingCard{
         super(id, null, faceDownCorners, faceUpCorners);
         this.faceUpItem=faceUpItem;
     }
+
+    /** Getters and setters.*/
     public void setFaceUpItem(ArrayList<Item> faceUpItem) {
         this.faceUpItem = faceUpItem;
     }

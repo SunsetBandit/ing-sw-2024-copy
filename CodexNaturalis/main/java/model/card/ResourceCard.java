@@ -10,6 +10,7 @@ public class ResourceCard extends PlayingCard {
         this.points=points;
     }
 
+    /** Getters and setters.*/
     public int getPoints() {
         return points;
     }

@@ -13,28 +13,16 @@ public class Game {
 
     private CommonArea commonArea;
 
-    //commonArea and players are created in the lobby: the host decides the parameters, and the lobby passes the players connected.
+    /**The common area and players are created in the lobby, then passed to game to initialise it.*/
     public Game(CommonArea commonAreaToAddInTheGame, ArrayList<Player> players){
         commonArea = commonAreaToAddInTheGame;
         this.players = players;
     }
 
-    public boolean joinPlayer(Player playerToJoin){
-        if(players.toArray().length<maximumPlayers){
-            players.add(playerToJoin);
-            return true;
-        }
-        return false;
-    }
-
-    public Game(){
-        players = new ArrayList<>();
-    }
-
-    public Iterator<Player> getPlayers() {
-        return players.iterator();
-    }
-
+    /**For each player are drawn one starter card and two objective cards.
+     * The starter card is put in the main hand, and the objective card are put in a second hand.
+     * During the first turn, the starter card is placed and the secret objective is chosen.
+     */
     public void setUpGame(){
         Iterator<Player> playersIterator=getPlayers();
 
@@ -42,15 +30,17 @@ public class Game {
 
         while(playersIterator.hasNext()){
             Player player=playersIterator.next();
-            System.out.println(player.toString());
             player.setStarterCard(commonArea.drawFromStarterDeck());
             obejctiveCards.add(commonArea.drawFromObjectiveDeck());
             obejctiveCards.add(commonArea.drawFromObjectiveDeck());
             player.setObjectiveCards(obejctiveCards);
-            System.out.println("Player set up complete");
         }
     }
 
+    /** Getters:*/
+    public Iterator<Player> getPlayers() {
+        return players.iterator();
+    }
     public CommonArea getCommonArea() {
         return commonArea;
     }

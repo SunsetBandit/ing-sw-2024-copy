@@ -9,8 +9,10 @@ public class Lobby {
     int maximumPlayers;
 
 
-    //TODO: add waiting function for players
+    //TODO: add method waiting for players
 
+
+    /** A player is added to the player list.*/
     public boolean joinPlayer(Player playerToJoin){
         if(players.toArray().length<maximumPlayers){
             players.add(playerToJoin);

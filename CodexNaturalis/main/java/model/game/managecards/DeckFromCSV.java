@@ -18,6 +18,10 @@ public class DeckFromCSV<T> extends Deck{
         this.cards = cards;
         this.initializeDeck(numOfElements,keyOfInitialization,scanner);
     }
+
+    /** The method initialises a deck from the csv file.
+     *  The correct parsing depends on which deck it's called from.
+     *  A single scanner is used because the file is read sequentially, initialising each deck.*/
     private void initializeDeck(Integer numOfElements,String keyOfInitialization,
                                 Scanner scanner){
             switch (keyOfInitialization){
@@ -105,6 +109,8 @@ public class DeckFromCSV<T> extends Deck{
             }
     }
 
+
+    /** If the deck isn't empty, a card is drawn from the correct deck. */
     public T draw(){
         if (!this.isEmpty()) {
             boolean enable = false;
@@ -127,9 +133,11 @@ public class DeckFromCSV<T> extends Deck{
         return null;
     }
 
+    /** Adds a card to a deck*/
     public void putCardInTheDeck(T card){
         cards.add(card);
     }
+
 
     public PlayingCard getFaceDownOfTheCard(PlayingCard card){
         for(Object c : cards.toArray()){

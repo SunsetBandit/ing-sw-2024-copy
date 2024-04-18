@@ -7,6 +7,9 @@ import java.util.HashMap;
 
 public class Verifier {
 
+    /** Checks if a coordinate is a valid place to put a card.
+     * @param origin the grid origin
+     * @param destination the coordinate to check*/
     public boolean isAForbiddenPlace(PlacementCard origin, PlacementCard destination) {
         /*
         The logic is from the origin there are 4 triangles of placements
@@ -70,6 +73,9 @@ public class Verifier {
         return ((destination.getpositionY() % 2) == 0) == ((destination.getpositionX() % 2) != 0);
     }
 
+    /** Checks if a card can be placed, and checks if the cost requirement is met if it's a gold card.
+     * @param grid the playable field
+     * @param card the card to place*/
     public boolean isEnableToPlaceACard(PlayableGrid grid, PlayableCard card) {
         boolean isEnable = !this.isAForbiddenPlace(grid.getOrigin().getPlacement(), card.getPlacement());
         if (isEnable && grid.getCard(card.getPlacement()) == null) {
@@ -80,6 +86,9 @@ public class Verifier {
         return isEnable;
     }
 
+    /** Checks if the player has enough resources to be able to place the given gold card.
+     * @param grid the playable field
+     * @param card the gold card to place*/
     public boolean isSatisfiesTheCostOfTheGoldCard(PlayableGrid grid, GoldCard card) {
         HashMap<Item, Integer> occorruncesOfTheItems = new HashMap<>();
         for (Item item : card.getCost()) {
@@ -102,6 +111,7 @@ public class Verifier {
         return isEnable;
     }
 
+    /** Checks the surroundings of the card to play and checks if it's placeable.*/
     public boolean isCardPlaceable(PlayableCard[] subGridOfTheCardToPlace) {
         boolean placeable = true;
         boolean isACardToLink = false;

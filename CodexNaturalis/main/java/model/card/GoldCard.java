@@ -18,6 +18,7 @@ public class GoldCard extends PlayingCard {
         this.cost = cost;
     }
 
+    /** Getters and setters.*/
     public Item getReward() {
         return reward;
     }

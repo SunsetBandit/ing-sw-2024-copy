@@ -39,6 +39,7 @@ public class Player {
 
     private final CommonArea commonArea;
 
+    /** Each player has a nickname, a colour, a hand and a playing area.*/
     public Player(String nickname, Color color, CommonArea commonArea,
                   Integer maxWidthOfThePlayerArea, Integer maxHeightOfThePlayerArea,
                   Integer maxNumOfPlayableCards, Integer maxNumOfObjectives) {
@@ -50,38 +51,39 @@ public class Player {
         secretObjective = new Hand<>(maxNumOfObjectives);
     }
 
+    /** Getters and setters: */
     public String getNickname() {
         return nickname;
     }
-
     public Color getColor() {
         return color;
     }
-
     public void setColor(Color color) {
         this.color = color;
     }
-
     public Iterator<PlayableCard> getHand() {
         return hand.getCards();
     }
 
+    /** Draw a card from a specific deck: */
     public void DrawResourceCardFromResourceDeck() {
         this.draw(Draw.RESOURCE_FROM_DECK, null);
     }
-
     public void DrawGoldCardFromGoldDeck() {
         this.draw(Draw.GOLD_FROM_DECK, null);
     }
 
+    /** Choose a card between the exposed ones: */
     public void DrawResourceCardFromCommonResource(Integer indexOfTheCommonCard) {
         this.draw(Draw.RESOURCE_FROM_COMMON_AREA, indexOfTheCommonCard);
     }
-
     public void DrawResourceCardFromResourceDeck(Integer indexOfTheCommonCard) {
         this.draw(Draw.RESOURCE_FROM_DECK, indexOfTheCommonCard);
     }
 
+    /** Draw a card
+     * @param typeDraw which deck to draw from
+     * @param indexCommon which exposed card to choose */
     private void draw(Draw typeDraw, Integer indexCommon) {
         PlayableCard cardPlayable = new PlayableCard();
         switch (typeDraw) {
@@ -112,6 +114,7 @@ public class Player {
         hand.dropCard(card);
     }
 
+    /** Place a card */
     public boolean place(PlayableCard card) {
         if (card.getPlacement() != null) {
             playerArea.placeCard(card);
@@ -131,6 +134,7 @@ public class Player {
         return secretObjective.getCards();
     }
 
+    /** Set the chosen objective from the two. */
     public void setSecretObjective(ObjectiveCard card) {
         Iterator<ObjectiveCard> iterator = this.getObjectiveCards();
         while (iterator.hasNext()) {

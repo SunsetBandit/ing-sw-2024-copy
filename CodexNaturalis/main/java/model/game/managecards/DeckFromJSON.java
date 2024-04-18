@@ -13,6 +13,8 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 
 public class DeckFromJSON<T> extends Deck {
+
+    /** Creates a deck from the JSON card database.*/
     public DeckFromJSON(String fileJSONtoInitializeDeck) {
         ObjectMapper mapper = new ObjectMapper();
         try {
@@ -57,6 +59,7 @@ public class DeckFromJSON<T> extends Deck {
         return new String(Files.readAllBytes(Paths.get(filePath)));
     }
 
+    /** A card is drawn*/
     @Override
     public T draw() {
         if (!this.isEmpty()) {

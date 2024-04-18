@@ -6,17 +6,16 @@ import java.util.*;
 
 public class Hand<T> {
 
-    /**
-     * The hand of card of the player.
-     */
     private final ArrayList<T> cards;
     private final Integer maximumNumOfCards;
 
+    /** The hand of the player.*/
     Hand(Integer maximumNumOfCards) {
         this.maximumNumOfCards = maximumNumOfCards;
         cards = new ArrayList<T>();
     }
 
+    /** Adds a card to the hand.*/
     public boolean putCard(T card) {
         if (cards.toArray().length < maximumNumOfCards) {
             cards.add(card);
@@ -25,14 +24,17 @@ public class Hand<T> {
         return false;
     }
 
+    /** Removes a card from the hand.*/
     public void dropCard(T card) {
         cards.remove(card);
     }
 
+    /** Returns an iterator with the cards in the hand.*/
     public Iterator<T> getCards() {
         return cards.iterator();
     }
 
+    /** Checks if the hand is empty.*/
     public boolean isEmpty() {
         return cards.isEmpty();
     }

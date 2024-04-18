@@ -8,28 +8,28 @@ public class PlayableCard {
 
     public PlayableCard() {
     }
-
     public PlayableCard(PlayingCard cardToMakePlayable) {
         card = cardToMakePlayable;
     }
 
+    /** This object associates a card to its placement in the playable grid.
+     * @param cardToMakePlayable the PlayingCard to position
+     * @param placementOfTheCard where the card is placed*/
     public PlayableCard(PlayingCard cardToMakePlayable, PlacementCard placementOfTheCard) {
         card = cardToMakePlayable;
         placement = placementOfTheCard;
     }
 
+    /** Getters and setters:*/
     public PlayingCard getCard() {
         return card;
     }
-
     public PlacementCard getPlacement() {
         return placement;
     }
-
     public void setCard(PlayingCard card) {
         this.card = card;
     }
-
     public void setPlacement(PlacementCard placement) {
         this.placement = placement;
     }

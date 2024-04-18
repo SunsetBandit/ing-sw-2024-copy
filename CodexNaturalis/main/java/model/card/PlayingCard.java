@@ -16,6 +16,8 @@ public class PlayingCard extends Card {
     }
 
     public PlayingCard() {}
+
+    /** Getters and setters.*/
     public void setKingdom(Item kingdom) {
         this.kingdom = kingdom;
     }

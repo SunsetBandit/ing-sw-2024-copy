@@ -21,6 +21,8 @@ public class Objective {
         this.symmetricY = symmetricY;
     }
 
+
+    /** Getters and setters.*/
     public Type getType() {
         return type;
     }

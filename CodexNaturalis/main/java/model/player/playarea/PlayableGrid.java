@@ -35,6 +35,7 @@ public class PlayableGrid {
      */
     private Map<Item, Integer> counterItem;
 
+    /** This object is the playing field of each player. It's a matrix, using a XY coordinate system.*/
     PlayableGrid(Integer width, Integer height) {
         this.width = width;
         this.height = height;
@@ -42,6 +43,7 @@ public class PlayableGrid {
         this.initializeCounterItem();
     }
 
+    /** This map is a counter for every item present in the field.*/
     private void initializeCounterItem() {
         this.counterItem = new HashMap<>();
         for (Item item : Item.values()) {
@@ -49,16 +51,19 @@ public class PlayableGrid {
         }
     }
 
+    /** Increments the number of occurrences of a specific item*/
     private void incrementCounterItem(Item item) {
         Integer counter = this.counterItem.get(item);
         this.counterItem.put(item, ++counter);
     }
 
+    /** Decrements the number of occurrences of a specific item*/
     private void decrementCounterItem(Item item) {
         Integer counter = this.counterItem.get(item);
         this.counterItem.put(item, counter == 0 ? counter : --counter);
     }
 
+    /** Counts the number of occurrences of a specific item*/
     private void updateCounter(PlayableCard[] subGrid, PlayableCard card) {
         if (subGrid != null) {
             ArrayList<Item> corners = !card.getCard().isSide() ?
@@ -82,10 +87,7 @@ public class PlayableGrid {
         }
     }
 
-    public Integer getCounterItem(Item item) {
-        return counterItem.get(item);
-    }
-
+    /** Returns the points of the given gold card.*/
     private int collectPointsOfAGoldCard(GoldCard card) {
         int points = 0;
         if (card.getReward() == Item.CORNERS) {
@@ -104,12 +106,14 @@ public class PlayableGrid {
         return points;
     }
 
+    /** Returns the points of the given card.*/
     public Integer collectPointsOfACard(PlayingCard card) {
         if (card instanceof GoldCard)
             return this.collectPointsOfAGoldCard((GoldCard) card);
         return card instanceof StarterCard ? 0 : ((ResourceCard) card).getPoints();
     }
 
+    /** Returns the position of the given card.*/
     public PlayableCard findCard(PlayingCard card) {
         for (int row = 0; row < height; row++) {
             for (int coloumn = 0; coloumn < width; coloumn++) {
@@ -120,11 +124,12 @@ public class PlayableGrid {
         return null;
     }
 
+    /** Inserts the given card in the grid. An error is returned if the position is invalid.*/
     public void putCard(PlayableCard card) throws RuntimeException {
         if (this.isPlacementValid(card.getPlacement())) {
             PlacementCard projection = this.projectsPlacement(card.getPlacement());
             if (grid[projection.getpositionY()][projection.getpositionX()] != null) {
-                throw new RuntimeException("There is a card in the same place to set the new one.");
+                throw new RuntimeException("There is a card in the same place.");
             } else {
                 this.updateCounter(this.getSubGridOfCards(card.getPlacement()), card);
                 grid[projection.getpositionY()][projection.getpositionX()] = card;
@@ -132,6 +137,7 @@ public class PlayableGrid {
         } else throw new RuntimeException("Impossible to place card because the position is out of bound.");
     }
 
+    /** Gets the card in the specified position of the grid.*/
     public PlayableCard getCard(PlacementCard placement) {
         if (this.isPlacementValid(placement)) {
             PlacementCard projection = this.projectsPlacement(placement);
@@ -140,14 +146,7 @@ public class PlayableGrid {
         return null;
     }
 
-    public Integer getWidth() {
-        return width;
-    }
-
-    public Integer getHeight() {
-        return height;
-    }
-
+    /** Returns a copy of the grid.*/
     public PlayableCard[][] getGrid() {
         // Return a copy of the grid to avoid unexpected modification on original grid.
         PlayableCard[][] gridCopy = new PlayableCard[grid.length][];
@@ -166,21 +165,21 @@ public class PlayableGrid {
         return placementCard;
     }
 
-    public PlayableCard getOrigin() {
-        return origin;
-    }
 
+    /** Sets the origin of the grid*/
     public void setOrigin(PlayableCard origin) {
         this.origin = origin;
         grid[origin.getPlacement().getpositionY()][origin.getPlacement().getpositionX()] = origin;
         this.updateCounter(this.getSubGridOfCards(new PlacementCard(0, 0)), origin);
     }
 
+    /** Checks if the placement of a card is a valid position*/
     private boolean isPlacementValid(PlacementCard placement) {
         return ((placement.getpositionX() < (width / 2)) && (placement.getpositionY() < (height / 2))) ||
                 ((placement.getpositionX() > (-1) * (width / 2)) && (placement.getpositionY() > (-1) * (height / 2)));
     }
 
+    /** Get a subgrid of 2x2 cards.*/
     public PlayableCard[] getSubGridOfCards(PlacementCard placement) {
         PlayableCard[] subGrid = null;
         if (this.isPlacementValid(placement)) {
@@ -197,6 +196,7 @@ public class PlayableGrid {
         return subGrid;
     }
 
+    /** Returns a list of cards of the same kingdom*/
     private ArrayList<PlayableCard> getCardsOfTheSameKingdom(Item kingdom) {
         ArrayList<PlayableCard> cards = new ArrayList<>();
         for (int row = 0; row < height; row++) {
@@ -210,6 +210,9 @@ public class PlayableGrid {
         return cards;
     }
 
+    /** Given a card and objective, checks if the cart is part of the given objective pattern.
+     * @param objective the objective card
+     * @param card the card to check*/
     private boolean isSatisfiesTheObjectiveDiagonal(Objective objective, PlayableCard card) {
         boolean occurrenceOfTheObjectiveFound = true;
         PlacementCard placementCardToCheck = new PlacementCard(card.getPlacement().getpositionX(), card.getPlacement().getpositionY());
@@ -239,6 +242,9 @@ public class PlayableGrid {
         return occurrenceOfTheObjectiveFound;
     }
 
+    /** Given a card and objective, checks if the cart is part of the given objective pattern.
+     * @param objective the objective card
+     * @param card the card to check*/
     private boolean isSatisfiesTheObjectiveLetterL(Objective objective, PlayableCard card) {
         boolean occurrenceOfTheObjectiveFound = true;
         PlacementCard placementCardToCheck = new PlacementCard(
@@ -265,6 +271,7 @@ public class PlayableGrid {
         return occurrenceOfTheObjectiveFound;
     }
 
+    /** Counts how many times an objective is reached. */
     private int numberOfOccurrencesOfTheObjective(ObjectiveCard objectiveCard) {
         Objective objective = objectiveCard.getObjective();
         int numberOfOccurrencesOfTheObjective = 0;
@@ -307,16 +314,19 @@ public class PlayableGrid {
         return numberOfOccurrencesOfTheObjective;
     }
 
+    /** Returns the points obtained from an objective card. */
     public int collectPointsOfAObjectiveCard(ObjectiveCard card) {
         return card.getPoints() * this.numberOfOccurrencesOfTheObjective(card);
     }
 
+    /** Prints the number of occurrences of each item. */
     public void printCounterOfItems() {
         for (Item item : Item.values()) {
             System.out.println("Counter of " + item.toString() + ": " + counterItem.get(item));
         }
     }
 
+    /** Prints the grid: */
     public void showGrid() {
         for (int i = 0; i < width; i++) {
             for (int j = 0; j < height; j++) {
@@ -327,6 +337,20 @@ public class PlayableGrid {
             }
             System.out.println();
         }
+    }
+
+    /** Getters: */
+    public Integer getCounterItem(Item item) {
+        return counterItem.get(item);
+    }
+    public Integer getWidth() {
+        return width;
+    }
+    public Integer getHeight() {
+        return height;
+    }
+    public PlayableCard getOrigin() {
+        return origin;
     }
 
     public static void main(String[] args) {

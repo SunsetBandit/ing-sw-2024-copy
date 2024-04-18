@@ -13,6 +13,7 @@ public class ObjectiveCard extends Card {
         this.objective = objective;
     }
 
+    /** Getters and setters.*/
     public Objective getObjective() {
         return objective;
     }

@@ -21,6 +21,7 @@ public class CommonArea {
     private Deck<ResourceCard> resourceDeck;
     private Deck<GoldCard> goldDeck;
 
+    /** When the common area is created, every deck is also created and shuffled.*/
     public CommonArea(int maximumCommonResourceCards,
                       int maximumCommonGoldCards,
                       int maximumCommonObjectiveCards,
@@ -54,6 +55,7 @@ public class CommonArea {
         }
     }
 
+    /** This method initialises each deck from the CSV card database.*/
     private void initializeDecksFromCSV(String pathOfCSVFile) throws IOException {
         //leggere i deck in ordine: back(8) resource(40) gold (40), starters (12), objective(16)
 
@@ -75,6 +77,7 @@ public class CommonArea {
         }
     }
 
+    /** When a resource card is chosen from the common area, this method is called to get a new one.*/
     private boolean addResourceCardToCommonResourceCards(ResourceCard card) {
         if (commonResourceCards.toArray().length < maximumcommonResourceCards && card != null) {
             commonResourceCards.add(card);
@@ -83,6 +86,7 @@ public class CommonArea {
         return false;
     }
 
+    /** When a gold card is chosen from the common area, this method is called to get a new one.*/
     private boolean addGoldCardToCommonGoldCards(GoldCard card) {
         if (commonGoldCards.toArray().length < maximumCommonGoldCards && card != null) {
             commonGoldCards.add(card);
@@ -91,70 +95,48 @@ public class CommonArea {
         return false;
     }
 
-    private boolean addObjectiveCardToCommonObjectiveCards(ObjectiveCard card) {
-        if (commonObjectiveCards.toArray().length < maximumCommonObjectiveCards && card != null) {
-            commonObjectiveCards.add(card);
-            return true;
-        }
-        return false;
-    }
-
+    /** Draw a card from a specific deck:*/
     public ResourceCard drawCardFromResourceDeck() {
         return resourceDeck.draw();
     }
-
     public GoldCard drawFromCardGoldDeck() {
         return goldDeck.draw();
     }
-
     public ObjectiveCard drawFromObjectiveDeck() {
         return objectiveDeck.draw();
     }
-
     public StarterCard drawFromStarterDeck() {
         return starterDeck.draw();
     }
 
-    public Iterator<ResourceCard> getCommonResourceCards() {
-        return commonResourceCards.iterator();
-    }
 
-    public Iterator<GoldCard> getCommonGoldCards() {
-        return commonGoldCards.iterator();
-    }
-
-    public Iterator<ObjectiveCard> getCommonObjectiveCards() {
-        return commonObjectiveCards.iterator();
-    }
-
+    /** Draw a specific common card: */
     public ResourceCard drawCommonResourceCard(Integer index) {
         ResourceCard card = commonResourceCards.get(index);
         this.addResourceCardToCommonResourceCards(resourceDeck.draw());
         return card;
     }
-
     public GoldCard drawCommonGoldCard(Integer index) {
         GoldCard card = commonGoldCards.get(index);
         this.addGoldCardToCommonGoldCards(goldDeck.draw());
         return card;
     }
 
+    /** Shuffle a specific deck: */
     public void shuffleResourceDesk() {
         resourceDeck.shuffle();
     }
-
     public void shuffleGoldDesk() {
         goldDeck.shuffle();
     }
-
     public void shuffleStarterDesk() {
         starterDeck.shuffle();
     }
-
     public void shuffleObjectiveDesk() {
         objectiveDeck.shuffle();
     }
 
+    /** Shuffles all decks.*/
     private void shuffleAllDecks() {
         this.shuffleStarterDesk();
         this.shuffleResourceDesk();
@@ -162,11 +144,23 @@ public class CommonArea {
         this.shuffleObjectiveDesk();
     }
 
+    /** Prints the size of each deck.*/
     public void printSizeDecks() {
         System.out.println(resourceDeck.getNumOfCardsInTheDeck());
         System.out.println(goldDeck.getNumOfCardsInTheDeck());
         System.out.println(starterDeck.getNumOfCardsInTheDeck());
         System.out.println(objectiveDeck.getNumOfCardsInTheDeck());
+    }
+
+    /** Getters.*/
+    public Iterator<ResourceCard> getCommonResourceCards() {
+        return commonResourceCards.iterator();
+    }
+    public Iterator<GoldCard> getCommonGoldCards() {
+        return commonGoldCards.iterator();
+    }
+    public Iterator<ObjectiveCard> getCommonObjectiveCards() {
+        return commonObjectiveCards.iterator();
     }
 
     public static void main(String[] args) {
