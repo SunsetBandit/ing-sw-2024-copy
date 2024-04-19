@@ -7,3 +7,4 @@ public enum Color {
         this.abbreviation=abbreviation;
     }
 }
+

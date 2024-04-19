@@ -11,6 +11,7 @@ import java.util.Iterator;
 
 public class Player {
 
+
     /**
      * Identifies the player in the game.
      */
@@ -172,6 +173,10 @@ public class Player {
         return
                 "[ Nickname: "+ nickname+
                 ", Color: "+ color+ " ]";
+    }
+
+    public void setCommonArea(CommonArea c){
+        this.commonArea= c;
     }
 
 }

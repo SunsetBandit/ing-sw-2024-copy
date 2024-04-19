@@ -7,22 +7,50 @@ import java.util.ArrayList;
 import java.util.Iterator;
 
 public class Game {
-    static final private int maximumPlayers=4;
 
-    private final ArrayList<Player> players;
+    private static int id=0;
+
+    private ArrayList<Color> availableColors =new ArrayList<>(Arrays.asList(Color.values()));
+
+    private ArrayList<Player> players;
 
     private CommonArea commonArea;
 
+    private int maxPlayers;
+
+    private Player host;
+
     /**The common area and players are created in the lobby, then passed to game to initialise it.*/
-    public Game(CommonArea commonAreaToAddInTheGame, ArrayList<Player> players){
-        commonArea = commonAreaToAddInTheGame;
-        this.players = players;
+    public Game(Player player){
+        commonArea  = new CommonArea(2,2,2,
+                "main/resources/json/resource.json",
+                "main/resources/json/gold.json",
+                "main/resources/json/starter.json",
+                "main/resources/json/objective.json");
+        host = player;
+        players.add(host);
+        player.setCommonArea(commonArea);
     }
+
+    //TODO: add method waiting for players
+
+    public boolean isFull(){
+        return players.size() == maxPlayers;
+    }
+
+    public void addPlayer(Player player){
+        players.add(player);
+        player.setCommonArea(commonArea);
+    }
+
+
 
     /**For each player are drawn one starter card and two objective cards.
      * The starter card is put in the main hand, and the objective card are put in a second hand.
      * During the first turn, the starter card is placed and the secret objective is chosen.
      */
+
+
     public void setUpGame(){
         Iterator<Player> playersIterator=getPlayers();
 

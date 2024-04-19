@@ -5,19 +5,53 @@ import main.java.model.player.Player;
 import java.util.ArrayList;
 
 public class Lobby {
-    ArrayList<Player> players = new ArrayList<Player>();
-    int maximumPlayers;
+
+    private ArrayList<Player> players = new ArrayList<Player>();
+
+    private ArrayList<Game> games = new ArrayList<Game>();
 
 
-    //TODO: add method waiting for players
+    /** this method is going to be implemented in the server */
 
+   /*
+   public void chooseNickname(){
+        String s;
+        while (checkNickname(s) && s == NULL)  s = "input"; //chiede input nickname;
+        Player p = new Player(s);
+        players.add(p);
+
+    }
+
+    */
+
+    public boolean checkNickname(String nickname){
+        Iterator<Player> playerIterator =getPlayers();
+        while (getPlayers().hasNext()) {
+            Player p=playerIterator.next();
+            if(p.getNickname().equals(nickname)){
+                System.out.println("The nickname "+nickname+ " is already taken, please choose another nickname");
+                return false;
+            }
+        }
+        return true;
+    }
 
     /** A player is added to the player list.*/
-    public boolean joinPlayer(Player playerToJoin){
-        if(players.toArray().length<maximumPlayers){
-            players.add(playerToJoin);
-            return true;
+    public void initializeGamePlayer(Player player){
+        if(!games.isEmpty()){
+            for(Game g: games){
+                if(!g.isFull()){
+                    g.addPlayer(player);
+                    return;
+                }
+            }
         }
-        return false;
+        Game game = new Game(player);
+        int id=game.getId();
+        game.setId(id++);
+        games.add(game);
+    }
+    public Iterator<Player> getPlayers() {
+        return players.iterator();
     }
 }
