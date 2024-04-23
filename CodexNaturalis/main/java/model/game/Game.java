@@ -55,14 +55,14 @@ public class Game {
     public void setUpGame(){
         Iterator<Player> playersIterator=getPlayers();
 
-        ArrayList<ObjectiveCard> obejctiveCards = new ArrayList<>();
+        ArrayList<ObjectiveCard> obejectiveCards = new ArrayList<>();
 
         while(playersIterator.hasNext()){
             Player player=playersIterator.next();
             player.setStarterCard(commonArea.drawFromStarterDeck());
-            obejctiveCards.add(commonArea.drawFromObjectiveDeck());
-            obejctiveCards.add(commonArea.drawFromObjectiveDeck());
-            player.setObjectiveCards(obejctiveCards);
+            obejectiveCards.add(commonArea.drawFromObjectiveDeck());
+            obejectiveCards.add(commonArea.drawFromObjectiveDeck());
+            player.setObjectiveCards(obejectiveCards);
         }
     }
 
