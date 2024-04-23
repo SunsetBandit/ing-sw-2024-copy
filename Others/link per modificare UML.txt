@@ -1,0 +1,16 @@
+classi:
+
+https://drive.google.com/file/d/1Q4zFzdencyRolFNjNWRrvqTxuDsaqYDl/view?usp=drivesdk&usp=embed_facebook
+
+sequence diagrams:
+
+join:
+
+https://drive.google.com/file/d/1hWyxRPNJC5Z3KDZy9dYzgcvZka7Z_Kqe/view?usp=sharing
+
+play a card:
+
+https://drive.google.com/file/d/1bCUNIGOAfw06tIV2aAOlA9JOYzDAI-j4/view?usp=sharing
+
+draw from table:
+https://drive.google.com/file/d/1xZ1NFz6yPnhP4vxcq-vuB8O5wt1bs8Si/view?usp=sharing

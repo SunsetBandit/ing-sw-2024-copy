@@ -37,8 +37,8 @@ public class GameTest {
         if (lobby.joinPlayer(p)){ System.out.println(p.getNickname()+ " joined");}
          p = new Player("Tostapane9", Color.GREEN,commonArea,50,50,3,1);
         if (lobby.joinPlayer(p)){ System.out.println(p.getNickname()+ " joined");}
-        Game game=new Game (commonArea, players);
-*/
+        Game game=new Game (commonArea, players); */
+
     }
 
     @Test
