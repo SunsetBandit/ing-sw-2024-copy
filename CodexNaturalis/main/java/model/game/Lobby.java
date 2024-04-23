@@ -48,8 +48,7 @@ public class Lobby {
             }
         }
         Game game = new Game(player);
-        int id=game.getId();
-        game.setId(id++);
+        game.setId(game.getId()+1);
         games.add(game);
     }
     public Iterator<Player> getPlayers() {
