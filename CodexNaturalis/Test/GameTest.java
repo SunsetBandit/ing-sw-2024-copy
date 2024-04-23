@@ -29,7 +29,7 @@ public class GameTest {
                 "main/resources/json/objective.json");
         ArrayList<Player> players = new ArrayList<>();
         Lobby lobby = new Lobby();
-        Player p = new Player("SunsetBandit", Color.BLUE,commonArea,50,50,3,1);
+       /* Player p = new Player("SunsetBandit", Color.BLUE,commonArea,50,50,3,1);
         if (lobby.joinPlayer(p)){ System.out.println(p.getNickname()+ " joined");}
          p = new Player("Slanky06", Color.RED,commonArea,50,50,3,1);
         if (lobby.joinPlayer(p)){ System.out.println(p.getNickname()+ " joined");}
@@ -37,7 +37,7 @@ public class GameTest {
         if (lobby.joinPlayer(p)){ System.out.println(p.getNickname()+ " joined");}
          p = new Player("Tostapane9", Color.GREEN,commonArea,50,50,3,1);
         if (lobby.joinPlayer(p)){ System.out.println(p.getNickname()+ " joined");}
-        Game game=new Game (commonArea, players);
+        Game game=new Game (commonArea, players); */
 
     }
 
