@@ -5,7 +5,7 @@ import main.java.model.player.Player;
 import java.util.ArrayList;
 import java.util.Iterator;
 
-public class Lobby {
+public class GameMenager {
 
     private ArrayList<Player> players = new ArrayList<Player>();
 
@@ -22,8 +22,37 @@ public class Lobby {
         players.add(p);
 
     }
+/**Main gameplay loop: the player chooses which card to play and places it.
+     * Then, the player chooses which deck to draw from, and draws from it.
+     * Finally, the next player is set. When the last player in the list finishes the turn, the iterator is reset.
+    public void gameplayLoop(){
+        firstTurn();
 
-    */
+        while(!reached20) {
+            playerIterator = game.getPlayers();
+            while (playerIterator.hasNext()) {
+                Player player = playerIterator.next();
+                PlayableCard card = null; //TODO: ask player which card to play
+                player.place(card);
+                //updating score
+                player.getPlayerArea().setScore(player.getScore() + player.getPlayerArea().getGridOfCards().collectPointsOfACard(card.getCard()));
+                //todo: ask player which deck to draw from
+            }
+        }
+    }
+
+     Each player selects the secret objective and places the starter card
+    private void firstTurn(){
+        ObjectiveCard secretObjective = null; //TODO: ask player which objective
+        while(playerIterator.hasNext()){
+            Player player = playerIterator.next();
+            player.setSecretObjective(secretObjective);
+            player.placeStarterCard(player.getHand().next());
+        }
+    }
+
+
+    **/
 
     public boolean checkNickname(String nickname){
         Iterator<Player> playerIterator =getPlayers();
