@@ -1,6 +1,5 @@
 package Test;
 
-import main.java.model.card.ObjectiveCard;
 import main.java.model.game.Color;
 import main.java.model.game.CommonArea;
 import main.java.model.game.Game;
@@ -9,7 +8,6 @@ import main.java.model.player.Player;
 import org.junit.Test;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 
 public class GameTest {
 
@@ -40,13 +38,6 @@ public class GameTest {
          p = new Player("Tostapane9", Color.GREEN,commonArea,50,50,3,1);
         if (lobby.joinPlayer(p)){ System.out.println(p.getNickname()+ " joined");}
         Game game=new Game (commonArea, players);
-
-
-
-
-
-
-
 
     }
 

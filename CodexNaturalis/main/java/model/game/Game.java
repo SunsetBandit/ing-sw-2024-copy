@@ -4,6 +4,7 @@ import main.java.model.card.ObjectiveCard;
 import main.java.model.player.Player;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Iterator;
 
 public class Game {
@@ -65,10 +66,20 @@ public class Game {
         }
     }
 
+    public static void setId(int id) {
+        Game.id = id;
+    }
+
+    public static int getId() {
+        return id;
+    }
+
     /** Getters:*/
+
     public Iterator<Player> getPlayers() {
         return players.iterator();
     }
+
     public CommonArea getCommonArea() {
         return commonArea;
     }

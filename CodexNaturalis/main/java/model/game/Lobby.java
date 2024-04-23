@@ -3,6 +3,7 @@ package main.java.model.game;
 import main.java.model.player.Player;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 
 public class Lobby {
 
