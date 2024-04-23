@@ -1,11 +1,9 @@
 package main.java.model.game;
 
-import main.java.model.card.ObjectiveCard;
 import main.java.model.player.Player;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Iterator;
 
 public class Game {
     private int id = 0;
@@ -99,8 +97,8 @@ public class Game {
         return host;
     }
 
-    public Iterator<Player> getPlayers() {
-        return players.iterator();
+    public ArrayList<Player> getPlayers() {
+        return players;
     }
 
     public CommonArea getCommonArea() {

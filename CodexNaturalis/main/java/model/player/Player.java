@@ -171,8 +171,8 @@ public class Player {
         this.draw(Draw.RESOURCE_FROM_COMMON_AREA, indexOfTheCommonCard);
     }
 
-    public void DrawResourceCardFromResourceDeck(Integer indexOfTheCommonCard) {
-        this.draw(Draw.RESOURCE_FROM_DECK, indexOfTheCommonCard);
+    public void DrawGoldCardFromCommonGold(Integer indexOfTheCommonCard) {
+        this.draw(Draw.GOLD_FROM_COMMON_AREA, indexOfTheCommonCard);
     }
 
     /**

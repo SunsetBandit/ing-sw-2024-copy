@@ -163,6 +163,22 @@ public class CommonArea {
         return commonObjectiveCards.iterator();
     }
 
+    public Deck<StarterCard> getStarterDeck() {
+        return starterDeck;
+    }
+
+    public Deck<ObjectiveCard> getObjectiveDeck() {
+        return objectiveDeck;
+    }
+
+    public Deck<ResourceCard> getResourceDeck() {
+        return resourceDeck;
+    }
+
+    public Deck<GoldCard> getGoldDeck() {
+        return goldDeck;
+    }
+
     public static void main(String[] args) {
         CommonArea commonArea = new CommonArea(2, 2, 2,
                 "main/resources/json/resource.json",
