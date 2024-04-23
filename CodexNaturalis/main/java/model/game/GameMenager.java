@@ -49,7 +49,9 @@ public class GameMenager {
             player.setSecretObjective(secretObjective);
             player.placeStarterCard(player.getHand().next());
         }
+
     }
+
 
 
     **/
