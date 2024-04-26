@@ -1,4 +1,4 @@
-package main.controller;
+package main.java.controller;
 
 import main.java.model.game.Game;
 
