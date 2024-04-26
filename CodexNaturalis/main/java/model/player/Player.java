@@ -1,7 +1,8 @@
 package main.java.model.player;
 
+import main.java.model.card.ObjectiveCard;
+import main.java.model.card.StarterCard;
 import main.java.model.game.Color;
-import main.java.model.card.*;
 import main.java.model.game.CommonArea;
 import main.java.model.player.playarea.PlayableCard;
 import main.java.model.player.playarea.PlayerArea;
@@ -68,6 +69,8 @@ public class Player {
     public Iterator<PlayableCard> getHand() {
         return hand.getCards();
     }
+
+    public ArrayList<PlayableCard> getHandAsArrayList() {return hand.getCardsAsList();}
 
     public Integer getScore() {
         return playerArea.getScore();

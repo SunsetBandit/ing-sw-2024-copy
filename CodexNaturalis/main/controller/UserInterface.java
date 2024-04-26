@@ -27,7 +27,16 @@ public class UserInterface {
 
         }
     }
-    public void placeCard(){
+    /** The idCard is the number of the card in the hand that the player want to place on his PlayableGrid**/
+    public void placeCard(int idCArd){
+        if(game.getPlayers().get(playerId).place(game.getPlayers().get(playerId).getHandAsArrayList().get(idCArd)))
+        {
+            System.out.println("The card placed successfully");
+        }
+        else
+        {
+            System.out.println("The card could not be placed,try again");
+        }
 
     }
 

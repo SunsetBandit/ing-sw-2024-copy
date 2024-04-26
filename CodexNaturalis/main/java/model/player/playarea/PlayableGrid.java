@@ -210,7 +210,7 @@ public class PlayableGrid {
         return cards;
     }
 
-    /** Given a card and objective, checks if the cart is part of the given objective pattern.
+    /** Given a card and objective, checks if the card is part of the given objective pattern.In this case the Diagonal pattern
      * @param objective the objective card
      * @param card the card to check*/
     private boolean isSatisfiesTheObjectiveDiagonal(Objective objective, PlayableCard card) {
@@ -242,7 +242,7 @@ public class PlayableGrid {
         return occurrenceOfTheObjectiveFound;
     }
 
-    /** Given a card and objective, checks if the cart is part of the given objective pattern.
+    /** Given a card and objective, checks if the cart is part of the given objective pattern.In this case the L pattern
      * @param objective the objective card
      * @param card the card to check*/
     private boolean isSatisfiesTheObjectiveLetterL(Objective objective, PlayableCard card) {

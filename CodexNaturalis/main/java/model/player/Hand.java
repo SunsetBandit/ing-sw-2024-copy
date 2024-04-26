@@ -34,6 +34,11 @@ public class Hand<T> {
         return cards.iterator();
     }
 
+    /** Returns an ArrayList with the cards in the hand.*/
+    public ArrayList<T> getCardsAsList() {
+        return cards;
+    }
+
     /** Checks if the hand is empty.*/
     public boolean isEmpty() {
         return cards.isEmpty();
