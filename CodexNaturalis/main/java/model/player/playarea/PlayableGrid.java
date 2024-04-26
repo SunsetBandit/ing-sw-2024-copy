@@ -158,14 +158,17 @@ public class PlayableGrid {
         return gridCopy;
     }
 
+    //** */
     private PlacementCard projectsPlacement(PlacementCard placement) {
-        PlacementCard placementCard = new PlacementCard(
+        PlacementCard projection = new PlacementCard(
                 placement.getpositionX() + origin.getPlacement().getpositionX(),
-                placement.getpositionY() - origin.getPlacement().getpositionY());
-        if (placementCard.getpositionY() < 0)
-            placementCard.setPositionY((-1) * placementCard.getpositionY());
+                placement.getpositionY() + origin.getPlacement().getpositionY());
+        /*if (projection.getpositionY() < 0)
+            projection.setPositionY((-1) * projection.getpositionY());
+        if (projection.getpositionX() < 0)
+            projection.setPositionX((-1) * projection.getpositionX());*/
 
-        return placementCard;
+        return projection;
     }
 
 

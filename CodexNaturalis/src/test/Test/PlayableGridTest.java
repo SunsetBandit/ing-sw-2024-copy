@@ -1,7 +1,4 @@
-import main.java.model.card.GoldCard;
-import main.java.model.card.Item;
-import main.java.model.card.ResourceCard;
-import main.java.model.card.StarterCard;
+import main.java.model.card.*;
 import main.java.model.game.managecards.Deck;
 import main.java.model.game.managecards.DeckFromJSON;
 import main.java.model.player.playarea.PlacementCard;
@@ -16,25 +13,56 @@ class PlayableGridTest {
     Deck goldDeck = new DeckFromJSON<>("main/resources/json/gold.json");
     Deck starterDeck = new DeckFromJSON<>("main/resources/json/starter.json");
     Deck resourceDeck = new DeckFromJSON<>("main/resources/json/resource.json");
+    Deck objectiveDeck = new DeckFromJSON<>("main/resources/json/objective.json");
 
     PlayableGrid playableGrid;
 
+    ObjectiveCard diagMush = (ObjectiveCard) objectiveDeck.draw(0);
+    ObjectiveCard diagPlant = (ObjectiveCard) objectiveDeck.draw(1);
+    ObjectiveCard LMush = (ObjectiveCard) objectiveDeck.draw(4);
     GoldCard quillGoldCard = (GoldCard) goldDeck.draw(0);
     GoldCard emptyGoldCard = (GoldCard) goldDeck.draw(39);
     StarterCard starterCard = (StarterCard) starterDeck.draw(0);
     ResourceCard onePointResourceCard = (ResourceCard) resourceDeck.draw(39);
     ResourceCard firstResourceCard = (ResourceCard) resourceDeck.draw(0);
     ResourceCard secondResourceCard = (ResourceCard) resourceDeck.draw(1);
+    ResourceCard mushroomResourceCard = (ResourceCard) resourceDeck.draw(2);
+    ResourceCard plantResourceCard = (ResourceCard) resourceDeck.draw(16);
 
-    PlacementCard starterPlacement = new PlacementCard(10,10);
-    PlacementCard resourcePlacement1 = new PlacementCard(11,11);
-    PlacementCard resourcePlacement2 = new PlacementCard(9,9);
-    PlacementCard resourcePlacement3 = new PlacementCard(9, 11);
+    PlacementCard starterPlacement = new PlacementCard(24,24);
+    PlacementCard resourcePlacement1 = new PlacementCard(1,-1);
+    PlacementCard resourcePlacement2 = new PlacementCard(-1,1);
+    PlacementCard resourcePlacement3 = new PlacementCard(-1, -1);
+    //mushroom diagonal
+    PlacementCard resourcePlacement4 = new PlacementCard(1, 1);
+    PlacementCard resourcePlacement5 = new PlacementCard(2, 2);
+    PlacementCard resourcePlacement6 = new PlacementCard(3, 3);
+    //plant diagonal
+    PlacementCard resourcePlacement7 = new PlacementCard(-1, 1);
+    PlacementCard resourcePlacement8 = new PlacementCard(-2, 2);
+    PlacementCard resourcePlacement9 = new PlacementCard(-3, 3);
+    //mushroom L
+    PlacementCard resourcePlacement10 = new PlacementCard(-4, 4);
+    PlacementCard resourcePlacement11 = new PlacementCard(-5, 5);
+    PlacementCard resourcePlacement12 = new PlacementCard(-5, 7);
+
 
     PlayableCard playableStarter = new PlayableCard(starterCard,starterPlacement);
     PlayableCard playableResource1 = new PlayableCard(onePointResourceCard,resourcePlacement1);
     PlayableCard playableResource2 = new PlayableCard(firstResourceCard,resourcePlacement2);
     PlayableCard playableResource3 = new PlayableCard(secondResourceCard, resourcePlacement3);
+    //mushroom diagonal
+    PlayableCard playableResource4 = new PlayableCard(mushroomResourceCard,resourcePlacement4);
+    PlayableCard playableResource5 = new PlayableCard(mushroomResourceCard,resourcePlacement5);
+    PlayableCard playableResource6 = new PlayableCard(mushroomResourceCard,resourcePlacement6);
+    //plant diagonal
+    PlayableCard playableResource7 = new PlayableCard(plantResourceCard,resourcePlacement7);
+    PlayableCard playableResource8 = new PlayableCard(plantResourceCard,resourcePlacement8);
+    PlayableCard playableResource9 = new PlayableCard(plantResourceCard,resourcePlacement9);
+    //mushroom L
+    PlayableCard playableResource10 = new PlayableCard(plantResourceCard,resourcePlacement10);
+    PlayableCard playableResource11 = new PlayableCard(mushroomResourceCard,resourcePlacement11);
+    PlayableCard playableResource12 = new PlayableCard(mushroomResourceCard,resourcePlacement12);
 
     int expectedPoints = 5;
     Item item = Item.QUILL;
@@ -50,10 +78,19 @@ class PlayableGridTest {
         playableGrid.setOrigin(playableStarter);
         System.out.println("Origin set.");
 
-        playableGrid.putCard(playableStarter);
+
         //playableGrid.putCard(playableResource1);
-        playableGrid.putCard(playableResource2);
+        //playableGrid.putCard(playableResource2);
         //playableGrid.putCard(playableResource3);
+        playableGrid.putCard(playableResource4);
+        playableGrid.putCard(playableResource5);
+        playableGrid.putCard(playableResource6);
+        playableGrid.putCard(playableResource7);
+        playableGrid.putCard(playableResource8);
+        playableGrid.putCard(playableResource9);
+        playableGrid.putCard(playableResource10);
+        playableGrid.putCard(playableResource11);
+        playableGrid.putCard(playableResource12);
 
         //System.out.println(quillGoldCard.toString());
         //System.out.println(emptyGoldCard.toString());
@@ -113,7 +150,7 @@ class PlayableGridTest {
     @Test
     void getSubGridOfCards() {
         System.out.println("\ngetSubGridOfCards test:");
-        for(PlayableCard p : playableGrid.getSubGridOfCards(starterPlacement)){
+        for(PlayableCard p : playableGrid.getSubGridOfCards(resourcePlacement11)){
             if(p != null){
                 System.out.println(p.toString());
             }else{System.out.println("null");}
@@ -122,6 +159,12 @@ class PlayableGridTest {
 
     @Test
     void collectPointsOfAObjectiveCard() {
+        System.out.println("\ncollectPointsOfAObjectiveCard test: ");
+        int diagPoints = 2;
+        Assertions.assertEquals(diagPoints, playableGrid.collectPointsOfAObjectiveCard(diagMush));
+        System.out.println("Obtained from diagonal mushroom: "+playableGrid.collectPointsOfAObjectiveCard(diagMush));
+        Assertions.assertEquals(diagPoints, playableGrid.collectPointsOfAObjectiveCard(diagPlant));
+        System.out.println("Obtained from diagonal plant: "+playableGrid.collectPointsOfAObjectiveCard(diagPlant));
     }
 
     @Test

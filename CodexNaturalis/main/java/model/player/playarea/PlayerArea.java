@@ -39,7 +39,7 @@ public class PlayerArea {
     public void placeCard(PlayableCard cardToPlace) throws RuntimeException {
         try {
             if (gridOfCards.getCard(cardToPlace.getPlacement()) != null)
-                throw new RuntimeException("A PlayableCard is placed yet.");
+                throw new RuntimeException("A card is already placed here.");
             if (verifier.isEnableToPlaceACard(gridOfCards, cardToPlace)) {
                 if (!cardToPlace.getCard().isSide())
                     score += gridOfCards.collectPointsOfACard(cardToPlace.getCard());
