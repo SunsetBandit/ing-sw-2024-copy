@@ -1,7 +1,5 @@
 package main.java.model.player.playarea;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import main.java.model.card.*;
 
 import java.util.ArrayList;
@@ -221,7 +219,7 @@ public class PlayableGrid {
         return cards;
     }
 
-    /** Given a card and objective, checks if the card is part of the given objective pattern.In this case the Diagonal pattern
+    /** Given a card and objective, checks if the card is part of the given objective pattern. In this case the Diagonal pattern.
      * @param objective the objective card
      * @param card the card to check*/
     private boolean isSatisfiesTheObjectiveDiagonal(Objective objective, PlayableCard card) {
@@ -253,7 +251,7 @@ public class PlayableGrid {
         return occurrenceOfTheObjectiveFound;
     }
 
-    /** Given a card and objective, checks if the cart is part of the given objective pattern.In this case the L pattern
+    /** Given a card and objective, checks if the cart is part of the given objective pattern. In this case the L pattern.
      * @param objective the objective card
      * @param card the card to check*/
     private boolean isSatisfiesTheObjectiveLetterL(Objective objective, PlayableCard card) {
@@ -354,6 +352,9 @@ public class PlayableGrid {
     public Integer getCounterItem(Item item) {
         return counterItem.get(item);
     }
+    public Map<Item, Integer> getCounter(){
+        return counterItem;
+    }
     public Integer getWidth() {
         return width;
     }
@@ -362,135 +363,5 @@ public class PlayableGrid {
     }
     public PlayableCard getOrigin() {
         return origin;
-    }
-
-    public static void main(String[] args) {
-        String ob = "{\n" +
-                "      \"id\": 102,\n" +
-                "      \"points\": 2,\n" +
-                "      \"objective\": {\n" +
-                "        \"type\": \"TWO_OBJECTS\",\n" +
-                "        \"item\": [\n" +
-                "          \"MUSHROOM\",\n" +
-                "          \"MUSHROOM\"\n" +
-                "        ]\n" +
-                "      }\n" +
-                "    }";
-        String ob1 = "{\n" +
-                "      \"id\": 99,\n" +
-                "      \"points\": 3,\n" +
-                "      \"objective\": {\n" +
-                "        \"type\": \"THREE_OBJECTS\",\n" +
-                "        \"item\": [\n" +
-                "          \"QUILL\",\n" +
-                "          \"INKWELL\",\n" +
-                "          \"MANUSCRIPT\"\n" +
-                "        ]\n" +
-                "      }\n" +
-                "    }";
-        String ob2 = "{\n" +
-                "      \"id\": 98,\n" +
-                "      \"points\": 2,\n" +
-                "      \"objective\": {\n" +
-                "        \"type\": \"THREE_OBJECTS\",\n" +
-                "        \"item\": [\n" +
-                "          \"MUSHROOM\",\n" +
-                "          \"MUSHROOM\",\n" +
-                "          \"INSECT\"\n" +
-                "        ]\n" +
-                "      }\n" +
-                "    }";
-        String ob3 = "{\n" +
-                "      \"id\": 94,\n" +
-                "      \"points\": 3,\n" +
-                "      \"objective\": {\n" +
-                "        \"type\": \"LETTER_L\",\n" +
-                "        \"symmetricX\": false,\n" +
-                "        \"symmetricY\": true,\n" +
-                "        \"item\": [\n" +
-                "          \"MUSHROOM\",\n" +
-                "          \"MUSHROOM\",\n" +
-                "          \"MUSHROOM\"\n" +
-                "        ]\n" +
-                "      }\n" +
-                "    }";
-        String ob4 = "{\n" +
-                "      \"id\": 90,\n" +
-                "      \"points\": 2,\n" +
-                "      \"objective\": {\n" +
-                "        \"type\": \"DIAGONAL\",\n" +
-                "        \"symmetricX\": false,\n" +
-                "        \"symmetricY\": false,\n" +
-                "        \"item\": [\n" +
-                "          \"MUSHROOM\",\n" +
-                "          \"MUSHROOM\",\n" +
-                "          \"MUSHROOM\"\n" +
-                "        ]\n" +
-                "      }\n" +
-                "    }";
-        String s = "{\n" +
-                "      \"id\": 81,\n" +
-                "      \"faceUpCorners\": [\n" +
-                "        \"EMPTY\",\n" +
-                "        \"PLANT\",\n" +
-                "        \"EMPTY\",\n" +
-                "        \"INSECT\"\n" +
-                "      ],\n" +
-                "      \"faceDownCorners\": [\n" +
-                "        \"MUSHROOM\",\n" +
-                "        \"PLANT\",\n" +
-                "        \"ANIMAL\",\n" +
-                "        \"INSECT\"\n" +
-                "      ],\n" +
-                "      \"faceUpItem\": [\n" +
-                "        \"INSECT\"\n" +
-                "      ]\n" +
-                "    }";
-        String r = "{\n" +
-                "      \"id\": 1,\n" +
-                "      \"points\": 0,\n" +
-                "      \"kingdom\": \"MUSHROOM\",\n" +
-                "      \"faceUpCorners\": [\n" +
-                "        \"MUSHROOM\",\n" +
-                "        \"EMPTY\",\n" +
-                "        \"BLOCKED\",\n" +
-                "        \"MUSHROOM\"\n" +
-                "      ],\n" +
-                "      \"faceDownCorners\": [\n" +
-                "        \"EMPTY\",\n" +
-                "        \"EMPTY\",\n" +
-                "        \"EMPTY\",\n" +
-                "        \"EMPTY\"\n" +
-                "      ]\n" +
-                "    }";
-        ObjectMapper mapper = new ObjectMapper();
-        try {
-            ObjectiveCard c = mapper.readValue(ob, ObjectiveCard.class);
-            ObjectiveCard c1 = mapper.readValue(ob1, ObjectiveCard.class);
-            ObjectiveCard c2 = mapper.readValue(ob2, ObjectiveCard.class);
-            ObjectiveCard c3 = mapper.readValue(ob3, ObjectiveCard.class);
-            ObjectiveCard c4 = mapper.readValue(ob4, ObjectiveCard.class);
-            StarterCard sc = mapper.readValue(s, StarterCard.class);
-            ResourceCard rc = mapper.readValue(r, ResourceCard.class);
-            PlayerArea playerArea = new PlayerArea(45, 45);
-            playerArea.placeStarterCard(new PlayableCard(sc));
-            playerArea.placeCard(new PlayableCard(rc, new PlacementCard(1, 1)));
-            playerArea.placeCard(new PlayableCard(rc, new PlacementCard(2, 2)));
-            playerArea.placeCard(new PlayableCard(rc, new PlacementCard(3, 3)));
-            playerArea.placeCard(new PlayableCard(rc, new PlacementCard(4, 4)));
-            playerArea.placeCard(new PlayableCard(rc, new PlacementCard(2, 4)));
-
-            playerArea.getGridOfCards().showGrid();
-
-            playerArea.getGridOfCards().printCounterOfItems();
-            System.out.println("points: " + playerArea.getGridOfCards().collectPointsOfAObjectiveCard(c4));
-            System.out.println("points: " + playerArea.getGridOfCards().collectPointsOfAObjectiveCard(c3));
-            System.out.println("points: " + playerArea.getGridOfCards().collectPointsOfAObjectiveCard(c2));
-
-
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
-        }
-
     }
 }

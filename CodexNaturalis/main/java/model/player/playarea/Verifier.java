@@ -1,9 +1,11 @@
 package main.java.model.player.playarea;
 
-import main.java.model.card.*;
+import main.java.model.card.GoldCard;
+import main.java.model.card.Item;
+import main.java.model.card.PlayingCard;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.Map;
 
 public class Verifier {
 
@@ -90,28 +92,20 @@ public class Verifier {
      * @param grid the playable field
      * @param card the gold card to place*/
     public boolean isSatisfiesTheCostOfTheGoldCard(PlayableGrid grid, GoldCard card) {
-        HashMap<Item, Integer> occorruncesOfTheItems = new HashMap<>();
-        for (Item item : card.getCost()) {
-            if (occorruncesOfTheItems.get(item) == null) {
-                int occurrencesOfTheItem = 0;
-                for (Item item1 : card.getCost()) {
-                    if (item == item1) occurrencesOfTheItem++;
-                }
-                occorruncesOfTheItems.put(item, occurrencesOfTheItem);
-            }
-        }
         boolean isEnable = true;
-        for (int indexItem = 0; (indexItem < Item.values().length) && isEnable; indexItem++) {
-            Integer counterOfItemInTheGrid = grid.getCounterItem(Item.values()[indexItem]);
-            Integer occurrencesOfTheItem = occorruncesOfTheItems.get(Item.values()[indexItem]) == null ?
-                    0 : occorruncesOfTheItems.get(Item.values()[indexItem]);
-            if (counterOfItemInTheGrid <= occurrencesOfTheItem)
-                isEnable = false;
-        }
+        Map<Item, Integer> occurrences = grid.getCounter();
+        ArrayList<Item> costList = card.getCost();
+        for(Item item: costList){
+            occurrences.replace(item, occurrences.get(item)-1);
+        };
+        for(Item item: costList){
+            if(occurrences.get(item)<0){isEnable = false;}
+        };
         return isEnable;
     }
 
-    /** Checks the surroundings of the card to play and checks if it's placeable.*/
+    /** Checks the surroundings of the
+     *  card to play and checks if it's placeable.*/
     public boolean isCardPlaceable(PlayableCard[] subGridOfTheCardToPlace) {
         boolean placeable = true;
         boolean isACardToLink = false;
@@ -138,18 +132,5 @@ public class Verifier {
 
         }
         return placeable && isACardToLink;
-    }
-    public static void main(String[] args) {
-        Verifier vf = new Verifier();
-        for (int i = 20; i >= 0; i--) {
-            for (int j = 0; j >= -20; j--) {
-                if (vf.isAForbiddenPlace(new PlacementCard(0, 0), new PlacementCard(i, j)))
-                    System.out.print("[" + i + "," + j + "]");
-                else
-                    System.out.print("(" + i + "," + j + ")");
-            }
-            System.out.println();
-        }
-        System.out.println("[x,y]:forbidden (x,y):allowed");
     }
 }

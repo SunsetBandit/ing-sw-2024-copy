@@ -1,7 +1,6 @@
 package main.java.model.player.playarea;
 
-import main.java.model.card.*;
-import main.java.model.game.CommonArea;
+import main.java.model.card.ObjectiveCard;
 
 public class PlayerArea {
     private final PlayableGrid gridOfCards;
@@ -66,20 +65,4 @@ public class PlayerArea {
         score += gridOfCards.collectPointsOfAObjectiveCard(card);
     }
 
-    public static void main(String[] args) {
-        CommonArea commonArea = new CommonArea(2, 2, 2,
-                "main/resources/json/resource.json",
-                "main/resources/json/gold.json",
-                "main/resources/json/starter.json",
-                "main/resources/json/objective.json");
-        StarterCard starterCard = commonArea.drawFromStarterDeck();
-        System.out.println(starterCard);
-        PlayerArea playerArea = new PlayerArea(45, 45);
-        playerArea.placeStarterCard(new PlayableCard(starterCard));
-        PlayableCard card = new PlayableCard(commonArea.drawCardFromResourceDeck(),
-                new PlacementCard(1, 1));
-        playerArea.placeCard(card);
-        playerArea.gridOfCards.showGrid();
-        System.out.println("score:" + playerArea.getScore());
-    }
 }

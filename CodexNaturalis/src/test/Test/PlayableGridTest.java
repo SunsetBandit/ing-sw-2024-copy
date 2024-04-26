@@ -167,27 +167,4 @@ class PlayableGridTest {
         System.out.println("Obtained from diagonal plant: "+playableGrid.collectPointsOfAObjectiveCard(diagPlant));
     }
 
-    @Test
-    void printCounterOfItems() {
-    }
-
-    @Test
-    void showGrid() {
-    }
-
-    @Test
-    void getCounterItem() {
-    }
-
-    @Test
-    void getWidth() {
-    }
-
-    @Test
-    void getHeight() {
-    }
-
-    @Test
-    void getOrigin() {
-    }
 }
