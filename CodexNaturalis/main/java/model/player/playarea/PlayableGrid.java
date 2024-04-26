@@ -36,7 +36,7 @@ public class PlayableGrid {
     private Map<Item, Integer> counterItem;
 
     /** This object is the playing field of each player. It's a matrix, using a XY coordinate system.*/
-    PlayableGrid(Integer width, Integer height) {
+    public PlayableGrid(Integer width, Integer height) {
         this.width = width;
         this.height = height;
         grid = new PlayableCard[height][width];
@@ -52,7 +52,7 @@ public class PlayableGrid {
     }
 
     /** Increments the number of occurrences of a specific item*/
-    private void incrementCounterItem(Item item) {
+    public void incrementCounterItem(Item item) {
         Integer counter = this.counterItem.get(item);
         this.counterItem.put(item, ++counter);
     }
@@ -117,8 +117,10 @@ public class PlayableGrid {
     public PlayableCard findCard(PlayingCard card) {
         for (int row = 0; row < height; row++) {
             for (int coloumn = 0; coloumn < width; coloumn++) {
-                if (grid[row][coloumn].getCard().equals(card))
-                    return grid[row][coloumn];
+                if(grid[row][coloumn] != null) {
+                    if (grid[row][coloumn].getCard().equals(card))
+                        return grid[row][coloumn];
+                }
             }
         }
         return null;
@@ -162,6 +164,7 @@ public class PlayableGrid {
                 placement.getpositionY() - origin.getPlacement().getpositionY());
         if (placementCard.getpositionY() < 0)
             placementCard.setPositionY((-1) * placementCard.getpositionY());
+
         return placementCard;
     }
 
@@ -179,19 +182,24 @@ public class PlayableGrid {
                 ((placement.getpositionX() > (-1) * (width / 2)) && (placement.getpositionY() > (-1) * (height / 2)));
     }
 
-    /** Get a subgrid of 2x2 cards.*/
+    /** Get the 4 cards around the given placement*/
     public PlayableCard[] getSubGridOfCards(PlacementCard placement) {
         PlayableCard[] subGrid = null;
         if (this.isPlacementValid(placement)) {
             subGrid = new PlayableCard[4];
-            subGrid[0] = this.getCard(new PlacementCard(placement.getpositionX() - 1,
-                    placement.getpositionY() + 1));
-            subGrid[1] = this.getCard(new PlacementCard(placement.getpositionX() + 1,
-                    placement.getpositionY() + 1));
-            subGrid[2] = this.getCard(new PlacementCard(placement.getpositionX() + 1,
-                    placement.getpositionY() - 1));
-            subGrid[3] = this.getCard(new PlacementCard(placement.getpositionX() - 1,
-                    placement.getpositionY() - 1));
+
+            PlacementCard p = new PlacementCard(placement.getpositionX() -1, placement.getpositionY() +1);
+            subGrid[0] = this.getCard(p);
+            p.setPositionX(placement.getpositionX() + 1);
+            p.setPositionY(placement.getpositionY() + 1);
+            subGrid[1] = this.getCard(p);
+            p.setPositionX(placement.getpositionX() + 1);
+            p.setPositionY(placement.getpositionY() - 1);
+            subGrid[2] = this.getCard(p);
+            p.setPositionX(placement.getpositionX() - 1);
+            p.setPositionY(placement.getpositionY() - 1);
+            subGrid[3] = this.getCard(p);
+
         }
         return subGrid;
     }

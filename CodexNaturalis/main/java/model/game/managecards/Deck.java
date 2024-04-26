@@ -15,7 +15,7 @@ public abstract class Deck<T> {
 
     /** Draws the card from the deck at a certain index */
     public abstract T draw();
-    protected T draw(int index){
+    public T draw(int index){
         return cards.get(index);
     }
 

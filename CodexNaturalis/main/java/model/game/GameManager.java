@@ -5,7 +5,7 @@ import main.java.model.player.Player;
 import java.util.ArrayList;
 import java.util.Iterator;
 
-public class GameMenager {
+public class GameManager {
 
     private ArrayList<Player> players = new ArrayList<Player>();
 
