@@ -160,11 +160,9 @@ public class PlayableGrid {
     private PlacementCard projectsPlacement(PlacementCard placement) {
         PlacementCard projection = new PlacementCard(
                 placement.getpositionX() + origin.getPlacement().getpositionX(),
-                placement.getpositionY() + origin.getPlacement().getpositionY());
-        /*if (projection.getpositionY() < 0)
+                placement.getpositionY() - origin.getPlacement().getpositionY());
+        if (projection.getpositionY() < 0)
             projection.setPositionY((-1) * projection.getpositionY());
-        if (projection.getpositionX() < 0)
-            projection.setPositionX((-1) * projection.getpositionX());*/
 
         return projection;
     }
