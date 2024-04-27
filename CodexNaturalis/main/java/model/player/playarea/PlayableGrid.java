@@ -185,6 +185,8 @@ public class PlayableGrid {
                 placement.getpositionY() - origin.getPlacement().getpositionY());
         if (projection.getpositionY() < 0)
             projection.setPositionY((-1) * projection.getpositionY());
+        /*if (projection.getpositionX() < 0)
+            projection.setPositionX((-1) * projection.getpositionX());*/
 
         return projection;
     }
@@ -271,7 +273,7 @@ public class PlayableGrid {
                 placementCardToCheck.setPositionX(placementCardToCheck.getpositionX() + indexOfTheCard);
             }
             PlayableCard cardToCheck = this.getCard(placementCardToCheck);
-            System.out.println("reference:" + card + " correlate: " + cardToCheck);
+            //System.out.println("reference:" + card + " correlate: " + cardToCheck);
             if (cardToCheck != null) {
                 if ((cardToCheck.getCard().getKingdom() != objective.getItem().get(indexOfTheCard)) || cardToCheck.isObjectiveChecked())
                     occurrenceOfTheObjectiveFound = false;
@@ -364,7 +366,7 @@ public class PlayableGrid {
             }
             default -> throw new IllegalStateException("Unexpected value: " + objective.getType());
         }
-        System.out.println("numberOfOccurrencesOfTheObjective:" + numberOfOccurrencesOfTheObjective);
+        //System.out.println("numberOfOccurrencesOfTheObjective:" + numberOfOccurrencesOfTheObjective);
         return numberOfOccurrencesOfTheObjective;
     }
 

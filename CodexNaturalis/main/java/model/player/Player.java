@@ -44,6 +44,15 @@ public class Player {
     /**
      * Each player has a nickname, a colour, a hand and a playing area.
      */
+    public Player(CommonArea commonArea,
+                  Integer maxWidthOfThePlayerArea, Integer maxHeightOfThePlayerArea,
+                  Integer maxNumOfPlayableCards, Integer maxNumOfObjectives){
+        this.commonArea = commonArea;
+        playerArea = new PlayerArea(maxWidthOfThePlayerArea, maxHeightOfThePlayerArea);
+        hand = new Hand<>(maxNumOfPlayableCards);
+        secretObjective = new Hand<>(maxNumOfObjectives);
+    }
+
     public Player(String nickname, Color color, CommonArea commonArea,
                   Integer maxWidthOfThePlayerArea, Integer maxHeightOfThePlayerArea,
                   Integer maxNumOfPlayableCards, Integer maxNumOfObjectives) {
@@ -202,6 +211,12 @@ public class Player {
             default -> throw new IllegalStateException("Unexpected value: " + typeDraw);
         }
         hand.putCard(cardPlayable);
+    }
+
+    public void setObjectiveCards(ArrayList<ObjectiveCard> obejectiveCards) {
+        for (ObjectiveCard card : obejectiveCards) {
+            secretObjective.putCard(card);
+        }
     }
 
 

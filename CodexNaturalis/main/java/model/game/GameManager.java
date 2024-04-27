@@ -1,15 +1,114 @@
 package main.java.model.game;
 
+import main.java.Exceptions.AlreadyJoinedException;
+import main.java.Exceptions.GameIsFullException;
+import main.java.Exceptions.NotTheHostException;
 import main.java.model.player.Player;
 
+import java.lang.reflect.Array;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
+import java.util.Map;
 
+import main.java.Exceptions.NicknameAlreadyTakenException;
 public class GameManager {
 
-    private ArrayList<Player> players = new ArrayList<Player>();
-
+    private ArrayList<Player> waitingPlayers = new ArrayList<Player>();
     private ArrayList<Game> games = new ArrayList<Game>();
+    private Map<Player, Game> selectedGame = new HashMap<Player, Game>();
+
+    /** Checks if the nickname is already taken.*/
+    public void checkNickname(String nickname) throws NicknameAlreadyTakenException {
+        Iterator<Player> playerIterator = getWaitingPlayers();
+        while (getWaitingPlayers().hasNext()) {
+            Player p=playerIterator.next();
+            if(p.getNickname().equals(nickname)){
+                throw new NicknameAlreadyTakenException("Username already taken.");
+            }
+        }
+    }
+
+    /** Sets the nickname of Player*/
+    public void setNickname(Player player, String nickname) throws NicknameAlreadyTakenException {
+        try{
+            checkNickname(nickname);
+            player.setNickname(nickname);
+        } catch (NicknameAlreadyTakenException e) {
+            //send error to player
+            setNickname(player, nickname);
+        }
+    }
+
+    /** Adds a player to the waiting list.*/
+    public void addWaitingPlayer(Player player){
+        waitingPlayers.add(player);
+    }
+
+    /** Maps a player to the game they want to join.*/
+    public void selectGame(Game game, Player player) throws AlreadyJoinedException {
+        try {
+            int playersAlreadyJoined=0;
+            if (selectedGame.containsKey(player)){
+                if(selectedGame.get(player).equals(game)){
+                    throw new AlreadyJoinedException("You already selected this game.");
+                }
+            }
+            for(Player p : waitingPlayers){
+                if(selectedGame.get(p).equals(game)){playersAlreadyJoined++;}
+            }
+            if (playersAlreadyJoined == 4){
+                throw new GameIsFullException("The game is full.");
+            }
+            selectedGame.put(player, game);
+        }catch (AlreadyJoinedException e){
+            //send error to player
+        }
+    }
+
+    /** Given what game to start, it adds the players waiting for that game and starts it*/
+    public void startGame(Game game, Player player){
+        try{
+            if(player.equals(game.getHost())){
+                for(Player p : waitingPlayers){
+                    if(selectedGame.get(p).equals(game)){
+                        game.addPlayer(p);
+                    }
+                }
+                game.setUpGame();
+            }else{
+                throw new NotTheHostException("You are not the host.");
+            }
+
+        } catch (NotTheHostException e) {
+            //send error to player
+        }
+    }
+
+    /** Player Host creates a game*/
+    public void createGame(Player host){
+        Game game = new Game();
+        games.add(game);
+        game.setHost(host);
+        selectedGame.put(host, game);
+    }
+
+    /** Getters*/
+    public Iterator<Player> getWaitingPlayers() {
+        return waitingPlayers.iterator();
+    }
+
+    public Game getSelectedGame(Player player){
+        return selectedGame.get(player);
+    }
+
+
+
+
+
+
+
+
 
 
     /** this method is going to be implemented in the server */
@@ -19,7 +118,7 @@ public class GameManager {
         String s;
         while (checkNickname(s) && s == NULL)  s = "input"; //chiede input nickname;
         Player p = new Player(s);
-        players.add(p);
+        waitingPlayers.add(p);
 
     }
 /**Main gameplay loop: the player chooses which card to play and places it.
@@ -29,7 +128,7 @@ public class GameManager {
         firstTurn();
 
         while(!reached20) {
-            playerIterator = game.getPlayers();
+            playerIterator = game.getWaitingPlayers();
             while (playerIterator.hasNext()) {
                 Player player = playerIterator.next();
                 PlayableCard card = null; //TODO: ask player which card to play
@@ -56,33 +155,5 @@ public class GameManager {
 
     **/
 
-    public boolean checkNickname(String nickname){
-        Iterator<Player> playerIterator =getPlayers();
-        while (getPlayers().hasNext()) {
-            Player p=playerIterator.next();
-            if(p.getNickname().equals(nickname)){
-                System.out.println("The nickname "+nickname+ " is already taken, please choose another nickname");
-                return false;
-            }
-        }
-        return true;
-    }
 
-    /** A player is added to the player list.*/
-    public void initializeGamePlayer(Player player){
-        if(!games.isEmpty()){
-            for(Game g: games){
-                if(!g.isFull()){
-                    g.addPlayer(player);
-                    return;
-                }
-            }
-        }
-        Game game = new Game(player);
-        game.setId(game.getId()+1);
-        games.add(game);
-    }
-    public Iterator<Player> getPlayers() {
-        return players.iterator();
-    }
 }

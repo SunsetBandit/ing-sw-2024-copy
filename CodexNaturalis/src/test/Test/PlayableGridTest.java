@@ -171,15 +171,18 @@ class PlayableGridTest {
     void collectPointsOfAObjectiveCard() {
         System.out.println("\ncollectPointsOfAObjectiveCard test: ");
         int diagPoints = 2;
-        playableGrid.showCards();
-        System.out.println(diagMush.toString());
+        int Lpoints = 3;
+        //playableGrid.showCards();
+        //System.out.println(diagMush.toString());
 
         Assertions.assertEquals(diagPoints, playableGrid.collectPointsOfAObjectiveCard(diagMush));
         System.out.println("Obtained from diagonal mushroom: "+playableGrid.collectPointsOfAObjectiveCard(diagMush));
 
-        System.out.println(diagPlant.toString());
+        //System.out.println(diagPlant.toString());
         Assertions.assertEquals(diagPoints, playableGrid.collectPointsOfAObjectiveCard(diagPlant));
         System.out.println("Obtained from diagonal plant: "+playableGrid.collectPointsOfAObjectiveCard(diagPlant));
+        Assertions.assertEquals(Lpoints, playableGrid.collectPointsOfAObjectiveCard(LMush));
+        System.out.println("Obtained from L mushroom: "+playableGrid.collectPointsOfAObjectiveCard(LMush));
     }
 
 }

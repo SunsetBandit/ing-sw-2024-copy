@@ -1,9 +1,11 @@
 package main.java.model.game;
 
+import main.java.model.card.ObjectiveCard;
 import main.java.model.player.Player;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Iterator;
 
 public class Game {
     private int id = 0;
@@ -24,14 +26,19 @@ public class Game {
         this.initializeGame();
     }
 
-    public Game(Player player) {
+    public Game(ArrayList<Player> players) {
         this.initializeCommonArea();
-        this.initializeGame(player);
+        for (Player player : players) {
+            this.initializeGame(player);
+        }
     }
 
-    public Game(Player player, int maxPlayers) {
+    public Game(ArrayList<Player> players, int maxPlayers) {
         this.initializeCommonArea();
-        this.initializeGame(player);
+        this.initializeCommonArea();
+        for (Player player : players) {
+            this.initializeGame(player);
+        }
         this.maxPlayers = maxPlayers;
     }
 
@@ -106,8 +113,6 @@ public class Game {
     }
 
 
-    //TODO: add method waiting for players
-
     public boolean isFull() {
         return players.size() == maxPlayers;
     }
@@ -116,15 +121,15 @@ public class Game {
         players.add(player);
         player.setCommonArea(commonArea);
     }
-/*
-    *//**
+
+    /**
      * For each player are drawn one starter card and two objective cards.
      * The starter card is put in the main hand, and the objective card are put in a second hand.
      * During the first turn, the starter card is placed and the secret objective is chosen.
-     *//*
+     */
     public void setUpGame() {
-        Iterator<Player> playersIterator = getPlayers();
 
+        Iterator<Player> playersIterator = getPlayers().iterator();
         ArrayList<ObjectiveCard> obejectiveCards = new ArrayList<>();
 
         while (playersIterator.hasNext()) {
@@ -134,6 +139,6 @@ public class Game {
             obejectiveCards.add(commonArea.drawFromObjectiveDeck());
             player.setObjectiveCards(obejectiveCards);
         }
-    }*/
+    }
 
 }
