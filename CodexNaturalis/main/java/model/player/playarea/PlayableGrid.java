@@ -236,8 +236,8 @@ public class PlayableGrid {
      */
     private ArrayList<PlayableCard> getCardsOfTheSameKingdom(Item kingdom) {
         ArrayList<PlayableCard> cards = new ArrayList<>();
-        for (int row = 0; row < height; row++) {
-            for (int coloumn = 0; coloumn < height; coloumn++) {
+        for (int row = height - 1; row > -1; row--) {
+            for (int coloumn = height - 1; coloumn > -1; coloumn--) {
                 if (grid[row][coloumn] != null) {
                     if (grid[row][coloumn].getCard().getKingdom() == kingdom)
                         cards.add(grid[row][coloumn]);
@@ -271,10 +271,12 @@ public class PlayableGrid {
                 placementCardToCheck.setPositionX(placementCardToCheck.getpositionX() + indexOfTheCard);
             }
             PlayableCard cardToCheck = this.getCard(placementCardToCheck);
+            System.out.println("reference:" + card + " correlate: " + cardToCheck);
             if (cardToCheck != null) {
-                if (cardToCheck.getCard().getKingdom() != objective.getItem().get(indexOfTheCard))
+                if ((cardToCheck.getCard().getKingdom() != objective.getItem().get(indexOfTheCard)) || cardToCheck.isObjectiveChecked())
                     occurrenceOfTheObjectiveFound = false;
                 else {
+                    cardToCheck.setObjectiveChecked(true);
                     placementCardToCheck.setPositionY(card.getPlacement().getpositionY());
                     placementCardToCheck.setPositionX(card.getPlacement().getpositionX());
                 }
@@ -307,9 +309,12 @@ public class PlayableGrid {
             }
             PlayableCard cardToCheck = this.getCard(placementCardToCheck);
             if (cardToCheck != null) {
-                if (cardToCheck.getCard().getKingdom() != objective.getItem().get(indexOfTheCard))
+                if (cardToCheck.getCard().getKingdom() != objective.getItem().get(indexOfTheCard) || cardToCheck.isObjectiveChecked())
                     occurrenceOfTheObjectiveFound = false;
-                placementCardToCheck.setPositionY(card.getPlacement().getpositionY());
+                else {
+                    cardToCheck.setObjectiveChecked(true);
+                    placementCardToCheck.setPositionY(card.getPlacement().getpositionY());
+                }
             } else
                 occurrenceOfTheObjectiveFound = false;
         }
@@ -333,6 +338,7 @@ public class PlayableGrid {
                         numberOfOccurrencesOfTheObjective += this.isSatisfiesTheObjectiveLetterL(objective, card) ?
                                 1 : 0;
                 }
+                this.resetObjectiveFlags();
             }
             case THREE_OBJECTS, TWO_OBJECTS -> {
                 HashMap<Item, Integer> occurrenceOfTheItemInObjective = new HashMap<>();
@@ -358,7 +364,7 @@ public class PlayableGrid {
             }
             default -> throw new IllegalStateException("Unexpected value: " + objective.getType());
         }
-        System.out.println("numberOfOccurrencesOfTheObjective:"+numberOfOccurrencesOfTheObjective);
+        System.out.println("numberOfOccurrencesOfTheObjective:" + numberOfOccurrencesOfTheObjective);
         return numberOfOccurrencesOfTheObjective;
     }
 
@@ -378,6 +384,14 @@ public class PlayableGrid {
         }
     }
 
+    private void resetObjectiveFlags() {
+        for (int i = 0; i < width; i++) {
+            for (int j = 0; j < height; j++) {
+                if (grid[i][j] != null) grid[i][j].setObjectiveChecked(false);
+            }
+        }
+    }
+
     /**
      * Prints the grid:
      */
@@ -394,7 +408,7 @@ public class PlayableGrid {
     }
 
     /**
-     * Prints the grid:
+     * Prints the Cards of the grid:
      */
     public void showCards() {
         for (int i = 0; i < width; i++) {

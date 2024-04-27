@@ -170,15 +170,15 @@ class PlayableGridTest {
     @Test
     void collectPointsOfAObjectiveCard() {
         System.out.println("\ncollectPointsOfAObjectiveCard test: ");
-        int diagPointsMush = 2;
+        int diagPoints = 2;
         playableGrid.showCards();
         System.out.println(diagMush.toString());
-        Assertions.assertEquals(diagPointsMush, playableGrid.collectPointsOfAObjectiveCard(diagMush));
+
+        Assertions.assertEquals(diagPoints, playableGrid.collectPointsOfAObjectiveCard(diagMush));
         System.out.println("Obtained from diagonal mushroom: "+playableGrid.collectPointsOfAObjectiveCard(diagMush));
 
-        int diagPointsPlant = 4;
         System.out.println(diagPlant.toString());
-        Assertions.assertEquals(diagPointsPlant, playableGrid.collectPointsOfAObjectiveCard(diagPlant));
+        Assertions.assertEquals(diagPoints, playableGrid.collectPointsOfAObjectiveCard(diagPlant));
         System.out.println("Obtained from diagonal plant: "+playableGrid.collectPointsOfAObjectiveCard(diagPlant));
     }
 

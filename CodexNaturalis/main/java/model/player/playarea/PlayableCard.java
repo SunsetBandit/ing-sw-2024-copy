@@ -5,33 +5,51 @@ import main.java.model.card.PlayingCard;
 public class PlayableCard {
     private PlayingCard card;
     private PlacementCard placement;
+    private boolean objectiveChecked;
 
     public PlayableCard() {
     }
+
     public PlayableCard(PlayingCard cardToMakePlayable) {
         card = cardToMakePlayable;
     }
 
-    /** This object associates a card to its placement in the playable grid.
+    /**
+     * This object associates a card to its placement in the playable grid.
+     *
      * @param cardToMakePlayable the PlayingCard to position
-     * @param placementOfTheCard where the card is placed*/
+     * @param placementOfTheCard where the card is placed
+     */
     public PlayableCard(PlayingCard cardToMakePlayable, PlacementCard placementOfTheCard) {
         card = cardToMakePlayable;
         placement = placementOfTheCard;
     }
 
-    /** Getters and setters:*/
+    /**
+     * Getters and setters:
+     */
     public PlayingCard getCard() {
         return card;
     }
+
     public PlacementCard getPlacement() {
         return placement;
     }
+
     public void setCard(PlayingCard card) {
         this.card = card;
     }
+
     public void setPlacement(PlacementCard placement) {
         this.placement = placement;
+    }
+
+    public boolean isObjectiveChecked() {
+        return objectiveChecked;
+    }
+
+    public void setObjectiveChecked(boolean objectiveChecked) {
+        this.objectiveChecked = objectiveChecked;
     }
 
     @Override
@@ -39,6 +57,7 @@ public class PlayableCard {
         return "PlayableCard{" +
                 "card=" + card +
                 ", placement=" + placement +
+                ", objectiveChecked=" + objectiveChecked +
                 '}';
     }
 }
