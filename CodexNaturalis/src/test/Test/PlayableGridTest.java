@@ -99,6 +99,8 @@ class PlayableGridTest {
 
         for(int i=0; i<5; i++){playableGrid.incrementCounterItem(item);}
         System.out.println("End setup.");
+
+        playableGrid.showGrid();
     }
 
     @Test
