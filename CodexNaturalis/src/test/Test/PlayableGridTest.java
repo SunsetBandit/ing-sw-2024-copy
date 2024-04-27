@@ -134,8 +134,16 @@ class PlayableGridTest {
     @Test
     void getCard() {
         System.out.println("\ngetCard test:");
-        Assertions.assertEquals(playableStarter, playableGrid.getCard(starterPlacement));
-        System.out.println("In position "+ starterPlacement.toString()+ " there is: "+ playableGrid.getCard(starterPlacement).getCard().toString());
+        Assertions.assertEquals(playableResource12, playableGrid.getCard(resourcePlacement12));
+        System.out.println("In position "+ resourcePlacement12.toString()+ " there is: "+ playableGrid.getCard(resourcePlacement12).getCard().toString());
+    }
+
+    @Test
+    void getOrigin() {
+        System.out.println("\ngetOrigin test:");
+        PlacementCard o = new PlacementCard(0,0);
+        Assertions.assertEquals(starterCard, playableGrid.getCard(o).getCard());
+        System.out.println("In position "+ o.toString()+ " there is: "+ playableGrid.getCard(o).getCard().toString());
     }
 
     @Test
@@ -162,10 +170,15 @@ class PlayableGridTest {
     @Test
     void collectPointsOfAObjectiveCard() {
         System.out.println("\ncollectPointsOfAObjectiveCard test: ");
-        int diagPoints = 2;
-        Assertions.assertEquals(diagPoints, playableGrid.collectPointsOfAObjectiveCard(diagMush));
+        int diagPointsMush = 2;
+        playableGrid.showCards();
+        System.out.println(diagMush.toString());
+        Assertions.assertEquals(diagPointsMush, playableGrid.collectPointsOfAObjectiveCard(diagMush));
         System.out.println("Obtained from diagonal mushroom: "+playableGrid.collectPointsOfAObjectiveCard(diagMush));
-        Assertions.assertEquals(diagPoints, playableGrid.collectPointsOfAObjectiveCard(diagPlant));
+
+        int diagPointsPlant = 4;
+        System.out.println(diagPlant.toString());
+        Assertions.assertEquals(diagPointsPlant, playableGrid.collectPointsOfAObjectiveCard(diagPlant));
         System.out.println("Obtained from diagonal plant: "+playableGrid.collectPointsOfAObjectiveCard(diagPlant));
     }
 
