@@ -44,9 +44,19 @@ public class Player {
     /**
      * Each player has a nickname, a colour, a hand and a playing area.
      */
+    public Player(String nickname) {
+        this.nickname = nickname;
+    }
+
+    public Player(String nickname, PlayerArea playerArea) {
+        this.nickname = nickname;
+        this.playerArea = playerArea;
+    }
+
+
     public Player(CommonArea commonArea,
                   Integer maxWidthOfThePlayerArea, Integer maxHeightOfThePlayerArea,
-                  Integer maxNumOfPlayableCards, Integer maxNumOfObjectives){
+                  Integer maxNumOfPlayableCards, Integer maxNumOfObjectives) {
         this.commonArea = commonArea;
         playerArea = new PlayerArea(maxWidthOfThePlayerArea, maxHeightOfThePlayerArea);
         hand = new Hand<>(maxNumOfPlayableCards);
@@ -79,7 +89,9 @@ public class Player {
         return hand.getCards();
     }
 
-    public ArrayList<PlayableCard> getHandAsArrayList() {return hand.getCardsAsList();}
+    public ArrayList<PlayableCard> getHandAsArrayList() {
+        return hand.getCardsAsList();
+    }
 
     public Integer getScore() {
         return playerArea.getScore();

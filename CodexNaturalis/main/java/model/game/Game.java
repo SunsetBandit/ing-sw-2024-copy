@@ -1,5 +1,6 @@
 package main.java.model.game;
 
+import main.java.Exceptions.ColorAlreadyTakenException;
 import main.java.model.card.ObjectiveCard;
 import main.java.model.player.Player;
 
@@ -10,7 +11,7 @@ import java.util.Iterator;
 public class Game {
     private int id = 0;
 
-    private ArrayList<Color> availableColors = new ArrayList<>(Arrays.asList(Color.values()));
+    private ArrayList<Color> availableColors;
 
     private ArrayList<Player> players;
 
@@ -20,26 +21,14 @@ public class Game {
 
     private Player host;
 
-
-    public Game(){
+    public Game() {
         this.initializeCommonArea();
         this.initializeGame();
     }
 
-    public Game(ArrayList<Player> players) {
+    public Game(Player host) {
         this.initializeCommonArea();
-        for (Player player : players) {
-            this.initializeGame(player);
-        }
-    }
-
-    public Game(ArrayList<Player> players, int maxPlayers) {
-        this.initializeCommonArea();
-        this.initializeCommonArea();
-        for (Player player : players) {
-            this.initializeGame(player);
-        }
-        this.maxPlayers = maxPlayers;
+        this.initializeGame(host);
     }
 
     private void initializeCommonArea() {
@@ -49,7 +38,8 @@ public class Game {
                 "main/resources/json/starter.json",
                 "main/resources/json/objective.json");
     }
-    private void initializeGame(){
+
+    private void initializeGame() {
         players = new ArrayList<>();
     }
 
@@ -58,6 +48,9 @@ public class Game {
         host = player;
         players.add(host);
         player.setCommonArea(commonArea);
+        availableColors = new ArrayList<>(Arrays.asList(Color.values()));
+        player.setColor(availableColors.getFirst());
+        availableColors.removeFirst();
     }
 
     /**
@@ -112,7 +105,6 @@ public class Game {
         return commonArea;
     }
 
-
     public boolean isFull() {
         return players.size() == maxPlayers;
     }
@@ -120,6 +112,27 @@ public class Game {
     public void addPlayer(Player player) {
         players.add(player);
         player.setCommonArea(commonArea);
+    }
+
+    /**
+     * @param player player to set a color
+     * @param color color associates to the token of the palyer
+     * @throws ColorAlreadyTakenException
+     */
+    public void setColorOfAPlayer(Player player, Color color) throws ColorAlreadyTakenException {
+        boolean colorIsAvailable = false;
+        for (Color c : availableColors) {
+            if (c == color) {
+                colorIsAvailable = true;
+                availableColors.remove(c);
+                break;
+            }
+        }
+        if (!colorIsAvailable) {
+            throw new ColorAlreadyTakenException(color + " is taken already!");
+        } else {
+            player.setColor(color);
+        }
     }
 
     /**
@@ -139,6 +152,18 @@ public class Game {
             obejectiveCards.add(commonArea.drawFromObjectiveDeck());
             player.setObjectiveCards(obejectiveCards);
         }
+    }
+
+    @Override
+    public String toString() {
+        return "Game{" +
+                "id=" + id +
+                ", availableColors=" + availableColors +
+                ", players=" + players +
+                ", commonArea=" + commonArea +
+                ", maxPlayers=" + maxPlayers +
+                ", host=" + host +
+                '}';
     }
 
 }

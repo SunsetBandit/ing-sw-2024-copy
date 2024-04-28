@@ -1,7 +1,11 @@
 package main.java.model.game;
 
 public enum Color {
-    BLUE("BLUE"), RED("RED"), GREEN("GREEN"), YELLOW("YELLOW");
+    BLACK("BLACK"),
+    BLUE("BLUE"),
+    RED("RED"),
+    GREEN("GREEN"),
+    YELLOW("YELLOW");
     private final String abbreviation;
 
     Color(String abbreviation) {
