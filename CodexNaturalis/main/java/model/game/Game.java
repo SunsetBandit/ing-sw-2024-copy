@@ -1,12 +1,13 @@
 package main.java.model.game;
 
+import main.java.Exceptions.BlackColorException;
 import main.java.Exceptions.ColorAlreadyTakenException;
+import main.java.Exceptions.NoPlayersInitializedException;
+import main.java.Exceptions.PlayerUndefinedException;
 import main.java.model.card.ObjectiveCard;
 import main.java.model.player.Player;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Iterator;
+import java.util.*;
 
 public class Game {
     private int id = 0;
@@ -20,6 +21,37 @@ public class Game {
     private int maxPlayers;
 
     private Player host;
+
+    private FirstPlayer firstPlayer;
+
+    private static class FirstPlayer {
+        private Player player;
+        private Color color;
+
+        FirstPlayer() {
+        }
+
+        FirstPlayer(Player player, Color color) {
+            this.player = player;
+            this.color = color;
+        }
+
+        public Color getColor() {
+            return color;
+        }
+
+        public void setColor(Color color) {
+            this.color = color;
+        }
+
+        public Player getPlayer() {
+            return player;
+        }
+
+        public void setPlayer(Player player) {
+            this.player = player;
+        }
+    }
 
     public Game() {
         this.initializeCommonArea();
@@ -41,6 +73,7 @@ public class Game {
 
     private void initializeGame() {
         players = new ArrayList<>();
+        firstPlayer = new FirstPlayer();
     }
 
     private void initializeGame(Player player) {
@@ -49,8 +82,6 @@ public class Game {
         players.add(host);
         player.setCommonArea(commonArea);
         availableColors = new ArrayList<>(Arrays.asList(Color.values()));
-        player.setColor(availableColors.getFirst());
-        availableColors.removeFirst();
     }
 
     /**
@@ -114,25 +145,46 @@ public class Game {
         player.setCommonArea(commonArea);
     }
 
+    public Player getPlayerByNickname(String nickname)throws PlayerUndefinedException {
+        for (Player player : players) {
+            if (Objects.equals(player.getNickname(), nickname)) return player;
+        }
+        throw new PlayerUndefinedException("there is no player defined by this nickname:" + nickname);
+    }
+
+    public Player getPlayerByColor(Color color) throws PlayerUndefinedException {
+        for (Player player : players) {
+            if (player.getColor() == color) return player;
+        }
+        throw new PlayerUndefinedException("there is no player associated to this color:" + color);
+    }
+
     /**
      * @param player player to set a color
-     * @param color color associates to the token of the palyer
+     * @param color  color associates to the token of the palyer
      * @throws ColorAlreadyTakenException
      */
-    public void setColorOfAPlayer(Player player, Color color) throws ColorAlreadyTakenException {
-        boolean colorIsAvailable = false;
-        for (Color c : availableColors) {
-            if (c == color) {
-                colorIsAvailable = true;
-                availableColors.remove(c);
-                break;
+    public void setColorOfAPlayer(Player player, Color color) throws ColorAlreadyTakenException, BlackColorException {
+        if (color != Color.BLACK) {
+            boolean colorIsAvailable = false;
+            for (Color c : availableColors) {
+                if (c == color) {
+                    colorIsAvailable = true;
+                    availableColors.remove(c);
+                    break;
+                }
             }
-        }
-        if (!colorIsAvailable) {
-            throw new ColorAlreadyTakenException(color + " is taken already!");
-        } else {
-            player.setColor(color);
-        }
+            if (!colorIsAvailable) {
+                try {
+                    throw new ColorAlreadyTakenException(color + " is taken already by "+this.getPlayerByColor(color).getNickname());
+                } catch (PlayerUndefinedException e) {
+                    throw new RuntimeException(e);
+                }
+            } else {
+                player.setColor(color);
+            }
+        } else throw new BlackColorException("It is not possible to choose +" + color +
+                " because it is associated to the flow of the game");
     }
 
     /**
@@ -141,7 +193,6 @@ public class Game {
      * During the first turn, the starter card is placed and the secret objective is chosen.
      */
     public void setUpGame() {
-
         Iterator<Player> playersIterator = getPlayers().iterator();
         ArrayList<ObjectiveCard> obejectiveCards = new ArrayList<>();
 
@@ -152,6 +203,13 @@ public class Game {
             obejectiveCards.add(commonArea.drawFromObjectiveDeck());
             player.setObjectiveCards(obejectiveCards);
         }
+    }
+
+    public void shufflePlayers() throws NoPlayersInitializedException {
+        if (players == null) throw new NoPlayersInitializedException("there are no player to shuffle.");
+        Collections.shuffle(players);
+        firstPlayer.setPlayer(players.getFirst());
+        firstPlayer.setColor(Color.BLACK);
     }
 
     @Override
