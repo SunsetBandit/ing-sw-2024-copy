@@ -1,13 +1,18 @@
 package main.java.controller;
 
 import main.java.model.game.Game;
+import main.java.remoteInterfaces.RemoteGameController;
 
-public class UserInterface {
+import java.rmi.RemoteException;
+import java.rmi.server.UnicastRemoteObject;
+
+
+public class GameController extends UnicastRemoteObject implements RemoteGameController {
 
     private Game game;
     private int playerId;
 
-    public UserInterface(Game game, int playerId) {
+    public GameController(Game game, int playerId)throws RemoteException {
         this.game = game;
     }
     public void drawCommonCard(String type,int choice){
@@ -18,7 +23,7 @@ public class UserInterface {
                 game.getPlayers().get(playerId).DrawGoldCardFromCommonGold(choice);
         }
     }
-    public void drawDeckCard(String type){
+    public void drawDeckCard(String type)throws RemoteException{
         switch (type){
             case "Resource":
                 game.getPlayers().get(playerId).DrawResourceCardFromResourceDeck();
@@ -28,7 +33,7 @@ public class UserInterface {
         }
     }
     /** The idCard is the number of the card in the hand that the player want to place on his PlayableGrid**/
-    public void placeCard(int idCArd){
+    public void placeCard(int idCArd)throws RemoteException{
         if(game.getPlayers().get(playerId).place(game.getPlayers().get(playerId).getHandAsArrayList().get(idCArd)))
         {
             System.out.println("The card placed successfully");

@@ -13,7 +13,7 @@ import java.util.Map;
 
 import main.java.Exceptions.NicknameAlreadyTakenException;
 public class GameManager {
-
+    private ArrayList<Player> allPlayers = new ArrayList<Player>()
     private ArrayList<Player> waitingPlayers = new ArrayList<Player>();
     private ArrayList<Game> games = new ArrayList<Game>();
     private Map<Player, Game> selectedGame = new HashMap<Player, Game>();
