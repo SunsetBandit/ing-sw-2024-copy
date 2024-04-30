@@ -1,11 +1,8 @@
-package main.java.model.game;
-
+import main.java.model.game.Game;
 import main.java.model.player.Player;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 class GameTest {
 

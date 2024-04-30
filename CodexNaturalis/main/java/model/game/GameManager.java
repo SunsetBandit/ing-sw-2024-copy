@@ -1,8 +1,6 @@
 package main.java.model.game;
 
-import main.java.Exceptions.AlreadyJoinedException;
-import main.java.Exceptions.GameIsFullException;
-import main.java.Exceptions.NotTheHostException;
+import main.java.Exceptions.*;
 import main.java.model.player.Player;
 
 import java.lang.reflect.Array;
@@ -11,9 +9,8 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 
-import main.java.Exceptions.NicknameAlreadyTakenException;
 public class GameManager {
-    private ArrayList<Player> allPlayers = new ArrayList<Player>()
+    private ArrayList<Player> allPlayers = new ArrayList<Player>();
     private ArrayList<Player> waitingPlayers = new ArrayList<Player>();
     private ArrayList<Game> games = new ArrayList<Game>();
     private Map<Player, Game> selectedGame = new HashMap<Player, Game>();
@@ -67,20 +64,34 @@ public class GameManager {
     }
 
     /** Given what game to start, it adds the players waiting for that game and starts it*/
+
     public void startGame(Game game, Player player){
+        int playersJoined=0;
         try{
             if(player.equals(game.getHost())){
                 for(Player p : waitingPlayers){
                     if(selectedGame.get(p).equals(game)){
-                        game.addPlayer(p);
+                        playersJoined++;
                     }
                 }
-                game.setUpGame();
+                if(playersJoined >1 && playersJoined <5){
+                    for(Player p : waitingPlayers){
+                        if(selectedGame.get(p).equals(game)){
+                            game.addPlayer(p);
+                            waitingPlayers.remove(p);
+                        }
+                    }
+                    game.setUpGame();
+                }else{
+                    throw new NotEnoughPlayersException("Not enough players to start.");
+                }
             }else{
                 throw new NotTheHostException("You are not the host.");
             }
 
         } catch (NotTheHostException e) {
+            //send error to player
+        } catch (NotEnoughPlayersException e) {
             //send error to player
         }
     }
