@@ -17,8 +17,8 @@ public class GameManager {
 
     /** Checks if the nickname is already taken.*/
     public void checkNickname(String nickname) throws NicknameAlreadyTakenException {
-        Iterator<Player> playerIterator = getWaitingPlayers();
-        while (getWaitingPlayers().hasNext()) {
+        Iterator<Player> playerIterator = getWaitingPlayers().iterator();
+        while (playerIterator.hasNext()) {
             Player p=playerIterator.next();
             if(p.getNickname().equals(nickname)){
                 throw new NicknameAlreadyTakenException("Username already taken.");
@@ -52,7 +52,7 @@ public class GameManager {
                 }
             }
             for(Player p : waitingPlayers){
-                if(selectedGame.get(p).equals(game)){playersAlreadyJoined++;}
+                if(selectedGame.containsKey(p)&&selectedGame.get(p).equals(game)){playersAlreadyJoined++;}
             }
             if (playersAlreadyJoined == 4){
                 throw new GameIsFullException("The game is full.");
@@ -105,13 +105,19 @@ public class GameManager {
     }
 
     /** Getters*/
-    public Iterator<Player> getWaitingPlayers() {
-        return waitingPlayers.iterator();
+    public ArrayList<Player> getWaitingPlayers() {
+        return waitingPlayers;
     }
 
     public Game getSelectedGame(Player player){
         return selectedGame.get(player);
     }
+
+    public ArrayList<Game> getGames(){
+        return games;
+    }
+
+    public Map<Player, Game> getSelectedGame(){ return selectedGame;}
 
 
 

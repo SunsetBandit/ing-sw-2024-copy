@@ -1,0 +1,58 @@
+package main.java;
+
+import main.java.model.card.Objective;
+import main.java.model.card.PlayingCard;
+import main.java.model.game.CommonArea;
+import main.java.model.game.Game;
+import main.java.model.game.GameManager;
+import main.java.model.game.managecards.Deck;
+import main.java.model.player.Hand;
+import main.java.model.player.Player;
+import main.java.model.player.playarea.PlayableCard;
+import main.java.model.player.playarea.PlayableGrid;
+
+import java.io.IOException;
+import java.util.ArrayList;
+
+public interface DrawInterface {
+
+    /** Methods for drawing the starting screen*/
+    public void drawStartScreen(int screen);
+
+    public void drawCommands(int screen);
+    public void drawText(String text);
+    public void drawLogo();
+
+    /** Methods for drawing the lobby*/
+    public void drawLobby(GameManager gameManager, int screen);
+
+    public void drawGameList(GameManager gameManager);
+    public void drawGame(Game game, GameManager gameManager,int index);
+    public void drawPlayers(Game game,GameManager gameManager);
+
+    /** Methods for drawing the main gameplay*/
+    public void drawPlayingScreen();
+
+    public void drawScoreboard(Game game);
+
+    public void drawCommonArea(CommonArea commonArea);
+    public void drawCard(PlayableCard card);
+    public void drawDeck(Deck deck);
+    public void drawObjective(Objective objective);
+
+    public void drawHand(Hand hand);
+
+    public void drawGrid(PlayableGrid playableGrid);
+
+    /**Methods for drawing final objective count*/
+    public void drawCounterScreen();
+    /**Methods for drawing final screen*/
+    public void drawFinalScreen();
+    public void drawFinalRanking(ArrayList<Player> players);
+
+    public void clear() throws IOException, InterruptedException;
+
+
+
+
+}
