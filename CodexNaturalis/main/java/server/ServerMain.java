@@ -1,5 +1,6 @@
 package main.java.server;
 
+import main.java.Exceptions.NoGamesException;
 import main.java.server.controller.GameManagerController;
 import main.java.server.model.player.Player;
 import main.java.server.remoteInterfaces.GameManagerControllerInterface;
@@ -16,7 +17,9 @@ public class ServerMain {
             Scanner s = new Scanner(System.in);
 
             //create the object to be exposed
-            GameManagerControllerInterface server = new GameManagerController();
+            GameManagerControllerInterface server =  new GameManagerController();
+
+
 
             //bind the object
             Registry registry = LocateRegistry.createRegistry(1099);
@@ -33,6 +36,7 @@ public class ServerMain {
 
             //keep waiting new mesages from shell
             while(true){
+                System.out.println("ok AVA \n");
                 //read a message ( and wait)
                 String msg=s.nextLine().trim();
 
@@ -44,7 +48,13 @@ public class ServerMain {
                         System.out.println(p+ ", ");
                     }
 
+                } else System.out.println("vuota \n");
+
+                try{System.out.println(server.showGames());}
+                catch (NoGamesException e){
+                    System.out.println("ancora nessun gioco");
                 }
+
             }
 
         }catch (Exception e) {

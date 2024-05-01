@@ -241,7 +241,8 @@ public class Player {
 
     public String toString() {
         return
-                "[ Nickname: " + nickname +
-                        ", Color: " + color + " ]";
+                "Nickname: " + nickname +
+                      ", Color: " + color;
+
     }
 }

@@ -1,5 +1,5 @@
 package main.java.server.remoteInterfaces;
-import main.java.Exceptions.NicknameAlreadyTakenException;
+import main.java.Exceptions.*;
 import main.java.server.model.game.GameManager;
 
 import java.rmi.*;
@@ -7,6 +7,13 @@ import java.rmi.*;
 
 public interface GameManagerControllerInterface extends Remote {
 
-    public int setNickname(String nickname) throws RemoteException, NicknameAlreadyTakenException;
+    public void setNickname(String nickname) throws RemoteException, NicknameAlreadyTakenException;
     public GameManager getGameManager() throws RemoteException;
+    public void send(String msg) throws RemoteException;
+   // public String getName() throws RemoteException;
+   public void joinGame(int id, String nickname) throws AlreadyJoinedException, GameIsFullException, RemoteException, NoGamesException;
+   public String showGames() throws RemoteException, NoGamesException;
+    public void createGame(String nickname) throws RemoteException;
+    public String showColors(int id) throws RemoteException;
+    public void setColor(int id, String nickname, String color) throws RemoteException, PlayerUndefinedException, ColorAlreadyTakenException, BlackColorException;
  }

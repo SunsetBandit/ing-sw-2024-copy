@@ -1,35 +1,56 @@
 package main.java.server.controller;
 
-import main.java.Exceptions.NicknameAlreadyTakenException;
+import main.java.Exceptions.*;
+import main.java.server.model.game.Color;
 import main.java.server.model.game.GameManager;
 
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 
-import main.java.server.model.player.Player;
 import main.java.server.remoteInterfaces.*;
 
 
 public class GameManagerController extends UnicastRemoteObject implements GameManagerControllerInterface {
 
-    private  GameManager gameManager;
+
+    public  GameManager gameManager;
 
     public GameManagerController()throws RemoteException{
         this.gameManager= new GameManager();
     }
 
-    public int setNickname(String nickname) throws RemoteException, NicknameAlreadyTakenException {
-
+    public void setNickname(String nickname) throws RemoteException, NicknameAlreadyTakenException {
+    String name= nickname;
         try {
             gameManager.setNickname(nickname);
-            return gameManager.getAllPlayers().size() - 1;
 
         } catch (NicknameAlreadyTakenException e) {
-            System.out.println(e.getMessage());
+            throw new NicknameAlreadyTakenException("Username already taken.");
         }
-        return -1;
     }
 
+    public void send(String s) throws RemoteException{
+        System.out.println(s);
+    }
+
+    public void joinGame(int id, String nickname) throws RemoteException, AlreadyJoinedException, GameIsFullException, NoGamesException {
+        try{
+            gameManager.joinGame(id, nickname);
+        } catch (AlreadyJoinedException e){
+            throw new AlreadyJoinedException("You already joined this game.");
+        }
+        catch (GameIsFullException e){
+            throw new GameIsFullException("The game is full.");
+
+
+        } catch (NoGamesException e) {
+            throw new NoGamesException("There are no games with such id");
+        }
+    }
+
+    public void createGame(String nickname){
+        gameManager.createGame(nickname);
+    }
 
 
 
@@ -37,5 +58,23 @@ public class GameManagerController extends UnicastRemoteObject implements GameMa
     public GameManager getGameManager() throws RemoteException {
         return gameManager;
     }
+
+    public String showGames() throws NoGamesException {
+       try{
+           return gameManager.getGames().toString();
+       } catch (NoGamesException e){
+           throw new NoGamesException("there are no available games");
+       }
+    }
+
+    public String showColors(int id) throws RemoteException
+    {
+        return gameManager.findGameById(id).getAvailableColors().toString();
+    }
+
+    public void setColor(int id, String nickname, String color) throws RemoteException,  ColorAlreadyTakenException, BlackColorException {
+        gameManager.findGameById(id).setColorOfAPlayer(gameManager.findPlayerByNickname(nickname), Color.getColorByAbbreviation(color));
+    }
+
 
 }

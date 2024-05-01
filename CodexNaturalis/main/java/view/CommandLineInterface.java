@@ -1,6 +1,10 @@
+/* trovi segni di commento a riga 1 e riga 347 perchè mi dava problemi questa classe che non ho sbatti di risolvere
+
 package main.java.view;
 
+
 import main.java.Exceptions.AlreadyJoinedException;
+import main.java.Exceptions.NoGamesException;
 import main.java.server.model.card.*;
 import main.java.server.model.game.Color;
 import main.java.server.model.game.CommonArea;
@@ -95,6 +99,7 @@ public class CommandLineInterface implements DrawInterface {
 
     @Override
     public void drawGameList(GameManager gameManager) {
+        try{
         ArrayList<Game> gameList = gameManager.getGames();
         int i=0;
         System.out.print(
@@ -130,6 +135,7 @@ public class CommandLineInterface implements DrawInterface {
 
 
 
+    } catch (NoGamesException e){
     }
 
     @Override
@@ -339,9 +345,10 @@ public class CommandLineInterface implements DrawInterface {
         game1.addPlayer(player2);
         cli.drawScoreboard(game1);*/
 
-        cli.drawCard(playableGold);
+    /*    cli.drawCard(playableGold);
         char escCode = 0x1B;
         int row = 20; int column = 10;
         cli.drawCard(playableResource);
     }
 }
+*/

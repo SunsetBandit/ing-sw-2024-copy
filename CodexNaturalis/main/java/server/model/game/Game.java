@@ -7,9 +7,10 @@ import main.java.Exceptions.PlayerUndefinedException;
 import main.java.server.model.card.ObjectiveCard;
 import main.java.server.model.player.Player;
 
+import java.io.Serializable;
 import java.util.*;
 
-public class Game {
+public class Game implements Serializable {
     private int id = 0;
 
     private ArrayList<Color> availableColors;
@@ -18,11 +19,17 @@ public class Game {
 
     private CommonArea commonArea;
 
-    private int maxPlayers;
+    private int maxPlayers = 4;
 
     private Player host;
 
     private FirstPlayer firstPlayer;
+
+    public Game(Player host, int id) {
+        this.initializeCommonArea();
+        this.initializeGame(host);
+        this.id = id;
+    }
 
     private static class FirstPlayer {
         private Player player;
@@ -65,10 +72,18 @@ public class Game {
 
     private void initializeCommonArea() {
         commonArea = new CommonArea(2, 2, 2,
+                "C:\\Users\\tomma\\Documenti_Locali\\POLIMI\\magistrale\\INGEGNERIA DEL SOFTWARE\\prova finale\\repo\\CodexNaturalis\\main\\resources\\json\\resource.json",
+                "C:\\Users\\tomma\\Documenti_Locali\\POLIMI\\magistrale\\INGEGNERIA DEL SOFTWARE\\prova finale\\repo\\CodexNaturalis\\main\\resources\\json\\gold.json",
+                "C:\\Users\\tomma\\Documenti_Locali\\POLIMI\\magistrale\\INGEGNERIA DEL SOFTWARE\\prova finale\\repo\\CodexNaturalis\\main\\resources\\json\\starter.json",
+                "C:\\Users\\tomma\\Documenti_Locali\\POLIMI\\magistrale\\INGEGNERIA DEL SOFTWARE\\prova finale\\repo\\CodexNaturalis\\main\\resources\\json\\objective.json");
+
+        /*riporto path relativi, ho dovuto mettere quelli assoluti per poter andare avanti a fare altro prchè altrimenti non mi girava il codice
                 "main/resources/json/resource.json",
                 "main/resources/json/gold.json",
                 "main/resources/json/starter.json",
                 "main/resources/json/objective.json");
+
+         */
     }
 
     private void initializeGame() {
@@ -82,6 +97,7 @@ public class Game {
         players.add(host);
         player.setCommonArea(commonArea);
         availableColors = new ArrayList<>(Arrays.asList(Color.values()));
+        availableColors.remove(Color.BLACK);
     }
 
     /**
@@ -216,11 +232,11 @@ public class Game {
     public String toString() {
         return "Game{" +
                 "id=" + id +
-                ", availableColors=" + availableColors +
+               // ", availableColors=" + availableColors +
                 ", players=" + players +
-                ", commonArea=" + commonArea +
-                ", maxPlayers=" + maxPlayers +
-                ", host=" + host +
+               // ", commonArea=" + commonArea +
+               // ", maxPlayers=" + maxPlayers +
+               // ", host=" + host +
                 '}';
     }
 

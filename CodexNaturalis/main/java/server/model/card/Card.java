@@ -3,6 +3,8 @@ package main.java.server.model.card;
 public class Card {
     private int id;
 
+
+
     public Card() {
     }
 
