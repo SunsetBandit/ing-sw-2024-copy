@@ -1,9 +1,9 @@
-import main.java.model.card.*;
-import main.java.model.game.managecards.Deck;
-import main.java.model.game.managecards.DeckFromJSON;
-import main.java.model.player.playarea.PlacementCard;
-import main.java.model.player.playarea.PlayableCard;
-import main.java.model.player.playarea.PlayableGrid;
+import main.java.server.model.card.*;
+import main.java.server.model.game.managecards.Deck;
+import main.java.server.model.game.managecards.DeckFromJSON;
+import main.java.server.model.player.playarea.PlacementCard;
+import main.java.server.model.player.playarea.PlayableCard;
+import main.java.server.model.player.playarea.PlayableGrid;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

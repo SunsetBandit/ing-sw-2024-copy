@@ -1,5 +1,5 @@
-import main.java.model.game.Game;
-import main.java.model.player.Player;
+import main.java.server.model.game.Game;
+import main.java.server.model.player.Player;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

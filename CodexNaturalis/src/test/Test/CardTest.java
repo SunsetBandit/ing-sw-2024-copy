@@ -1,4 +1,4 @@
-import main.java.model.card.Card;
+import main.java.server.model.card.Card;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
