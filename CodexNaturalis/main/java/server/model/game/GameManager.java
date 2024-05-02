@@ -69,11 +69,9 @@ public class GameManager implements Serializable{
                     throw new AlreadyJoinedException("You already joined this game.");
                 }
             }
-            for(Player p : allPlayers){
-                if(selectedGame.containsKey(p)&&selectedGame.get(p).equals(game)){playersAlreadyJoined++;}
-            }
-            if (playersAlreadyJoined == game.getMaxPlayers()){
-                throw new GameIsFullException("The game is full.");
+
+            if (game.isFull()){
+                throw new GameIsFullException("The selected game is full.");
             }
             selectedGame.put(player, game);
             game.addPlayer(player);
@@ -114,13 +112,14 @@ public class GameManager implements Serializable{
     }
 
     /** Player Host creates a game*/
-    public void createGame(String nickname){
+    public int createGame(String nickname){
         Player host= findPlayerByNickname(nickname);
         int id = games.size();
         Game game = new Game(host, id);
         games.add(game);
         selectedGame.put(host, game);
         waitingPlayers.remove(host);
+        return id;
 
     }
 

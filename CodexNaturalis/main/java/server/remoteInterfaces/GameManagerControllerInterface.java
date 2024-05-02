@@ -13,7 +13,7 @@ public interface GameManagerControllerInterface extends Remote {
    // public String getName() throws RemoteException;
    public void joinGame(int id, String nickname) throws AlreadyJoinedException, GameIsFullException, RemoteException, NoGamesException;
    public String showGames() throws RemoteException, NoGamesException;
-    public void createGame(String nickname) throws RemoteException;
+    public int createGame(String nickname) throws RemoteException;
     public String showColors(int id) throws RemoteException;
     public void setColor(int id, String nickname, String color) throws RemoteException, PlayerUndefinedException, ColorAlreadyTakenException, BlackColorException;
  }

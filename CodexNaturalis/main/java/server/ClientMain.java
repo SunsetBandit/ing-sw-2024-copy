@@ -54,10 +54,11 @@ public class ClientMain {
                 switch (input){
                     case "join":
                         try {
-                            System.out.println(server.showGames());
+                            System.out.println(server.showGames()); //nogamesexception
                             System.out.println("insert a game id:");
-                            id = Integer.parseInt(s.nextLine().trim());
-                            server.joinGame(id, nickname);
+                            id = Integer.parseInt(s.nextLine().trim()); //numberformatexception
+                            server.joinGame(id, nickname); //nogames, alreadyjoined, gameisfull
+                            System.out.println("You joined the game wirh id"+ id);
                             break label;
 
                         }catch (GameIsFullException e){
@@ -77,7 +78,9 @@ public class ClientMain {
                         break;
 
                     case "create":
-                        server.createGame(nickname);
+                        id = server.createGame(nickname);
+                        System.out.println("You crated a new game. Your game id is:"+ id);
+
                         break label;
 
                     default:

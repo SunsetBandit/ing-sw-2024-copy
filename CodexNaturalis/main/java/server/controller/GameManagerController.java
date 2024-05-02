@@ -36,20 +36,20 @@ public class GameManagerController extends UnicastRemoteObject implements GameMa
     public void joinGame(int id, String nickname) throws RemoteException, AlreadyJoinedException, GameIsFullException, NoGamesException {
         try{
             gameManager.joinGame(id, nickname);
-        } catch (AlreadyJoinedException e){
+        }
+        catch (AlreadyJoinedException e){
             throw new AlreadyJoinedException("You already joined this game.");
         }
         catch (GameIsFullException e){
-            throw new GameIsFullException("The game is full.");
-
-
-        } catch (NoGamesException e) {
-            throw new NoGamesException("There are no games with such id");
+            throw new GameIsFullException("The selected game is full.");
+        }
+        catch (NoGamesException e) {
+            throw new NoGamesException("There is no game with such id");
         }
     }
 
-    public void createGame(String nickname){
-        gameManager.createGame(nickname);
+    public int createGame(String nickname){
+       return gameManager.createGame(nickname);
     }
 
 
