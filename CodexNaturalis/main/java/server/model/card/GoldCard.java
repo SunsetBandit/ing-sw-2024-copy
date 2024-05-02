@@ -1,8 +1,9 @@
 package main.java.server.model.card;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 
-public class GoldCard extends PlayingCard {
+public class GoldCard extends PlayingCard implements Serializable {
     private int points;
     private Item reward;
     private ArrayList<Item> cost;

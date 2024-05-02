@@ -1,5 +1,6 @@
 package main.java.server.model.game;
 
+import com.beust.ah.A;
 import main.java.server.model.card.*;
 import main.java.server.model.game.managecards.Deck;
 import main.java.server.model.game.managecards.DeckFromCSV;
@@ -7,15 +8,16 @@ import main.java.server.model.game.managecards.DeckFromJSON;
 
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.Serializable;
 import java.util.*;
 
-public class CommonArea {
+public class CommonArea implements Serializable {
     private final int maximumCommonObjectiveCards;
     private final int maximumcommonResourceCards;
     private final int maximumCommonGoldCards;
-    private ArrayList<ResourceCard> commonResourceCards;
-    private ArrayList<GoldCard> commonGoldCards;
-    private ArrayList<ObjectiveCard> commonObjectiveCards;
+    private ArrayList<ResourceCard> commonResourceCards = new ArrayList<>();
+    private ArrayList<GoldCard> commonGoldCards = new ArrayList<>();
+    private ArrayList<ObjectiveCard> commonObjectiveCards = new ArrayList<>();
     private Deck<StarterCard> starterDeck;
     private Deck<ObjectiveCard> objectiveDeck;
     private Deck<ResourceCard> resourceDeck;
@@ -78,7 +80,7 @@ public class CommonArea {
     }
 
     /** When a resource card is chosen from the common area, this method is called to get a new one.*/
-    private boolean addResourceCardToCommonResourceCards(ResourceCard card) {
+    public boolean addResourceCardToCommonResourceCards(ResourceCard card) {
         if (commonResourceCards.toArray().length < maximumcommonResourceCards && card != null) {
             commonResourceCards.add(card);
             return true;
@@ -87,7 +89,7 @@ public class CommonArea {
     }
 
     /** When a gold card is chosen from the common area, this method is called to get a new one.*/
-    private boolean addGoldCardToCommonGoldCards(GoldCard card) {
+    public boolean addGoldCardToCommonGoldCards(GoldCard card) {
         if (commonGoldCards.toArray().length < maximumCommonGoldCards && card != null) {
             commonGoldCards.add(card);
             return true;

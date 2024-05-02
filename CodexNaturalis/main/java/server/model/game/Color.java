@@ -1,6 +1,8 @@
 package main.java.server.model.game;
 
-public enum Color {
+import java.io.Serializable;
+
+public enum Color implements Serializable {
     BLACK("BLACK"),
     BLUE("BLUE"),
     RED("RED"),

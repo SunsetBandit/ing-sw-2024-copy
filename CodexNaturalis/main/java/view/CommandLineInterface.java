@@ -1,8 +1,9 @@
-/* trovi segni di commento a riga 1 e riga 347 perchè mi dava problemi questa classe che non ho sbatti di risolvere
+
 
 package main.java.view;
 
 
+import jdk.jshell.spi.ExecutionControl;
 import main.java.Exceptions.AlreadyJoinedException;
 import main.java.Exceptions.NoGamesException;
 import main.java.server.model.card.*;
@@ -11,13 +12,20 @@ import main.java.server.model.game.CommonArea;
 import main.java.server.model.game.Game;
 import main.java.server.model.game.GameManager;
 import main.java.server.model.game.managecards.Deck;
+import main.java.server.model.game.managecards.DeckFromJSON;
 import main.java.server.model.player.Hand;
 import main.java.server.model.player.Player;
+import main.java.server.model.player.playarea.PlacementCard;
 import main.java.server.model.player.playarea.PlayableCard;
 import main.java.server.model.player.playarea.PlayableGrid;
+import main.java.server.model.player.playarea.PlayerArea;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
 import java.util.Map;
+
+import static java.lang.Integer.parseInt;
 
 public class CommandLineInterface implements DrawInterface {
     public static final String RED = "\u001B[31m";
@@ -25,6 +33,7 @@ public class CommandLineInterface implements DrawInterface {
     public static final String YELLOW = "\u001B[33m";
     public static final String GOLD = "\u001B[93m";
     public static final String BLUE = "\u001B[34m";
+    public static final String CYAN = "\u001B[36m";
     public static final String RESET = "\u001B[0m";
     @Override
     public void drawCommands(int commands) {
@@ -56,11 +65,23 @@ public class CommandLineInterface implements DrawInterface {
                                 "                                                   ╔═══════════════════════════════════════════════╗\n" +
                                 "                                                   ║                 COMMAND LIST                  ║\n" +
                                 "                                                   ║                                               ║\n" +
-                                "                                                   ║  !create: creates a game                      ║\n" +
-                                "                                                   ║  !start: starts the game if you're the host   ║\n" +
-                                "                                                   ║  !join [game number]: join the selected game  ║\n" +
+                                "                                                   ║  !create: create a game                       ║\n" +
+                                "                                                   ║  !start: start the game if you're the host    ║\n" +
+                                "                                                   ║  !join: join a game                           ║\n" +
                                 "                                                   ║                                               ║\n" +
                                 "                                                   ╚═══════════════════════════════════════════════╝\n");
+                break;
+            case 3:
+                System.out.println(
+                                "╔═══════════════════════════════════════════════╗\n" +
+                                "║                  DRAW A CARD                  ║\n" +
+                                "║                                               ║\n" +
+                                "║             Common cards  1 , 2               ║\n" +
+                                "║             Gold cards    1 , 2               ║\n" +
+                                "║                                               ║\n" +
+                                "║             Common or Gold deck               ║\n" +
+                                "║                                               ║\n" +
+                                "╚═══════════════════════════════════════════════╝\n");
                 break;
         }
     }
@@ -136,6 +157,27 @@ public class CommandLineInterface implements DrawInterface {
 
 
     } catch (NoGamesException e){
+            System.out.print(
+                            "                                                        ______________________________________\n" +
+                            "                                                      / \\                                     \\.\n" +
+                            "                                                     |   |                                    |.\n" +
+                            "                                                      \\_ |                                    |.\n" +
+                            "                                                         |                                    |.\n" +
+                            "                                                         |                                    |.\n" +
+                            "                                                         |                                    |.\n" );
+            System.out.println(
+                            "                                                         |                                    |.\n" +
+                            "                                                         |                                    |.\n" +
+                            "                                                         |                                    |.\n" +
+                            "                                                         |                                    |.\n" +
+                            "                                                         |                                    |.\n" +
+                            "                                                         |                                    |.\n" +
+                            "                                                         |                                    |.\n" +
+                            "                                                         |                                    |.\n" +
+                            "                                                         |   _________________________________|___\n" +
+                            "                                                         |  /                                    /.\n" +
+                            "                                                         \\_/dc__________________________________/.");
+        }
     }
 
     @Override
@@ -154,7 +196,7 @@ public class CommandLineInterface implements DrawInterface {
     public void drawPlayers(Game game, GameManager gameManager) {
         int numberOfPlayers = 0;
         Map<Player, Game> selectedGame = gameManager.getSelectedGame();
-        for(Player player : gameManager.getWaitingPlayers()){
+        for(Player player : selectedGame.keySet()){
             if(selectedGame.containsKey(player) && selectedGame.get(player).equals(game)){
                 numberOfPlayers++;
             }
@@ -164,12 +206,22 @@ public class CommandLineInterface implements DrawInterface {
     }
 
     @Override
-    public void drawPlayingScreen() {
-
+    public void drawPlayingScreen(Player player, Game game) {
+        drawGrid(player.getPlayerArea().getGridOfCards());
+        drawItemCounter(player);
+        drawHand(player.getObjectHand());
+        drawScoreboard(game);
     }
 
     @Override
     public void drawScoreboard(Game game) {
+        for(int i=0;i<=300;i++){System.out.print("=");}
+        System.out.print("\n");
+        System.out.print(BLUE+
+                "╔═╗╔═╗╔═╗╦═╗╔═╗╔╗ ╔═╗╔═╗╦═╗╔╦╗\n" +
+                "╚═╗║  ║ ║╠╦╝║╣ ╠╩╗║ ║╠═╣╠╦╝ ║║\n" +
+                "╚═╝╚═╝╚═╝╩╚═╚═╝╚═╝╚═╝╩ ╩╩╚══╩╝"+RESET);
+        System.out.print("\n");
         for(int i=0;i<=25;i++){
             for(Player p: game.getPlayers()){
                 if(p.getScore()==i){
@@ -191,11 +243,50 @@ public class CommandLineInterface implements DrawInterface {
                 System.out.print(i+"   ");
             }
         }
+
+        System.out.print("\n");
+        for(int i=0;i<=300;i++){System.out.print("=");}
+        System.out.print("\n");
     }
 
     @Override
-    public void drawCommonArea(CommonArea commonArea) {
+    public void drawCommonArea(Game game, Player player) {
+        PlacementCard placementCard= new PlacementCard(0,0);
+        CommonArea commonArea = game.getCommonArea();
+        Iterator<ResourceCard> commonResources = commonArea.getCommonResourceCards();
+        Iterator<GoldCard> commonGold = commonArea.getCommonGoldCards();
+        for(int i=0;i<=300;i++){System.out.print("=");}
+        System.out.println(BLUE+"\n"+
+                "╔═╗╔═╗╔╦╗╔╦╗╔═╗╔╗╔  ╔═╗╔═╗╦═╗╔╦╗╔═╗\n" +
+                "║  ║ ║║║║║║║║ ║║║║  ║  ╠═╣╠╦╝ ║║╚═╗\n" +
+                "╚═╝╚═╝╩ ╩╩ ╩╚═╝╝╚╝  ╚═╝╩ ╩╩╚══╩╝╚═╝"+RESET);
 
+
+        ArrayList<Map<Integer, String>> artList = new ArrayList<>();
+        while(commonResources.hasNext()){
+            saveLine(artList, commonResources.next(),0,0,placementCard);
+        }
+        for(int i=0; i<=4;i++){
+            for(int j=0;j<artList.size();j++){
+                System.out.print(artList.get(j).get(i));
+
+            }
+            System.out.print("\n");
+        }
+        artList = new ArrayList<>();
+        while(commonGold.hasNext()){
+            saveLine(artList, commonGold.next(),0,0,placementCard);
+        }
+        for(int i=0; i<=4;i++){
+            for(int j=0;j<artList.size();j++){
+                System.out.print(artList.get(j).get(i));
+
+            }
+            System.out.print("\n");
+        }
+        drawCommands(3);
+        drawHand(player.getObjectHand());
+        drawScoreboard(game);
     }
 
     @Override
@@ -276,14 +367,244 @@ public class CommandLineInterface implements DrawInterface {
     }
 
     @Override
+    public void drawItemCounter(Player player) {
+        System.out.print(" \uD83C\uDF44"+"x");
+        System.out.print(player.getPlayerArea().getGridOfCards().getCounterItem(Item.MUSHROOM));
+        System.out.print(" \uD83E\uDD6C"+"x");
+        System.out.print(player.getPlayerArea().getGridOfCards().getCounterItem(Item.PLANT));
+        System.out.print(" \uD83D\uDC3A"+"x");
+        System.out.print(player.getPlayerArea().getGridOfCards().getCounterItem(Item.ANIMAL));
+        System.out.print(" \uD83E\uDD8B"+"x");
+        System.out.print(player.getPlayerArea().getGridOfCards().getCounterItem(Item.INSECT));
+        System.out.print(" \uD83E\uDEB6"+"x");
+        System.out.print(player.getPlayerArea().getGridOfCards().getCounterItem(Item.QUILL));
+        System.out.print(" \uD83D\uDCDC️"+"x");
+        System.out.print(player.getPlayerArea().getGridOfCards().getCounterItem(Item.MANUSCRIPT));
+        System.out.print(" \uD83E\uDDC9"+"x");
+        System.out.print(player.getPlayerArea().getGridOfCards().getCounterItem(Item.INKWELL));
+        System.out.print("\n");
+    }
+
+    @Override
     public void drawHand(Hand hand) {
+        PlacementCard placementCard= new PlacementCard(0,0);
+        for(int i=0;i<=300;i++){System.out.print("=");}
+        System.out.print(BLUE+"\n"+
+                "╦ ╦╔═╗╔╗╔╔╦╗\n" +
+                "╠═╣╠═╣║║║ ║║\n" +
+                "╩ ╩╩ ╩╝╚╝═╩╝"+RESET);
+        System.out.print("\n");
+        ArrayList<Map<Integer, String>> artList = new ArrayList<>();
+        for(Object card: hand.getCardsAsList()){
+            saveLine(artList, card,0,0, placementCard);
+        }
+        for(int i=0; i<=4;i++){
+            for(int j=0;j<artList.size();j++){
+                System.out.print(artList.get(j).get(i));
+
+            }
+            System.out.print("\n");
+        }
 
     }
 
     @Override
-    public void drawGrid(PlayableGrid playableGrid) {
+    public void drawGridLine (int x, int length, int y, PlayableGrid grid) {
+            ArrayList<Card> row = new ArrayList<>();
+        int boh = grid.getOrigin().getPlacement().getpositionX()-x-length;
+            for(int i=x;i<x+length;i++){
+                if(grid.getGrid()[y][i]!=null){
+                    row.add(grid.getGrid()[y][i].getCard());
+                }else{
+                    row.add(null);
+                }
+            }
+
+            ArrayList<Map<Integer, String>> artList = new ArrayList<>();
+            int i=0;
+            for (Card card : row) {
+                saveLine(artList, card,boh,y, grid.getOrigin().getPlacement());
+                boh++;
+                i++;
+            }
+            for(i=0; i<=4;i++){
+                for(int j=0;j<artList.size();j++){
+                    System.out.print(artList.get(j).get(i));
+                }
+                System.out.print("\n");
+            }
+
 
     }
+
+    @Override
+    public void drawGrid(PlayableGrid grid) {
+        int maxX=0, maxY=0,minX=grid.getWidth(),minY= grid.getHeight();
+
+        for(int i=0;i < grid.getWidth();i++){
+            for(int j=0;j < grid.getHeight();j++){
+                if(grid.getGrid()[i][j]!=null && j>maxX) maxX=j;
+            }
+        }
+        for(int j=0;j < grid.getHeight();j++){
+            for(int i=0;i < grid.getWidth();i++){
+                if(grid.getGrid()[i][j]!=null && i>maxY) maxY=j;
+            }
+        }
+        for(int i=grid.getWidth()-1;i >=0 ;i--){
+            for(int j=grid.getHeight()-1;j >=0 ;j--){
+                if(grid.getGrid()[i][j]!=null && j<minX) minX=j;
+            }
+        }
+        for(int j=grid.getHeight()-1;j >=0 ;j--){
+            for(int i=grid.getWidth()-1;i >=0 ;i--){
+                if(grid.getGrid()[i][j]!=null && i<minY) minY=j;
+            }
+        }
+        for(int i=0;i<=300;i++){System.out.print("=");}
+        System.out.print(BLUE+"\n"+
+                "╔═╗╦  ╔═╗╦ ╦╦╔╗╔╔═╗  ╔═╗╦═╗╦╔╦╗\n" +
+                "╠═╝║  ╠═╣╚╦╝║║║║║ ╦  ║ ╦╠╦╝║ ║║\n" +
+                "╩  ╩═╝╩ ╩ ╩ ╩╝╚╝╚═╝  ╚═╝╩╚═╩═╩╝"+"\n"+RESET);
+
+        for(int i=minY-1;i<=maxY+1;i++){
+            drawGridLine(minX-1,maxX-minX+3,i,grid);
+
+        }
+    }
+
+    private void saveLine(ArrayList<Map<Integer, String>> artList, Object card, int x, int y, PlacementCard starterPlacement) {
+        Map<Integer, String> artMap = new HashMap<>();
+        ArrayList<String> string = new ArrayList<>();
+        ArrayList<Item> corners;
+        ArrayList<String> cost = new ArrayList<>();
+        String reward = "";
+        if (card != null) {
+            if (((PlayingCard) card).isSide()) {
+                corners = ((PlayingCard) card).getFaceDownCorners();
+            } else {
+                corners = ((PlayingCard) card).getFaceUpCorners();
+            }
+            for (Item item : corners) {
+                switch (item) {
+                    case MUSHROOM:
+                        string.add("\uD83C\uDF44");
+                        break;
+                    case ANIMAL:
+                        string.add("\uD83D\uDC3A");
+                        break;
+                    case PLANT:
+                        string.add("\uD83E\uDD6C");
+                        break;
+                    case INSECT:
+                        string.add("\uD83E\uDD8B");
+                        break;
+                    case INKWELL:
+                        string.add("\uD83E\uDDC9");
+                        break;
+                    case MANUSCRIPT:
+                        string.add("\uD83D\uDCDC");
+                        break;
+                    case QUILL:
+                        string.add("\uD83E\uDEB6");
+                        break;
+                    case EMPTY:
+                        string.add("⬜");
+                        break;
+                    case BLOCKED:
+                        string.add("❌");
+                }
+            }
+        }
+
+        if (card instanceof GoldCard) {
+            for (Item item : ((GoldCard) card).getCost()) {
+                switch (item) {
+                    case MUSHROOM:
+                        cost.add("\uD83C\uDF44");
+                        break;
+                    case ANIMAL:
+                        cost.add("\uD83D\uDC3A");
+                        break;
+                    case PLANT:
+                        cost.add("\uD83E\uDD6C");
+                        break;
+                    case INSECT:
+                        cost.add("\uD83E\uDD8B");
+                        break;
+                }
+            }
+            switch (((GoldCard) card).getReward()) {
+                case INKWELL:
+                    reward = "\uD83E\uDDC9";
+                    break;
+                case QUILL:
+                    reward = "\uD83E\uDEB6";
+                    break;
+                case MANUSCRIPT:
+                    reward = "\uD83D\uDCDC";
+                    break;
+                case CORNERS:
+                    reward = "\uD83D\uDCD0";
+                    break;
+                case EMPTY:
+                    reward = "⬜";
+                    break;
+
+            }
+
+            artMap.put(0,GOLD+ "╭" + string.get(0) + "──────" + ((GoldCard) card).getPoints() + reward + "─────" + string.get(1) + "╮"+RESET);
+            artMap.put(1,GOLD+"│                   │"+RESET);
+            artMap.put(2,GOLD+ "│                   │"+RESET);
+            artMap.put(3,GOLD+ "│                   │"+RESET);
+            artMap.put(4,GOLD+ "╰" + string.get(3) + "───"+RESET);
+            for (String s : cost) {
+                artMap.put(4, artMap.get(4) + s);
+            }
+            for (int j = 0; j <= 10 - 2 * (cost.size()); j++) {
+                artMap.put(4, artMap.get(4) + GOLD+"─"+RESET);
+            }
+            artMap.put(4, artMap.get(4) + string.get(2) +GOLD+ "╯"+RESET);
+            artList.add(artMap);
+        } else {
+            if (card instanceof ResourceCard) {
+
+                artMap.put(0, "╭" + string.get(0) + "───────" + ((ResourceCard) card).getPoints() + "───────"+string.get(1)+ "╮");
+                artMap.put(1, "│                   │");
+                artMap.put(2, "│                   │");
+                artMap.put(3, "│                   │");
+                artMap.put(4, "╰" + string.get(3) + "──────────────" + string.get(2) + "╯");
+                artList.add(artMap);
+            } else {
+                if (card instanceof StarterCard) {
+
+                    artMap.put(0, "╭" + string.get(0) + "──────────────"+string.get(1)+ "╮");
+                    artMap.put(1, "│                   │");
+                    artMap.put(2, "│                   │");
+                    artMap.put(3, "│                   │");
+                    artMap.put(4, "╰" + string.get(3) + "──────────────" + string.get(2) + "╯");
+                    artList.add(artMap);
+                } else {
+                    if (card == null) {
+                        artMap.put(0,"                     ");
+                        artMap.put(1,"                     ");
+                        artMap.put(2,"         ");
+                        y -= starterPlacement.getpositionY();
+
+                        y*=-1;
+                        String diff = String.valueOf(x)+String.valueOf(y);
+                        artMap.put(2,artMap.get(2)+x+","+y);
+                        for(int k=0;k<=10-diff.length();k++){artMap.put(2,artMap.get(2) + " ");}
+                        //artMap.put(2,artMap.get(2) + ".");
+                        artMap.put(3,"                     ");
+                        artMap.put(4,"                     ");
+                        artList.add(artMap);
+                    }
+                }
+            }
+        }
+    }
+
 
     @Override
     public void drawCounterScreen() {
@@ -302,13 +623,13 @@ public class CommandLineInterface implements DrawInterface {
 
     @Override
     public void clear(){
-        for(int i=0;i<100;i++){System.out.println("\n");}
+        for(int i=0;i<50;i++){System.out.println("\n");}
     }
 
     public static void main(String[] args) throws InterruptedException, AlreadyJoinedException {
         int commands;
         GameManager gameManager = new GameManager();
-        CommonArea commonArea = new CommonArea(40,40,2,
+        CommonArea commonArea = new CommonArea(2,2,2,
                 "main/resources/json/resource.json", "main/resources/json/gold.json",
                 "main/resources/json/starter.json","main/resources/json/objective.json");
         CommandLineInterface cli = new CommandLineInterface();
@@ -316,11 +637,67 @@ public class CommandLineInterface implements DrawInterface {
         Player player2 = new Player("Tommy",Color.RED, commonArea, 50,50,3,2);
         Player player3 = new Player("Ludo");
 
+        PlayerArea p1pa = player1.getPlayerArea();
+
         GoldCard goldCard = commonArea.drawFromCardGoldDeck();
         ResourceCard resourceCard = commonArea.drawCardFromResourceDeck();
+        ResourceCard resourceCard2 = commonArea.drawCardFromResourceDeck();
 
         PlayableCard playableGold = new PlayableCard(goldCard);
         PlayableCard playableResource = new PlayableCard(resourceCard);
+
+        Deck goldDeck = new DeckFromJSON<>("main/resources/json/gold.json");
+        Deck starterDeck = new DeckFromJSON<>("main/resources/json/starter.json");
+        Deck resourceDeck = new DeckFromJSON<>("main/resources/json/resource.json");
+        Deck objectiveDeck = new DeckFromJSON<>("main/resources/json/objective.json");
+
+
+        ObjectiveCard diagMush = (ObjectiveCard) objectiveDeck.draw(0);
+        ObjectiveCard diagPlant = (ObjectiveCard) objectiveDeck.draw(1);
+        ObjectiveCard LMush = (ObjectiveCard) objectiveDeck.draw(4);
+        GoldCard quillGoldCard = (GoldCard) goldDeck.draw(0);
+        GoldCard emptyGoldCard = (GoldCard) goldDeck.draw(39);
+        StarterCard starterCard = (StarterCard) starterDeck.draw(0);
+        ResourceCard onePointResourceCard = (ResourceCard) resourceDeck.draw(39);
+        ResourceCard firstResourceCard = (ResourceCard) resourceDeck.draw(0);
+        ResourceCard secondResourceCard = (ResourceCard) resourceDeck.draw(1);
+        ResourceCard mushroomResourceCard = (ResourceCard) resourceDeck.draw(2);
+        ResourceCard plantResourceCard = (ResourceCard) resourceDeck.draw(16);
+
+        PlacementCard starterPlacement = new PlacementCard(24,24);
+        PlacementCard resourcePlacement1 = new PlacementCard(1,-1);
+        PlacementCard resourcePlacement2 = new PlacementCard(-1,1);
+        PlacementCard resourcePlacement3 = new PlacementCard(-1, -1);
+        //mushroom diagonal
+        PlacementCard resourcePlacement4 = new PlacementCard(1, 1);
+        PlacementCard resourcePlacement5 = new PlacementCard(2, 2);
+        PlacementCard resourcePlacement6 = new PlacementCard(3, 3);
+        //plant diagonal
+        PlacementCard resourcePlacement7 = new PlacementCard(-1, 1);
+        PlacementCard resourcePlacement8 = new PlacementCard(-2, 2);
+        PlacementCard resourcePlacement9 = new PlacementCard(-3, 3);
+        //mushroom L
+        PlacementCard resourcePlacement10 = new PlacementCard(-4, 4);
+        PlacementCard resourcePlacement11 = new PlacementCard(-5, 5);
+        PlacementCard resourcePlacement12 = new PlacementCard(-5, 7);
+
+
+        PlayableCard playableStarter = new PlayableCard(starterCard,starterPlacement);
+        PlayableCard playableResource1 = new PlayableCard(onePointResourceCard,resourcePlacement1);
+        PlayableCard playableResource2 = new PlayableCard(firstResourceCard,resourcePlacement2);
+        PlayableCard playableResource3 = new PlayableCard(secondResourceCard, resourcePlacement3);
+        //mushroom diagonal
+        PlayableCard playableResource4 = new PlayableCard(mushroomResourceCard,resourcePlacement4);
+        PlayableCard playableResource5 = new PlayableCard(mushroomResourceCard,resourcePlacement5);
+        PlayableCard playableResource6 = new PlayableCard(mushroomResourceCard,resourcePlacement6);
+        //plant diagonal
+        PlayableCard playableResource7 = new PlayableCard(plantResourceCard,resourcePlacement7);
+        PlayableCard playableResource8 = new PlayableCard(plantResourceCard,resourcePlacement8);
+        PlayableCard playableResource9 = new PlayableCard(plantResourceCard,resourcePlacement9);
+        //mushroom L
+        PlayableCard playableResource10 = new PlayableCard(plantResourceCard,resourcePlacement10);
+        PlayableCard playableResource11 = new PlayableCard(mushroomResourceCard,resourcePlacement11);
+        PlayableCard playableResource12 = new PlayableCard(mushroomResourceCard,resourcePlacement12);
         /* Test lobby
 
         gameManager.addWaitingPlayer(player1);
@@ -335,20 +712,44 @@ public class CommandLineInterface implements DrawInterface {
         gameManager.createGame(player2);
         cli.drawLobby(gameManager,2);*/
 
-        /* Test score
+        //setting score
 
         Game game1 = new Game();
+        game1.setCommonArea(commonArea);
 
         player1.getPlayerArea().setScore(5);
         player2.getPlayerArea().setScore(5);
         game1.addPlayer(player1);
         game1.addPlayer(player2);
+
+
+        //setting hand
+        player1.getObjectHand().putCard(goldCard);
+        player1.getObjectHand().putCard(resourceCard);
+        player1.getObjectHand().putCard(resourceCard2);
+
+        player1.placeStarterCard(playableStarter);
+        player1.place(playableResource4);
+        player1.place(playableResource5);
+        player1.place(playableResource6);
+        player1.place(playableResource7);
+        player1.place(playableResource8);
+        //player1.place(playableResource9);
+        //player1.place(playableResource10);
+        //player1.place(playableResource11);
+
+        //player1.getPlayerArea().getGridOfCards().showGrid();
+
+        /*cli.drawGrid(player1.getPlayerArea().getGridOfCards());
+        cli.drawHand(player1.getObjectHand());
         cli.drawScoreboard(game1);*/
 
-    /*    cli.drawCard(playableGold);
-        char escCode = 0x1B;
-        int row = 20; int column = 10;
-        cli.drawCard(playableResource);
+
+        commonArea.addResourceCardToCommonResourceCards((ResourceCard) commonArea.drawCardFromResourceDeck());
+        commonArea.addResourceCardToCommonResourceCards((ResourceCard) commonArea.drawCardFromResourceDeck());
+        commonArea.addGoldCardToCommonGoldCards((GoldCard) commonArea.drawFromCardGoldDeck());
+        commonArea.addGoldCardToCommonGoldCards((GoldCard) commonArea.drawFromCardGoldDeck());
+        //cli.drawCommonArea(game1, player1);
+        cli.drawPlayingScreen(player1,game1);
     }
 }
-*/

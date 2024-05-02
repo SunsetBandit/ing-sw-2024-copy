@@ -1,6 +1,8 @@
 package main.java.server.model.card;
 
-public class ObjectiveCard extends Card {
+import java.io.Serializable;
+
+public class ObjectiveCard extends Card implements Serializable {
     private int points;
     private Objective objective;
 

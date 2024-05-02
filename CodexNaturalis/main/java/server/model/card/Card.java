@@ -1,6 +1,8 @@
 package main.java.server.model.card;
 
-public class Card {
+import java.io.Serializable;
+
+public class Card implements Serializable {
     private int id;
 
 

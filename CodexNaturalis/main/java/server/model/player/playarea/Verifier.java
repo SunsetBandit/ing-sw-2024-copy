@@ -4,10 +4,11 @@ import main.java.server.model.card.GoldCard;
 import main.java.server.model.card.Item;
 import main.java.server.model.card.PlayingCard;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Map;
 
-public class Verifier {
+public class Verifier implements Serializable {
 
     /** Checks if a coordinate is a valid place to put a card.
      * @param origin the grid origin

@@ -1,6 +1,7 @@
 package main.java.server.remoteInterfaces;
 import main.java.Exceptions.*;
 import main.java.server.model.game.GameManager;
+import main.java.server.model.player.Player;
 
 import java.rmi.*;
 
@@ -16,4 +17,5 @@ public interface GameManagerControllerInterface extends Remote {
     public int createGame(String nickname) throws RemoteException;
     public String showColors(int id) throws RemoteException;
     public void setColor(int id, String nickname, String color) throws RemoteException, PlayerUndefinedException, ColorAlreadyTakenException, BlackColorException;
+    public void startGame(String nickname) throws RemoteException, NotTheHostException, NotEnoughPlayersException;
  }

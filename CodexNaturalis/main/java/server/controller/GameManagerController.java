@@ -7,6 +7,7 @@ import main.java.server.model.game.GameManager;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 
+import main.java.server.model.player.Player;
 import main.java.server.remoteInterfaces.*;
 
 
@@ -20,7 +21,6 @@ public class GameManagerController extends UnicastRemoteObject implements GameMa
     }
 
     public void setNickname(String nickname) throws RemoteException, NicknameAlreadyTakenException {
-    String name= nickname;
         try {
             gameManager.setNickname(nickname);
 
@@ -74,6 +74,17 @@ public class GameManagerController extends UnicastRemoteObject implements GameMa
 
     public void setColor(int id, String nickname, String color) throws RemoteException,  ColorAlreadyTakenException, BlackColorException {
         gameManager.findGameById(id).setColorOfAPlayer(gameManager.findPlayerByNickname(nickname), Color.getColorByAbbreviation(color));
+    }
+
+    @Override
+    public void startGame(String nickname) throws RemoteException, NotTheHostException, NotEnoughPlayersException{
+            try{
+                gameManager.startGame(gameManager.getSelectedGame(gameManager.findPlayerByNickname(nickname)), gameManager.findPlayerByNickname(nickname));
+            }catch (NotTheHostException e){
+                throw new NotTheHostException("You are not the host.");
+            }catch (NotEnoughPlayersException e){
+                throw new NotEnoughPlayersException("Not enough players to start.");
+            }
     }
 
 

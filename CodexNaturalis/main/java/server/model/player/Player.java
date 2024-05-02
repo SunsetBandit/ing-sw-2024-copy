@@ -7,10 +7,11 @@ import main.java.server.model.game.CommonArea;
 import main.java.server.model.player.playarea.PlayableCard;
 import main.java.server.model.player.playarea.PlayerArea;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Iterator;
 
-public class Player {
+public class Player implements Serializable {
 
 
     /**
@@ -80,6 +81,8 @@ public class Player {
     public String getNickname() {
         return nickname;
     }
+
+    public Hand getObjectHand(){return hand;}
 
     public Color getColor() {
         return color;

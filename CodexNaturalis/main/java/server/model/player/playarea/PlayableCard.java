@@ -2,7 +2,9 @@ package main.java.server.model.player.playarea;
 
 import main.java.server.model.card.PlayingCard;
 
-public class PlayableCard {
+import java.io.Serializable;
+
+public class PlayableCard implements Serializable {
     private PlayingCard card;
     private PlacementCard placement;
     private boolean objectiveChecked;

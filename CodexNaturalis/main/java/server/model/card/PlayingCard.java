@@ -1,8 +1,10 @@
 package main.java.server.model.card;
 
+
+import java.io.Serializable;
 import java.util.ArrayList;
 
-public class PlayingCard extends Card {
+public class PlayingCard extends Card implements Serializable {
     private Item kingdom;
     private ArrayList<Item> faceDownCorners;
     private ArrayList<Item> faceUpCorners;

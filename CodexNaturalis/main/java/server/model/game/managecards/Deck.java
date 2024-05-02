@@ -1,9 +1,10 @@
 package main.java.server.model.game.managecards;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 
-public abstract class Deck<T> {
+public abstract class Deck<T> implements Serializable {
     ArrayList<T> cards;
     Integer indexOfTheHeadCard = 0;
 

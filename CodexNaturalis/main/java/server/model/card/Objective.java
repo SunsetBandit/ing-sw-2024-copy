@@ -3,9 +3,10 @@ package main.java.server.model.card;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 
-public class Objective {
+public class Objective implements Serializable {
     private Type type;
     private ArrayList<Item> item;
     private boolean symmetricX;

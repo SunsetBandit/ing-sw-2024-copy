@@ -1,10 +1,11 @@
 package main.java.server.model.game.managecards;
 import main.java.server.model.cardOld.*;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Scanner;
 
-public class DeckFromCSV<T> extends Deck{
+public class DeckFromCSV<T> extends Deck implements Serializable {
     static public final Integer supExtremeResourceBackCards = 4 + 1;
     static public final Integer supExtremeGoldBackCards = supExtremeResourceBackCards + 4;
     static public final Integer supExtremeResourceCards = supExtremeGoldBackCards + 40;

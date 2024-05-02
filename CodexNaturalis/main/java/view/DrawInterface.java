@@ -31,18 +31,19 @@ public interface DrawInterface {
     public void drawPlayers(Game game,GameManager gameManager);
 
     /** Methods for drawing the main gameplay*/
-    public void drawPlayingScreen();
+    public void drawPlayingScreen(Player player, Game game);
 
     public void drawScoreboard(Game game);
 
-    public void drawCommonArea(CommonArea commonArea);
+    public void drawCommonArea(Game game, Player player);
     public void drawCard(PlayableCard card);
     public void drawDeck(Deck deck);
     public void drawObjective(Objective objective);
-
+    public void drawItemCounter(Player player);
     public void drawHand(Hand hand);
 
     public void drawGrid(PlayableGrid playableGrid);
+    public void drawGridLine(int x, int length,int y, PlayableGrid grid);
 
     /**Methods for drawing final objective count*/
     public void drawCounterScreen();

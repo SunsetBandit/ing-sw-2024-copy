@@ -7,12 +7,13 @@ import main.java.server.model.card.*;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.Serializable;
 import java.lang.reflect.ParameterizedType;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 
-public class DeckFromJSON<T> extends Deck {
+public class DeckFromJSON<T> extends Deck implements Serializable {
 
     /** Creates a deck from the JSON card database.*/
     public DeckFromJSON(String fileJSONtoInitializeDeck) {

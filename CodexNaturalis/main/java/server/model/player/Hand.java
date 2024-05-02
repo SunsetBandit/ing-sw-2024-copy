@@ -2,9 +2,10 @@ package main.java.server.model.player;
 
 import main.java.server.model.cardOld.PlayingCard;
 
+import java.io.Serializable;
 import java.util.*;
 
-public class Hand<T> {
+public class Hand<T> implements Serializable {
 
     private final ArrayList<T> cards;
     private final Integer maximumNumOfCards;

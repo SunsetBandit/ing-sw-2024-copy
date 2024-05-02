@@ -31,7 +31,7 @@ public class Game implements Serializable {
         this.id = id;
     }
 
-    private static class FirstPlayer {
+    private static class FirstPlayer implements Serializable{
         private Player player;
         private Color color;
 
@@ -72,10 +72,10 @@ public class Game implements Serializable {
 
     private void initializeCommonArea() {
         commonArea = new CommonArea(2, 2, 2,
-                "C:\\Users\\tomma\\Documenti_Locali\\POLIMI\\magistrale\\INGEGNERIA DEL SOFTWARE\\prova finale\\repo\\CodexNaturalis\\main\\resources\\json\\resource.json",
-                "C:\\Users\\tomma\\Documenti_Locali\\POLIMI\\magistrale\\INGEGNERIA DEL SOFTWARE\\prova finale\\repo\\CodexNaturalis\\main\\resources\\json\\gold.json",
-                "C:\\Users\\tomma\\Documenti_Locali\\POLIMI\\magistrale\\INGEGNERIA DEL SOFTWARE\\prova finale\\repo\\CodexNaturalis\\main\\resources\\json\\starter.json",
-                "C:\\Users\\tomma\\Documenti_Locali\\POLIMI\\magistrale\\INGEGNERIA DEL SOFTWARE\\prova finale\\repo\\CodexNaturalis\\main\\resources\\json\\objective.json");
+                "main/resources/json/resource.json",
+                "main/resources/json/gold.json",
+                "main/resources/json/starter.json",
+                "main/resources/json/objective.json");
 
         /*riporto path relativi, ho dovuto mettere quelli assoluti per poter andare avanti a fare altro prchè altrimenti non mi girava il codice
                 "main/resources/json/resource.json",

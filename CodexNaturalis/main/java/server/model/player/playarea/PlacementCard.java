@@ -1,6 +1,8 @@
 package main.java.server.model.player.playarea;
 
-public class PlacementCard {
+import java.io.Serializable;
+
+public class PlacementCard implements Serializable {
     private Integer positionX;
     private Integer positionY;
 

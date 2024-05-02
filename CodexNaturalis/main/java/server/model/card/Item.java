@@ -3,7 +3,9 @@ package main.java.server.model.card;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
-public enum Item {
+import java.io.Serializable;
+
+public enum Item implements Serializable {
     MUSHROOM,
     INSECT,
     ANIMAL,

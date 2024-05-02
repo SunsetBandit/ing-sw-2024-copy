@@ -1,8 +1,9 @@
 package main.java.server.model.card;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 
-public class StarterCard extends PlayingCard{
+public class StarterCard extends PlayingCard implements Serializable {
     ArrayList<Item> faceUpItem;
     public StarterCard(){}
     public StarterCard(int id, ArrayList<Item> faceUpCorners,ArrayList<Item> faceUpItem,ArrayList<Item> faceDownCorners,ArrayList<Item> faceDownItem){

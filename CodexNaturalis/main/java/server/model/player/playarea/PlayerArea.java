@@ -2,7 +2,10 @@ package main.java.server.model.player.playarea;
 
 import main.java.server.model.card.ObjectiveCard;
 
-public class PlayerArea {
+
+import java.io.Serializable;
+
+public class PlayerArea implements Serializable {
     private final PlayableGrid gridOfCards;
     private final Verifier verifier;
     private Integer score;

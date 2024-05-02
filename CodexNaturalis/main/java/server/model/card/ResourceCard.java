@@ -1,8 +1,9 @@
 package main.java.server.model.card;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 
-public class ResourceCard extends PlayingCard {
+public class ResourceCard extends PlayingCard implements Serializable {
     private int points;
     public ResourceCard(){}
     public ResourceCard(int id, int points, Item kingdom, ArrayList<Item> faceDownCorners, ArrayList<Item> faceUpCorners) {

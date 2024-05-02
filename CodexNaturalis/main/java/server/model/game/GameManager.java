@@ -5,10 +5,7 @@ import main.java.Exceptions.*;
 import main.java.server.model.player.Player;
 
 import java.lang.reflect.Array;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.Map;
+import java.util.*;
 
 public class GameManager implements Serializable{
     private ArrayList<Player> allPlayers;
@@ -80,22 +77,15 @@ public class GameManager implements Serializable{
 
     /** Given what game to start, it adds the players waiting for that game and starts it*/
 
-    public void startGame(Game game, Player player){
+    public void startGame(Game game, Player player) throws NotEnoughPlayersException, NotTheHostException{
         int playersJoined=0;
-        try{
             if(player.equals(game.getHost())){
                 for(Player p : allPlayers){
-                    if(selectedGame.get(p).equals(game)){
+                    if(selectedGame.containsKey(p) && selectedGame.get(p).equals(game)){
                         playersJoined++;
                     }
                 }
                 if(playersJoined >1 && playersJoined <5){
-                    for(Player p : waitingPlayers){
-                        if(selectedGame.get(p).equals(game)){
-                            game.addPlayer(p);
-                            waitingPlayers.remove(p);
-                        }
-                    }
                     game.setUpGame();
                 }else{
                     throw new NotEnoughPlayersException("Not enough players to start.");
@@ -104,11 +94,7 @@ public class GameManager implements Serializable{
                 throw new NotTheHostException("You are not the host.");
             }
 
-        } catch (NotTheHostException e) {
-            //send error to player
-        } catch (NotEnoughPlayersException e) {
-            //send error to player
-        }
+
     }
 
     /** Player Host creates a game*/

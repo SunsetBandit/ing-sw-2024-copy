@@ -2,11 +2,12 @@ package main.java.server.model.player.playarea;
 
 import main.java.server.model.card.*;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
-public class PlayableGrid {
+public class PlayableGrid implements Serializable {
 
     /**
      * Max width of the grid.
