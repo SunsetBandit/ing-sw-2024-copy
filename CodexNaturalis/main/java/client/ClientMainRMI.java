@@ -1,7 +1,6 @@
-package main.java.server;
+package main.java.client;
 
 import main.java.Exceptions.*;
-import main.java.server.model.game.GameManager;
 import main.java.server.remoteInterfaces.GameManagerControllerInterface;
 import main.java.view.CommandLineInterface;
 
@@ -10,7 +9,7 @@ import java.rmi.registry.Registry;
 import java.util.Scanner;
 import java.util.concurrent.TimeUnit;
 
-public class ClientMain {
+public class ClientMainRMI {
     public static void main (String[] argv) {
         CommandLineInterface cli = new CommandLineInterface();
         try {

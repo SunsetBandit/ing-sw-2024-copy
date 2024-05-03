@@ -28,13 +28,14 @@ public class ServerMain {
         this.rmiPortNumber=rmiPortNumber;
         this.gameManagerController=new GameManagerController();
     }
-    public void startServer(){
 
-        ServerSocket serverSocket;
+    /** RMI connection */
+    public void startServerRMI() {
+
         Registry registry;
 
-        /** RMI connection */
-        try{
+
+        try {
 
             Scanner s = new Scanner(System.in);
 
@@ -52,69 +53,69 @@ public class ServerMain {
             System.out.println("[System] Server Object is ready:");
 
             //keep waiting new mesages from shell
-            while(true){
+            while (true) {
                 System.out.println("ok AVA \n");
                 //read a message ( and wait)
-                String msg=s.nextLine().trim();
+                String msg = s.nextLine().trim();
 
                 //if there is no server skip
-                if (gameManagerController.getGameManager().getAllPlayers()!=null){
-                    System.out.println("\nList of logged players: \n" );
+                if (gameManagerController.getGameManager().getAllPlayers() != null) {
+                    System.out.println("\nList of logged players: \n");
 
-                    for(Player p : gameManagerController.getGameManager().getAllPlayers()){
-                        System.out.println(p+ ", ");
+                    for (Player p : gameManagerController.getGameManager().getAllPlayers()) {
+                        System.out.println(p + ", ");
                     }
 
                 } else System.out.println("vuota \n");
 
-                try{System.out.println(gameManagerController.showGames());}
-                catch (NoGamesException e){
+                try {
+                    System.out.println(gameManagerController.showGames());
+                } catch (NoGamesException e) {
                     System.out.println("ancora nessun gioco");
                 }
 
+
             }
 
-
-
-
-        }
-        catch (IOException e){
+        } catch (IOException e) {
             System.out.println("[System] Server failed: " + e);
         }
+    }
+    /** Socket connection */
+        public void startServerSocket () {
 
-        /** Socket connection */
+            ServerSocket serverSocket;
+            try {
+                serverSocket = new ServerSocket(port);
+                System.out.println("Server is ready!");
+                while (true) {
+                    try {
+                        Socket connection = serverSocket.accept();
+                        System.out.println("Client accepted");
+                        if (gameManagerController.getGameManager().getAllPlayers() != null) {
+                            System.out.println("\nList of logged players: \n");
 
-        try{
-            serverSocket =new ServerSocket(port);
-            System.out.println("Server is ready!");
-            while(true) {
-                try {
-                    Socket connection = serverSocket.accept();
-                    System.out.println("Client accepted");
-                    if (gameManagerController.getGameManager().getAllPlayers()!=null){
-                        System.out.println("\nList of logged players: \n" );
+                            for (Player p : gameManagerController.getGameManager().getAllPlayers()) {
+                                System.out.println(p + ", ");
+                            }
 
-                        for(Player p : gameManagerController.getGameManager().getAllPlayers()){
-                            System.out.println(p+ ", ");
+                        } else System.out.println("vuota \n");
+
+                        try {
+                            System.out.println(gameManagerController.showGames());
+                        } catch (NoGamesException e) {
+                            System.out.println("ancora nessun gioco");
                         }
 
-                    } else System.out.println("vuota \n");
-
-                    try{System.out.println(gameManagerController.showGames());}
-                    catch (NoGamesException e){
-                        System.out.println("ancora nessun gioco");
+                    } catch (IOException e) {
+                        break;
                     }
-
-                } catch (IOException e) {
-                    break;
                 }
+            } catch (IOException e) {
+
             }
         }
-        catch (IOException e){
-
-        }
     }
-}
     /*
     Andrà implementato da qualche altra parte
     public static boolean isNumeric(String str) {
@@ -128,7 +129,7 @@ public class ServerMain {
 */
 
 
-    public static void main(String[] args) {
+  /*  public static void main(String[] args) {
         String hostName;
         int portNumber = 0;
         int rmiPortNumber = 0;
