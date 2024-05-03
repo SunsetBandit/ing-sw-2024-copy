@@ -84,16 +84,17 @@ public class ServerMain {
     /** Socket connection */
         public void startServerSocket () {
 
-            ServerSocket serverSocket;
+            ServerSocket listener;
             try {
-                serverSocket = new ServerSocket(port);
+                listener = new ServerSocket(5090);
                 System.out.println("Server is ready!");
                 while (true) {
                     try {
-                        Socket connection = serverSocket.accept();
+                        Socket connection = listener.accept();
                         System.out.println("Client accepted");
+
                         if (gameManagerController.getGameManager().getAllPlayers() != null) {
-                            System.out.println("\nList of logged players: \n");
+                            System.out.println("\n List of logged players: \n");
 
                             for (Player p : gameManagerController.getGameManager().getAllPlayers()) {
                                 System.out.println(p + ", ");
