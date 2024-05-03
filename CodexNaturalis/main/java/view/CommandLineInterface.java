@@ -488,31 +488,31 @@ public class CommandLineInterface implements DrawInterface {
             for (Item item : corners) {
                 switch (item) {
                     case MUSHROOM:
-                        string.add("\uD83C\uDF44");
+                        string.add("\uD83C\uDF44 ");
                         break;
                     case ANIMAL:
-                        string.add("\uD83D\uDC3A");
+                        string.add("\uD83D\uDC3A ");
                         break;
                     case PLANT:
-                        string.add("\uD83E\uDD6C");
+                        string.add("\uD83E\uDD6C ");
                         break;
                     case INSECT:
-                        string.add("\uD83E\uDD8B");
+                        string.add("\uD83E\uDD8B ");
                         break;
                     case INKWELL:
-                        string.add("\uD83E\uDDC9");
+                        string.add("\uD83E\uDDC9 ");
                         break;
                     case MANUSCRIPT:
-                        string.add("\uD83D\uDCDC");
+                        string.add("\uD83D\uDCDC ");
                         break;
                     case QUILL:
-                        string.add("\uD83E\uDEB6");
+                        string.add("\uD83E\uDEB6 ");
                         break;
                     case EMPTY:
-                        string.add("⬜");
+                        string.add("\uD83D\uDFE6 ");
                         break;
                     case BLOCKED:
-                        string.add("❌");
+                        string.add("❌ ");
                 }
             }
         }
@@ -548,7 +548,7 @@ public class CommandLineInterface implements DrawInterface {
                     reward = "\uD83D\uDCD0";
                     break;
                 case EMPTY:
-                    reward = "⬜";
+                    reward = "──";
                     break;
 
             }
@@ -561,7 +561,7 @@ public class CommandLineInterface implements DrawInterface {
             for (String s : cost) {
                 artMap.put(4, artMap.get(4) + s);
             }
-            for (int j = 0; j <= 10 - 2 * (cost.size()); j++) {
+            for (int j = 0; j <= 9 -  2*(cost.size()); j++) {
                 artMap.put(4, artMap.get(4) + GOLD+"─"+RESET);
             }
             artMap.put(4, artMap.get(4) + string.get(2) +GOLD+ "╯"+RESET);
@@ -569,7 +569,7 @@ public class CommandLineInterface implements DrawInterface {
         } else {
             if (card instanceof ResourceCard) {
 
-                artMap.put(0, "╭" + string.get(0) + "───────" + ((ResourceCard) card).getPoints() + "───────"+string.get(1)+ "╮");
+                artMap.put(0, "╭" + string.get(0) + "───────" + ((ResourceCard) card).getPoints() + "──────"+string.get(1)+ "╮");
                 artMap.put(1, "│                   │");
                 artMap.put(2, "│                   │");
                 artMap.put(3, "│                   │");
