@@ -20,10 +20,11 @@ import main.java.server.model.player.playarea.PlayableCard;
 import main.java.server.model.player.playarea.PlayableGrid;
 import main.java.server.model.player.playarea.PlayerArea;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.Map;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.util.*;
 
 import static java.lang.Integer.parseInt;
 
@@ -34,6 +35,7 @@ public class CommandLineInterface implements DrawInterface {
     public static final String GOLD = "\u001B[93m";
     public static final String BLUE = "\u001B[34m";
     public static final String CYAN = "\u001B[36m";
+    public static final String PURPLE = "\u001B[35m";
     public static final String RESET = "\u001B[0m";
     @Override
     public void drawCommands(int commands) {
@@ -69,6 +71,7 @@ public class CommandLineInterface implements DrawInterface {
                                 "                                                   ║  !start: start the game if you're the host    ║\n" +
                                 "                                                   ║  !join: join a game                           ║\n" +
                                 "                                                   ║                                               ║\n" +
+                                "                                                   ║  write anything else to chat                  ║\n" +
                                 "                                                   ╚═══════════════════════════════════════════════╝\n");
                 break;
             case 3:
@@ -83,13 +86,26 @@ public class CommandLineInterface implements DrawInterface {
                                 "║                                               ║\n" +
                                 "╚═══════════════════════════════════════════════╝\n");
                 break;
+            case 4:
+                System.out.println(
+                                "                                                 ╔═══════════════════════════════════════════════╗\n" +
+                                "                                                 ║                 COMMAND LIST                  ║\n" +
+                                "                                                 ║       !back: go back to playing area          ║\n" +
+                                "                                                 ║                                               ║\n" +
+                                "                                                 ╚═══════════════════════════════════════════════╝");
+                break;
+            case 5:
+                System.out.println(
+                                "╔═══════════════════════════════════════════════╗\n" +
+                                "║                                               ║\n" +
+                                "║       !back: go back to lobby                 ║\n" +
+                                "║                                               ║\n" +
+                                "╚═══════════════════════════════════════════════╝\n");
+                break;
         }
     }
 
-    @Override
-    public void drawText(String text) {
-        System.out.println(text);
-    }
+
 
     @Override
     public void drawStartScreen(int commands) {
@@ -148,7 +164,7 @@ public class CommandLineInterface implements DrawInterface {
                 "                                                         |                                    |.\n" +
                 "                                                         |                                    |.\n" +
                 "                                                         |                                    |.\n" +
-                "                                                         |   _________________________________|___\n" +
+                "                                                         |   ____                                       _____________________________|___\n" +
                 "                                                         |  /                                    /.\n" +
                 "                                                         \\_/dc__________________________________/.");
 
@@ -203,6 +219,51 @@ public class CommandLineInterface implements DrawInterface {
         }
         System.out.print(numberOfPlayers+"/4");
 
+    }
+
+    @Override
+    public void drawChat(File file) throws IOException {
+        for(int i=0;i<=300;i++){System.out.print("=");}
+        System.out.print("\n");
+        drawCommands(4);
+        System.out.print(
+                   "\n"+"                                          ______________________________________________________________\n" +
+                        "                                        / \\                                                             \\.\n" +
+                        "                                       |   |                        ╔═╗╦ ╦╔═╗╔╦╗                        |.\n" +
+                        "                                        \\_ |                        ║  ╠═╣╠═╣ ║                         |.\n" +
+                        "                                           |                        ╚═╝╩ ╩╩ ╩ ╩                         |.\n" +
+                        "                                           |                                                            |.\n" +
+                        "                                           |                                                            |.\n" );
+
+        try(Scanner scanner = new Scanner(file)){
+            while(scanner.hasNextLine()){
+                drawText(scanner.nextLine());
+            }
+        }
+
+
+
+        System.out.println(
+                        "                                           |                                                            |.\n" +
+                        "                                           |                                                            |.\n" +
+                        "                                           |                                                            |.\n" +
+                        "                                           |                                                            |.\n" +
+                        "                                           |                                                            |.\n" +
+                        "                                           |                                                            |.\n" +
+                        "                                           |                                                            |.\n" +
+                        "                                           |                                                            |.\n" +
+                        "                                           |   _________________________________________________________|___\n" +
+                        "                                           |  /                                                            /.\n" +
+                        "                                           \\_/dc__________________________________________________________/.\n\n");
+        for(int i=0;i<=300;i++){System.out.print("=");}
+
+    }
+    @Override
+    public void drawText(String text) {
+        int spacing = 57-text.length();
+        System.out.print("                                           |   "+text);
+        for(int i=0;i<spacing;i++){System.out.print(" ");}
+        System.out.print("|.\n");
     }
 
     @Override
@@ -388,15 +449,26 @@ public class CommandLineInterface implements DrawInterface {
     @Override
     public void drawHand(Hand hand) {
         PlacementCard placementCard= new PlacementCard(0,0);
+        ArrayList<Object> handFrontBack = new ArrayList<>();
         for(int i=0;i<=300;i++){System.out.print("=");}
         System.out.print(BLUE+"\n"+
                 "╦ ╦╔═╗╔╗╔╔╦╗\n" +
                 "╠═╣╠═╣║║║ ║║\n" +
                 "╩ ╩╩ ╩╝╚╝═╩╝"+RESET);
         System.out.print("\n");
-        ArrayList<Map<Integer, String>> artList = new ArrayList<>();
+
         for(Object card: hand.getCardsAsList()){
-            saveLine(artList, card,0,0, placementCard);
+            handFrontBack.add(card);
+        }
+        /*for(Object card: hand.getCardsAsList()){
+            handFrontBack.add(card);
+        }*/
+
+
+        ArrayList<Map<Integer, String>> artList = new ArrayList<>();
+        for(int i=0;i<handFrontBack.size();i++){
+            //if(i>= handFrontBack.size()/2){((PlayingCard)handFrontBack.get(i)).setSide(true);}
+            saveLine(artList, handFrontBack.get(i),0,0, placementCard);
         }
         for(int i=0; i<=4;i++){
             for(int j=0;j<artList.size();j++){
@@ -477,13 +549,57 @@ public class CommandLineInterface implements DrawInterface {
         Map<Integer, String> artMap = new HashMap<>();
         ArrayList<String> string = new ArrayList<>();
         ArrayList<Item> corners;
+        ArrayList<Item> starterItems = null;
+        StringBuilder starterItemsString = new StringBuilder();
+        String color="";
         ArrayList<String> cost = new ArrayList<>();
         String reward = "";
+
         if (card != null) {
+            if(((PlayingCard)card).getKingdom()!=null){
+                switch (((PlayingCard)card).getKingdom()){
+                    case MUSHROOM:
+                        color = RED;
+                        break;
+                    case ANIMAL:
+                        color = BLUE;
+                        break;
+                    case PLANT:
+                        color = GREEN;
+                        break;
+                    case INSECT:
+                        color = PURPLE;
+                        break;
+                    default: color= "";
+                }
+            }
+
             if (((PlayingCard) card).isSide()) {
                 corners = ((PlayingCard) card).getFaceDownCorners();
+                starterItemsString.append("   ".repeat(3));
             } else {
                 corners = ((PlayingCard) card).getFaceUpCorners();
+                if(card instanceof StarterCard){
+                    starterItems = ((StarterCard)card).getFaceUpItem();
+                    for (Item item : starterItems) {
+                        switch (item) {
+                            case MUSHROOM:
+                                starterItemsString.append("\uD83C\uDF44 ");
+                                break;
+                            case ANIMAL:
+                                starterItemsString.append("\uD83D\uDC3A");
+                                break;
+                            case PLANT:
+                                starterItemsString.append("\uD83E\uDD6C");
+                                break;
+                            case INSECT:
+                                starterItemsString.append("\uD83E\uDD8B ");
+                                break;
+                            case EMPTY:
+                                starterItemsString.append("   ");
+                        }
+                    }
+                }
             }
             for (Item item : corners) {
                 switch (item) {
@@ -509,7 +625,7 @@ public class CommandLineInterface implements DrawInterface {
                         string.add("\uD83E\uDEB6 ");
                         break;
                     case EMPTY:
-                        string.add("\uD83D\uDFE6 ");
+                        string.add("⬜ ");
                         break;
                     case BLOCKED:
                         string.add("❌ ");
@@ -554,9 +670,9 @@ public class CommandLineInterface implements DrawInterface {
             }
 
             artMap.put(0,GOLD+ "╭" + string.get(0) + "──────" + ((GoldCard) card).getPoints() + reward + "─────" + string.get(1) + "╮"+RESET);
-            artMap.put(1,GOLD+"│                   │"+RESET);
-            artMap.put(2,GOLD+ "│                   │"+RESET);
-            artMap.put(3,GOLD+ "│                   │"+RESET);
+            artMap.put(1,color+"│                   │"+RESET);
+            artMap.put(2,color+ "│                   │"+RESET);
+            artMap.put(3,color+ "│                   │"+RESET);
             artMap.put(4,GOLD+ "╰" + string.get(3) + "───"+RESET);
             for (String s : cost) {
                 artMap.put(4, artMap.get(4) + s);
@@ -569,18 +685,20 @@ public class CommandLineInterface implements DrawInterface {
         } else {
             if (card instanceof ResourceCard) {
 
-                artMap.put(0, "╭" + string.get(0) + "───────" + ((ResourceCard) card).getPoints() + "──────"+string.get(1)+ "╮");
-                artMap.put(1, "│                   │");
-                artMap.put(2, "│                   │");
-                artMap.put(3, "│                   │");
-                artMap.put(4, "╰" + string.get(3) + "──────────────" + string.get(2) + "╯");
+                artMap.put(0, color+"╭" + string.get(0) + "───────" + ((ResourceCard) card).getPoints() + "──────"+string.get(1)+ "╮"+RESET);
+                artMap.put(1, color+"│                   │"+RESET);
+                artMap.put(2, color+"│                   │"+RESET);
+                artMap.put(3, color+"│                   │"+RESET);
+                artMap.put(4, color+"╰" + string.get(3) + "──────────────" + string.get(2) + "╯"+RESET);
                 artList.add(artMap);
             } else {
                 if (card instanceof StarterCard) {
 
                     artMap.put(0, "╭" + string.get(0) + "──────────────"+string.get(1)+ "╮");
                     artMap.put(1, "│                   │");
-                    artMap.put(2, "│                   │");
+                    artMap.put(2, "│      ");
+                    artMap.put(2,artMap.get(2)+starterItemsString);
+                    artMap.put(2,artMap.get(2)+"      │");
                     artMap.put(3, "│                   │");
                     artMap.put(4, "╰" + string.get(3) + "──────────────" + string.get(2) + "╯");
                     artList.add(artMap);
@@ -590,11 +708,14 @@ public class CommandLineInterface implements DrawInterface {
                         artMap.put(1,"                     ");
                         artMap.put(2,"         ");
                         y -= starterPlacement.getpositionY();
-
                         y*=-1;
                         String diff = String.valueOf(x)+String.valueOf(y);
-                        artMap.put(2,artMap.get(2)+x+","+y);
-                        for(int k=0;k<=10-diff.length();k++){artMap.put(2,artMap.get(2) + " ");}
+                        if((x%2==0&&y%2==0)||(x%2!=0&&y%2!=0)){
+                            artMap.put(2,artMap.get(2)+x+","+y);
+                            for(int k=0;k<=10-diff.length();k++){artMap.put(2,artMap.get(2) + " ");}
+                        }else{
+                            artMap.put(2,"                     ");
+                        }
                         //artMap.put(2,artMap.get(2) + ".");
                         artMap.put(3,"                     ");
                         artMap.put(4,"                     ");

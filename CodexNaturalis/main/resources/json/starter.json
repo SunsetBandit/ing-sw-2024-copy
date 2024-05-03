@@ -16,7 +16,9 @@
         "INSECT"
       ],
       "faceUpItem": [
-        "INSECT"
+        "EMPTY",
+        "INSECT",
+        "EMPTY"
       ]
     },
     {
@@ -35,7 +37,9 @@
         "MUSHROOM"
       ],
       "faceUpItem": [
-        "MUSHROOM"
+        "EMPTY",
+        "MUSHROOM",
+        "EMPTY"
       ]
     },
     {
@@ -54,6 +58,7 @@
       ],
       "faceUpItem": [
         "INSECT",
+        "EMPTY",
         "MUSHROOM"
       ]
     },
@@ -73,6 +78,7 @@
       ],
       "faceUpItem": [
         "ANIMAL",
+        "EMPTY",
         "INSECT"
       ]
     },

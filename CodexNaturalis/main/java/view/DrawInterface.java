@@ -11,6 +11,8 @@ import main.java.server.model.player.Player;
 import main.java.server.model.player.playarea.PlayableCard;
 import main.java.server.model.player.playarea.PlayableGrid;
 
+import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
 
@@ -29,6 +31,7 @@ public interface DrawInterface {
     public void drawGameList(GameManager gameManager);
     public void drawGame(Game game, GameManager gameManager,int index);
     public void drawPlayers(Game game,GameManager gameManager);
+    public void drawChat(File file) throws IOException;
 
     /** Methods for drawing the main gameplay*/
     public void drawPlayingScreen(Player player, Game game);

@@ -1,5 +1,3 @@
-package main.java.view;
-
 import main.java.server.model.card.GoldCard;
 import main.java.server.model.card.ObjectiveCard;
 import main.java.server.model.card.ResourceCard;
@@ -14,10 +12,12 @@ import main.java.server.model.player.Player;
 import main.java.server.model.player.playarea.PlacementCard;
 import main.java.server.model.player.playarea.PlayableCard;
 import main.java.server.model.player.playarea.PlayerArea;
+import main.java.view.CommandLineInterface;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import java.io.File;
+import java.io.IOException;
 
 class CommandLineInterfaceTest {
     int commands;
@@ -146,5 +146,11 @@ class CommandLineInterfaceTest {
     @Test
     void drawCommonArea() {
         cli.drawCommonArea(game1,player1);
+    }
+
+    @Test
+    void drawChat() throws IOException {
+        File chatFile = new File("main/resources/chat");
+        cli.drawChat(chatFile);
     }
 }

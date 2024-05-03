@@ -2,7 +2,7 @@ package main.java.server.model.card;
 
 import java.io.Serializable;
 
-public class Card implements Serializable {
+public class Card implements Serializable, Cloneable{
     private int id;
 
 
@@ -27,6 +27,15 @@ public class Card implements Serializable {
         return "Card{" +
                 "id=" + id +
                 '}';
+    }
+
+    @Override
+    public Object clone() {
+        try {
+            return (Card) super.clone();
+        } catch (CloneNotSupportedException e) {
+            throw new AssertionError();
+        }
     }
 }
 
