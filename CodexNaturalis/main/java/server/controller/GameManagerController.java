@@ -75,7 +75,7 @@ public class GameManagerController extends UnicastRemoteObject implements GameMa
         return gameManager.findGameById(id).getAvailableColors().toString();
     }
 
-    public synchronized void setColor(int id, String nickname, String color) throws RemoteException,  ColorAlreadyTakenException, BlackColorException {
+    public synchronized void setColor(int id, String nickname, String color) throws RemoteException, ColorAlreadyTakenException, BlackColorException, PlayerUndefinedException {
         gameManager.findGameById(id).setColorOfAPlayer(gameManager.findPlayerByNickname(nickname), Color.getColorByAbbreviation(color));
     }
 

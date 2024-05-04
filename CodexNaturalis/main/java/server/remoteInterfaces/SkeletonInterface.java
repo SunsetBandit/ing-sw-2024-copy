@@ -26,7 +26,7 @@ public interface SkeletonInterface extends Remote{
 
 
 
-    public void drawFinalScreen()throws RemoteException;
+    public void drawFinalScreen(Game game)throws RemoteException;
     public boolean isTurnFlag()throws RemoteException;
 
     public boolean isDrawFlag() throws RemoteException;

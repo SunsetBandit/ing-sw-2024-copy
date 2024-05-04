@@ -75,6 +75,7 @@ public class GameManager implements Serializable{
             if (game.isFull()){
                 throw new GameIsFullException("The selected game is full.");
             }
+            selectedGame.get(player).addToAvailableColors(player.getColor());
             selectedGame.put(player, game);
             game.addPlayer(player);
             waitingPlayers.remove(player);

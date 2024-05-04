@@ -85,7 +85,7 @@ class GameTest {
     }
 
     @Test
-    void testSetColorOfAPlayer() throws ColorAlreadyTakenException, BlackColorException {
+    void testSetColorOfAPlayer() throws ColorAlreadyTakenException, BlackColorException, PlayerUndefinedException {
         Player player = new Player("gigi");
         Color color = Color.getColorByAbbreviation("blue");
        // ArrayList<Color> availableColors = new ArrayList<>(Arrays.asList(Color.values()));

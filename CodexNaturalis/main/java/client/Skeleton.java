@@ -50,8 +50,8 @@ public class Skeleton extends UnicastRemoteObject implements SkeletonInterface  
 
 
 
-    public void drawFinalScreen()throws RemoteException{
-       commandLineInterface.drawFinalScreen();
+    public void drawFinalScreen(Game game)throws RemoteException{
+       commandLineInterface.drawFinalScreen(game);
     }
 
     public boolean isTurnFlag() {
