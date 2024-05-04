@@ -1,6 +1,7 @@
 package main.java.view;
 
 import main.java.server.model.card.Objective;
+import main.java.server.model.card.ObjectiveCard;
 import main.java.server.model.card.PlayingCard;
 import main.java.server.model.game.CommonArea;
 import main.java.server.model.game.Game;
@@ -41,17 +42,15 @@ public interface DrawInterface {
     public void drawCommonArea(Game game, Player player);
     public void drawCard(PlayableCard card);
     public void drawDeck(Deck deck);
-    public void drawObjective(Objective objective);
+    public void drawObjective(ArrayList<Object> objectiveCards);
     public void drawItemCounter(Player player);
-    public void drawHand(Hand hand);
+    public void drawHand(Player player);
 
     public void drawGrid(PlayableGrid playableGrid);
     public void drawGridLine(int x, int length,int y, PlayableGrid grid);
 
-    /**Methods for drawing final objective count*/
-    public void drawCounterScreen();
     /**Methods for drawing final screen*/
-    public void drawFinalScreen();
+    public void drawFinalScreen(Game game);
     public void drawFinalRanking(ArrayList<Player> players);
 
     public void clear() throws IOException, InterruptedException;

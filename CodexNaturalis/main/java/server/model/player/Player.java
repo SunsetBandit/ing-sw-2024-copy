@@ -184,6 +184,7 @@ public class Player implements Serializable {
             ObjectiveCard toRemove = iterator.next();
             if (!toRemove.equals(card))
                 secretObjective.getCards().remove();
+
         }
     }
 

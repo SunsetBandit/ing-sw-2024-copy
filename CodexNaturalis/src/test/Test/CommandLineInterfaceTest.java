@@ -8,6 +8,7 @@ import main.java.server.model.game.Game;
 import main.java.server.model.game.GameManager;
 import main.java.server.model.game.managecards.Deck;
 import main.java.server.model.game.managecards.DeckFromJSON;
+import main.java.server.model.player.Hand;
 import main.java.server.model.player.Player;
 import main.java.server.model.player.playarea.PlacementCard;
 import main.java.server.model.player.playarea.PlayableCard;
@@ -18,6 +19,7 @@ import org.junit.jupiter.api.Test;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 
 class CommandLineInterfaceTest {
     int commands;
@@ -28,7 +30,8 @@ class CommandLineInterfaceTest {
     CommandLineInterface cli = new CommandLineInterface();
     Player player1 = new Player("SunsetBandit", Color.BLUE, commonArea, 50,50,3,2);
     Player player2 = new Player("Tommy",Color.RED, commonArea, 50,50,3,2);
-    Player player3 = new Player("Ludo");
+    Player player3 = new Player("Ludo", Color.YELLOW, commonArea, 50,50,3,2);
+    Player player4 = new Player("Amin", Color.GREEN, commonArea, 50,50,3,2);
 
     PlayerArea p1pa = player1.getPlayerArea();
 
@@ -48,6 +51,11 @@ class CommandLineInterfaceTest {
     ObjectiveCard diagMush = (ObjectiveCard) objectiveDeck.draw(0);
     ObjectiveCard diagPlant = (ObjectiveCard) objectiveDeck.draw(1);
     ObjectiveCard LMush = (ObjectiveCard) objectiveDeck.draw(4);
+    ObjectiveCard LPlant = (ObjectiveCard) objectiveDeck.draw(5);
+    ObjectiveCard LAnimal = (ObjectiveCard) objectiveDeck.draw(6);
+    ObjectiveCard LInsect = (ObjectiveCard) objectiveDeck.draw(7);
+    ObjectiveCard ThreeObj = (ObjectiveCard) objectiveDeck.draw(8);
+    ObjectiveCard TwoObj = (ObjectiveCard) objectiveDeck.draw(15);
     GoldCard quillGoldCard = (GoldCard) goldDeck.draw(0);
     GoldCard emptyGoldCard = (GoldCard) goldDeck.draw(39);
     StarterCard starterCard = (StarterCard) starterDeck.draw(0);
@@ -101,10 +109,14 @@ class CommandLineInterfaceTest {
 
         game1.setCommonArea(commonArea);
 
-        player1.getPlayerArea().setScore(5);
-        player2.getPlayerArea().setScore(5);
+        player1.getPlayerArea().setScore(21);
+        player2.getPlayerArea().setScore(17);
+        player3.getPlayerArea().setScore(9);
+        player4.getPlayerArea().setScore(12);
         game1.addPlayer(player1);
         game1.addPlayer(player2);
+        game1.addPlayer(player3);
+        game1.addPlayer(player4);
         player1.getObjectHand().putCard(goldCard);
         player1.getObjectHand().putCard(resourceCard);
         player1.getObjectHand().putCard(resourceCard2);
@@ -119,6 +131,14 @@ class CommandLineInterfaceTest {
         commonArea.addResourceCardToCommonResourceCards((ResourceCard) commonArea.drawCardFromResourceDeck());
         commonArea.addGoldCardToCommonGoldCards((GoldCard) commonArea.drawFromCardGoldDeck());
         commonArea.addGoldCardToCommonGoldCards((GoldCard) commonArea.drawFromCardGoldDeck());
+        commonArea.addObjectiveToCommonObjectives(LInsect);
+        commonArea.addObjectiveToCommonObjectives(ThreeObj);
+        ArrayList<ObjectiveCard> choiceObj = new ArrayList<>();
+        choiceObj.add(LMush);
+        choiceObj.add(LAnimal);
+        player1.setObjectiveCards(choiceObj);
+
+
     }
 
     @Test
@@ -152,5 +172,15 @@ class CommandLineInterfaceTest {
     void drawChat() throws IOException {
         File chatFile = new File("main/resources/chat");
         cli.drawChat(chatFile);
+    }
+
+    @Test
+    void drawFinalRanking(){
+        cli.drawFinalRanking(game1.getPlayers());
+    }
+
+    @Test
+    void drawFinalScreen(){
+        cli.drawFinalScreen(game1);
     }
 }
