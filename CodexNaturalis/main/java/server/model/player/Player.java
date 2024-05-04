@@ -6,13 +6,22 @@ import main.java.server.model.game.Color;
 import main.java.server.model.game.CommonArea;
 import main.java.server.model.player.playarea.PlayableCard;
 import main.java.server.model.player.playarea.PlayerArea;
+import main.java.server.remoteInterfaces.SkeletonInterface;
 
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Iterator;
 
 public class Player implements Serializable {
+   int maxWidthOfThePlayerArea = 50;
+    int maxHeightOfThePlayerArea = 50;
+   int maxNumOfPlayableCards = 50;
+    int maxNumOfObjectives = 50;
 
+
+
+
+    private SkeletonInterface client;
 
     /**
      * Identifies the player in the game.
@@ -52,6 +61,14 @@ public class Player implements Serializable {
     public Player(String nickname, PlayerArea playerArea) {
         this.nickname = nickname;
         this.playerArea = playerArea;
+    }
+
+    public Player(String nickname, SkeletonInterface client) {
+        this.nickname = nickname;
+        this.client = client;
+        playerArea = new PlayerArea(maxWidthOfThePlayerArea, maxHeightOfThePlayerArea);
+        hand = new Hand<>(maxNumOfPlayableCards);
+        secretObjective = new Hand<>(maxNumOfObjectives);
     }
 
 
@@ -247,5 +264,14 @@ public class Player implements Serializable {
                 "Nickname: " + nickname +
                       ", Color: " + color;
 
+  }
+
+    public SkeletonInterface getClient() {
+        return client;
+    }
+
+    public void setClient(SkeletonInterface client) {
+        this.client = client;
     }
 }
+

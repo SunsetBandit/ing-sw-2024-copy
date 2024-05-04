@@ -11,6 +11,9 @@ import java.io.Serializable;
 import java.util.*;
 
 public class Game implements Serializable {
+
+    private GameNotifier gameNotifier = new GameNotifier(this);
+
     private int id = 0;
 
     private ArrayList<Color> availableColors;
@@ -98,6 +101,7 @@ public class Game implements Serializable {
         player.setCommonArea(commonArea);
         availableColors = new ArrayList<>(Arrays.asList(Color.values()));
         availableColors.remove(Color.BLACK);
+
     }
 
     /**
@@ -181,6 +185,8 @@ public class Game implements Serializable {
      * @throws ColorAlreadyTakenException
      */
     public void setColorOfAPlayer(Player player, Color color) throws ColorAlreadyTakenException, BlackColorException {
+
+
         if (color != Color.BLACK) {
             boolean colorIsAvailable = false;
             for (Color c : availableColors) {
@@ -218,7 +224,12 @@ public class Game implements Serializable {
             obejectiveCards.add(commonArea.drawFromObjectiveDeck());
             obejectiveCards.add(commonArea.drawFromObjectiveDeck());
             player.setObjectiveCards(obejectiveCards);
+
         }
+
+       try{ gameNotifier.StartOfTheGame(players);}
+       catch(Exception e){}
+
     }
 
     public void shufflePlayers() throws NoPlayersInitializedException {

@@ -20,15 +20,12 @@ import main.java.server.model.player.playarea.PlayableCard;
 import main.java.server.model.player.playarea.PlayableGrid;
 import main.java.server.model.player.playarea.PlayerArea;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.io.IOException;
+import java.io.*;
 import java.util.*;
 
 import static java.lang.Integer.parseInt;
 
-public class CommandLineInterface implements DrawInterface {
+public class CommandLineInterface implements DrawInterface, Serializable {
     public static final String RED = "\u001B[31m";
     public static final String GREEN = "\u001B[32m";
     public static final String YELLOW = "\u001B[33m";
@@ -102,6 +99,9 @@ public class CommandLineInterface implements DrawInterface {
                                 "║                                               ║\n" +
                                 "╚═══════════════════════════════════════════════╝\n");
                 break;
+
+            default:
+                ;
         }
     }
 

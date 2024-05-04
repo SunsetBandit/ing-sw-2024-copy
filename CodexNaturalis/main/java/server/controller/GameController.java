@@ -1,42 +1,42 @@
 package main.java.server.controller;
 
+import main.java.Exceptions.NotPlaceableException;
+import main.java.Exceptions.PlayerUndefinedException;
 import main.java.server.model.game.Game;
 import main.java.server.remoteInterfaces.GameControllerInterface;
 
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
-
+//todo: midwoork, the code is good
 
 public class GameController extends UnicastRemoteObject implements GameControllerInterface {
 
     private Game game;
-    private int playerId;
 
-    public GameController(Game game, int playerId)throws RemoteException {
+    public GameController(Game game)throws RemoteException {
         this.game = game;
     }
-    public void drawCommonCard(String type,int choice){
+    public void drawCommonCard(String type,int choice, String nickname) throws PlayerUndefinedException {
         switch (type){
             case "Resource":
-               game.getPlayers().get(playerId).DrawResourceCardFromCommonResource(choice);
+               game.getPlayerByNickname(nickname).DrawResourceCardFromCommonResource(choice);
             case "Gold":
-                game.getPlayers().get(playerId).DrawGoldCardFromCommonGold(choice);
+                game.getPlayerByNickname(nickname).DrawGoldCardFromCommonGold(choice);
         }
     }
-    public void drawDeckCard(String type)throws RemoteException{
+    public void drawDeckCard(String type, String nickname) throws RemoteException, PlayerUndefinedException {
         switch (type){
             case "Resource":
-                game.getPlayers().get(playerId).DrawResourceCardFromResourceDeck();
+                game.getPlayerByNickname(nickname).DrawResourceCardFromResourceDeck();
             case "Gold":
-                game.getPlayers().get(playerId).DrawGoldCardFromGoldDeck();
+                game.getPlayerByNickname(nickname).DrawGoldCardFromGoldDeck();
 
         }
     }
     /** The idCard is the number of the card in the hand that the player want to place on his PlayableGrid**/
-    public void placeCard(int idCArd)throws RemoteException{
-        if(game.getPlayers().get(playerId).place(game.getPlayers().get(playerId).getHandAsArrayList().get(idCArd)))
-        {
-            System.out.println("The card placed successfully");
+    public void placeCard(int idCArd, String nickname) throws RemoteException, PlayerUndefinedException, NotPlaceableException {
+        if(!game.getPlayerByNickname(nickname).place(game.getPlayerByNickname(nickname).getHandAsArrayList().get(idCArd)))
+        { throw new NotPlaceableException("This card cannot be placed here");
         }
         else
         {
@@ -48,32 +48,3 @@ public class GameController extends UnicastRemoteObject implements GameControlle
 }
 
 
-/*
-
- /** Draw a card from a specific deck:
-public ResourceCard drawCardFromResourceDeck() {
-    return resourceDeck.draw();
-}
-public GoldCard drawFromCardGoldDeck() {
-    return goldDeck.draw();
-}
-public ObjectiveCard drawFromObjectiveDeck() {
-    return objectiveDeck.draw();
-}
-public StarterCard drawFromStarterDeck() {
-    return starterDeck.draw();
-}
-
-
-/** Draw a specific common card:
-public ResourceCard drawCommonResourceCard(Integer index) {
-    ResourceCard card = commonResourceCards.get(index);
-    this.addResourceCardToCommonResourceCards(resourceDeck.draw());
-    return card;
-}
-public GoldCard drawCommonGoldCard(Integer index) {
-    GoldCard card = commonGoldCards.get(index);
-    this.addGoldCardToCommonGoldCards(goldDeck.draw());
-    return card;
-}
- */

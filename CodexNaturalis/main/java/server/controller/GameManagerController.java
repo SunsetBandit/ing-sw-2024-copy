@@ -15,19 +15,21 @@ public class GameManagerController extends UnicastRemoteObject implements GameMa
 
 
     public  GameManager gameManager;
+    //
 
     public GameManagerController()throws RemoteException{
         this.gameManager= new GameManager();
     }
 
-    public void setNickname(String nickname) throws RemoteException, NicknameAlreadyTakenException {
+    public void setNickname(String nickname, SkeletonInterface client) throws RemoteException, NicknameAlreadyTakenException {
         try {
-            gameManager.setNickname(nickname);
+            gameManager.setNickname(nickname, client);
 
         } catch (NicknameAlreadyTakenException e) {
             throw new NicknameAlreadyTakenException("Username already taken.");
         }
     }
+
 
     public void send(String s) throws RemoteException{
         System.out.println(s);
@@ -48,7 +50,8 @@ public class GameManagerController extends UnicastRemoteObject implements GameMa
         }
     }
 
-    public int createGame(String nickname){
+    public int createGame(String nickname) throws RemoteException {
+
        return gameManager.createGame(nickname);
     }
 
@@ -72,7 +75,7 @@ public class GameManagerController extends UnicastRemoteObject implements GameMa
         return gameManager.findGameById(id).getAvailableColors().toString();
     }
 
-    public void setColor(int id, String nickname, String color) throws RemoteException,  ColorAlreadyTakenException, BlackColorException {
+    public synchronized void setColor(int id, String nickname, String color) throws RemoteException,  ColorAlreadyTakenException, BlackColorException {
         gameManager.findGameById(id).setColorOfAPlayer(gameManager.findPlayerByNickname(nickname), Color.getColorByAbbreviation(color));
     }
 
