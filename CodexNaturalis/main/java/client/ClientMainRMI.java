@@ -185,7 +185,7 @@ public class ClientMainRMI {
                         case "!commonarea":
                             client.drawCommonArea(server.getGameManager().findGameById(id), server.getGameManager().findPlayerByNickname(nickname));
                             break;
-                        case "!playingscreen": //showcommonarea
+                        case "!playingarea": //showcommonarea
                             client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
                             break;
                         case "!chat": //showcommonarea
@@ -201,12 +201,13 @@ public class ClientMainRMI {
                             client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
                             if(!client.isTurnFlag())System.out.println("It is not your turn.");
                             else if (!client.isPlaceFlag())System.out.println("You already placed a card this turn.");
-                            else{
-                                    int index;
-                                    boolean side;
-                                    int X;
-                                    int Y;
-
+                            else {
+                                int index;
+                                boolean side;
+                                int X;
+                                int Y;
+                                placecard:
+                                while (true) {
                                     cardpicking:
                                     while (true) {
                                         System.out.println("Pick a card from your hand: 0, 1, 2");
@@ -244,26 +245,31 @@ public class ClientMainRMI {
                                                 break;
                                         }
                                     }
-                                placecard:
-                                while (true){
-                                    coords:
-                                    while (true) {//todo: check bugs
-                                        try {
-                                            System.out.println("Insert X coordinate:");
-                                            X = s.nextInt();
-                                            System.out.println("Insert Y coordinate:");
-                                            Y = s.nextInt();
-                                            break coords;
-                                        } catch (InputMismatchException e) {
-                                            System.out.println(e.getMessage());
+                                    placing:
+                                    while (true) {
+                                        coords:
+                                        while (true) {//todo: check bugs
+                                            try {
+                                                System.out.println("Insert X coordinate:");
+                                                X = s.nextInt();
+                                                System.out.println("Insert Y coordinate:");
+                                                Y = s.nextInt();
+                                                break coords;
+                                            } catch (InputMismatchException e) {
+                                                System.out.println(e.getMessage());
+                                            }
                                         }
-                                    }
 
-                                    try {
-                                        gameController.placeCard(index, nickname, side, X, Y);
-                                        break;
-                                    } catch (Exception e) {
-                                        System.out.println("Invalid placement.");
+                                        try {
+                                            gameController.placeCard(index, nickname, side, X, Y);
+                                            break placecard;
+                                        } catch (RuntimeException | NotPlaceableException e) {
+                                            System.out.println(e.getMessage());
+                                            e.printStackTrace();
+                                        } catch (GoldCostException e) {
+                                            System.out.println(e.getMessage());
+                                            break placing;
+                                        }
                                     }
                                 }
                             }

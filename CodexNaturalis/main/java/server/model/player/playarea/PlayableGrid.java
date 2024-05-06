@@ -74,13 +74,16 @@ public class PlayableGrid implements Serializable {
      * Counts the number of occurrences of a specific item
      */
     private void updateCounter(PlayableCard[] subGrid, PlayableCard card) {
-        if(card.getPlayingCard() instanceof StarterCard){
+        if(card.getPlayingCard() instanceof StarterCard && !card.getPlayingCard().isSide()){
             ArrayList<Item> starterCenter = !card.getPlayingCard().isSide() ?
                     ((StarterCard)card.getPlayingCard()).getFaceUpItem() : new ArrayList<>();
             for(Item item: starterCenter){
                 incrementCounterItem(item);
             }
         }else {
+            if(card.getPlayingCard().isSide() && !(card.getPlayingCard() instanceof StarterCard)){
+                incrementCounterItem(card.getPlayingCard().getKingdom());
+            }
             ArrayList<Item> corners = !card.getPlayingCard().isSide() ?
                     card.getPlayingCard().getFaceUpCorners() : card.getPlayingCard().getFaceDownCorners();
             for (int index = 0; index < corners.size(); index++) {

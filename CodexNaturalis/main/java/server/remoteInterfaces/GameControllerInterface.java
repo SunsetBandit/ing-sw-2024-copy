@@ -1,5 +1,6 @@
 package main.java.server.remoteInterfaces;
 
+import main.java.Exceptions.GoldCostException;
 import main.java.Exceptions.NotPlaceableException;
 import main.java.Exceptions.PlayerUndefinedException;
 
@@ -9,7 +10,7 @@ public interface GameControllerInterface extends Remote {
     public void drawCommonCard(String type,int choice , String nickname) throws RemoteException, PlayerUndefinedException, InterruptedException;
     public void drawDeckCard(String type , String nickname) throws RemoteException, PlayerUndefinedException, InterruptedException;
     /** The idCard is the number of the card in the hand that the player want to place on his PlayableGrid**/
-    public void placeCard(int idCard, String nickname, boolean side, Integer X, Integer Y)throws RemoteException, PlayerUndefinedException, NotPlaceableException;
+    public void placeCard(int idCard, String nickname, boolean side, Integer X, Integer Y) throws RemoteException, PlayerUndefinedException, NotPlaceableException, GoldCostException;
 
     public void chooseObjective(int idCard, String nickname) throws RemoteException, PlayerUndefinedException;
 

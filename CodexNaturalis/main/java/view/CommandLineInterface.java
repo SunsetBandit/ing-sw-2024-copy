@@ -4,6 +4,7 @@ package main.java.view;
 
 
 import main.java.Exceptions.AlreadyJoinedException;
+import main.java.Exceptions.GoldCostException;
 import main.java.Exceptions.NoGamesException;
 import main.java.server.model.card.*;
 import main.java.server.model.game.Color;
@@ -492,12 +493,12 @@ public class CommandLineInterface implements DrawInterface, Serializable {
                 ((PlayingCard)handFrontBack.get(i)).setSide(true);
                 saveLine(artList, handFrontBack.get(i),0,0, placementCard);
             }else{
-                saveLine(artList, handFrontBack.get(i),0,1, placementCard);
+                saveLine(artList, handFrontBack.get(i),0,0, placementCard);
             }
 
         }
-        saveLine(artList, handFrontBack.get(2*player.getObjectHand().getCardsAsList().size()+1),0,1, placementCard);
-        saveLine(artList, handFrontBack.get(2*player.getObjectHand().getCardsAsList().size()+2),0,1, placementCard);
+        saveLine(artList, handFrontBack.get(2*player.getObjectHand().getCardsAsList().size()+1),0,0, placementCard);
+        saveLine(artList, handFrontBack.get(2*player.getObjectHand().getCardsAsList().size()+2),0,0, placementCard);
 
         for(int i=0; i<=4;i++){
             for(int j=0;j<artList.size();j++){
@@ -598,9 +599,8 @@ public class CommandLineInterface implements DrawInterface, Serializable {
                 "╠═╝║  ╠═╣╚╦╝║║║║║ ╦  ║ ╦╠╦╝║ ║║\n" +
                 "╩  ╩═╝╩ ╩ ╩ ╩╝╚╝╚═╝  ╚═╝╩╚═╩═╩╝"+"\n"+RESET);
 
-        for(int i=minY-1;i<=maxY+1;i++){
+        for(int i=minY-1;i<=maxY+2;i++){
             drawGridLine(minX-1,maxX-minX+3,i,grid);
-
         }
     }
 
@@ -621,7 +621,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
                 switch (((PlayingCard)card).getKingdom()){
                     case MUSHROOM:
                         color = RED;
-                        kingdom = "\uD83C\uDF44 ";
+                        kingdom = "\uD83C\uDF44";
                         break;
                     case ANIMAL:
                         color = BLUE;
@@ -633,7 +633,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
                         break;
                     case INSECT:
                         color = PURPLE;
-                        kingdom = "\uD83E\uDD8B ";
+                        kingdom = "\uD83E\uDD8B";
                         break;
                     default: color= "";
                 }
@@ -831,7 +831,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
                         if(((ObjectiveCard) card).getObjective().getType().equals(DIAGONAL)){
                             if(((ObjectiveCard) card).getObjective().getItem().getFirst().equals(Item.PLANT)||((ObjectiveCard) card).getObjective().getItem().getFirst().equals(Item.INSECT)){
                                 artMap.put(0, GOLD+"╭───────────"+((ObjectiveCard) card).getPoints()+"─────── ╮"+RESET);
-                                artMap.put(1, GOLD+"│     "+objective.get(0)+"            │"+RESET);
+                                artMap.put(1, GOLD+"│ obj    "+objective.get(0)+"            │"+RESET);
                                 artMap.put(2, GOLD+"│        "+objective.get(1)+"         │"+RESET);
                                 artMap.put(3, GOLD+"│           "+objective.get(2)+"      │"+RESET);
                                 artMap.put(4, GOLD+"╰─────────────────── ╯"+RESET);
@@ -839,7 +839,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
                             } else {
                                 if(((ObjectiveCard) card).getObjective().getItem().getFirst().equals(Item.MUSHROOM)||((ObjectiveCard) card).getObjective().getItem().getFirst().equals(Item.ANIMAL)){
                                     artMap.put(0, GOLD+"╭──────────"+((ObjectiveCard) card).getPoints()+"──────── ╮"+RESET);
-                                    artMap.put(1, GOLD+"│            "+objective.get(0)+"     │"+RESET);
+                                    artMap.put(1, GOLD+"│ obj        "+objective.get(0)+"     │"+RESET);
                                     artMap.put(2, GOLD+"│         "+objective.get(1)+"        │"+RESET);
                                     artMap.put(3, GOLD+"│      "+objective.get(2)+"           │"+RESET);
                                     artMap.put(4, GOLD+"╰─────────────────── ╯"+RESET);
@@ -851,7 +851,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
                                 switch (((ObjectiveCard) card).getObjective().getItem().getFirst()){
                                     case PLANT:
                                         artMap.put(0, GOLD+"╭──────────"+((ObjectiveCard) card).getPoints()+"──────── ╮"+RESET);
-                                        artMap.put(1, GOLD+"│       "+objective.get(2)+"          │"+RESET);
+                                        artMap.put(1, GOLD+"│ obj   "+objective.get(2)+"          │"+RESET);
                                         artMap.put(2, GOLD+"│       "+objective.get(1)+"          │"+RESET);
                                         artMap.put(3, GOLD+"│          "+objective.get(0)+"       │"+RESET);
                                         artMap.put(4, GOLD+"╰─────────────────── ╯"+RESET);
@@ -859,7 +859,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
                                         break;
                                     case MUSHROOM:
                                         artMap.put(0, GOLD+"╭──────────"+((ObjectiveCard) card).getPoints()+"──────── ╮"+RESET);
-                                        artMap.put(1, GOLD+"│          "+objective.get(0)+"       │"+RESET);
+                                        artMap.put(1, GOLD+"│ obj      "+objective.get(0)+"       │"+RESET);
                                         artMap.put(2, GOLD+"│       "+objective.get(1)+"          │"+RESET);
                                         artMap.put(3, GOLD+"│       "+objective.get(2)+"          │"+RESET);
                                         artMap.put(4, GOLD+"╰─────────────────── ╯"+RESET);
@@ -867,7 +867,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
                                         break;
                                     case ANIMAL:
                                         artMap.put(0, GOLD+"╭──────────"+((ObjectiveCard) card).getPoints()+"──────── ╮"+RESET);
-                                        artMap.put(1, GOLD+"│       "+objective.get(0)+"          │"+RESET);
+                                        artMap.put(1, GOLD+"│ obj   "+objective.get(0)+"          │"+RESET);
                                         artMap.put(2, GOLD+"│          "+objective.get(1)+"       │"+RESET);
                                         artMap.put(3, GOLD+"│          "+objective.get(2)+"       │"+RESET);
                                         artMap.put(4, GOLD+"╰─────────────────── ╯"+RESET);
@@ -875,7 +875,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
                                         break;
                                     case INSECT:
                                         artMap.put(0, GOLD+"╭──────────"+((ObjectiveCard) card).getPoints()+"──────── ╮"+RESET);
-                                        artMap.put(1, GOLD+"│           "+objective.get(2)+"      │"+RESET);
+                                        artMap.put(1, GOLD+"│ obj       "+objective.get(2)+"      │"+RESET);
                                         artMap.put(2, GOLD+"│           "+objective.get(1)+"      │"+RESET);
                                         artMap.put(3, GOLD+"│       "+objective.get(0)+"          │"+RESET);
                                         artMap.put(4, GOLD+"╰─────────────────── ╯"+RESET);
@@ -975,7 +975,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
         for(int i=0;i<50;i++){System.out.println("\n");}
     }
 
-    public static void main(String[] args) throws InterruptedException, AlreadyJoinedException {
+    public static void main(String[] args) throws InterruptedException, AlreadyJoinedException, GoldCostException {
         int commands;
         GameManager gameManager = new GameManager();
         CommonArea commonArea = new CommonArea(2,2,2,

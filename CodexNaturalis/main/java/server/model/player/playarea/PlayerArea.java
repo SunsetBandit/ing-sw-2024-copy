@@ -1,5 +1,6 @@
 package main.java.server.model.player.playarea;
 
+import main.java.Exceptions.GoldCostException;
 import main.java.server.model.card.ObjectiveCard;
 
 
@@ -39,19 +40,16 @@ public class PlayerArea implements Serializable {
      * @param cardToPlace The card to place.
      * @throws RuntimeException Throws if a PlayingCard is placed yet in the placement defined.
      */
-    public void placeCard(PlayableCard cardToPlace) throws RuntimeException {
+    public void placeCard(PlayableCard cardToPlace) throws RuntimeException, GoldCostException {
         PlacementCard starter = new PlacementCard(0,0);
-        try {
+
             if (gridOfCards.getCard(cardToPlace.getPlacement()) != null || Objects.equals(cardToPlace.getPlacement(), starter))
                 throw new RuntimeException("A card is already placed here.");
             if (verifier.isEnableToPlaceACard(gridOfCards, cardToPlace)) {
+                gridOfCards.putCard(cardToPlace);
                 if (!cardToPlace.getPlayingCard().isSide())
                     score += gridOfCards.collectPointsOfACard(cardToPlace.getPlayingCard());
-                gridOfCards.putCard(cardToPlace);
-            }
-        } catch (RuntimeException e) {
-            System.out.println(e.getMessage());
-        }
+            } else {throw new RuntimeException("You can't place a card here. I'm not sure why atm");}
     }
 
     /** Getters and setters: */

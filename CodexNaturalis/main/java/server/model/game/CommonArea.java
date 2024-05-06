@@ -122,11 +122,13 @@ public class CommonArea implements Serializable {
     /** Draw a specific common card: */
     public ResourceCard drawCommonResourceCard(Integer index) {
         ResourceCard card = commonResourceCards.get(index);
+        commonResourceCards.remove(card);
         this.addResourceCardToCommonResourceCards(resourceDeck.draw());
         return card;
     }
     public GoldCard drawCommonGoldCard(Integer index) {
         GoldCard card = commonGoldCards.get(index);
+        commonResourceCards.remove(card);
         this.addGoldCardToCommonGoldCards(goldDeck.draw());
         return card;
     }

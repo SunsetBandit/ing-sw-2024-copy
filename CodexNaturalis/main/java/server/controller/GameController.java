@@ -1,5 +1,6 @@
 package main.java.server.controller;
 
+import main.java.Exceptions.GoldCostException;
 import main.java.Exceptions.NotPlaceableException;
 import main.java.Exceptions.PlayerUndefinedException;
 import main.java.server.model.game.Game;
@@ -54,21 +55,26 @@ public class GameController extends UnicastRemoteObject implements GameControlle
     }
 
     /** The idCard is the number of the card in the hand that the player want to place on his PlayableGrid**/
-    public void placeCard(int idCard, String nickname, boolean side, Integer X, Integer Y) throws RemoteException, PlayerUndefinedException, NotPlaceableException {
-        PlacementCard placement= new PlacementCard(X, Y);
+    public void placeCard(int idCard, String nickname, boolean side, Integer X, Integer Y) throws RemoteException, PlayerUndefinedException, NotPlaceableException, GoldCostException {
+       try {
+           PlacementCard placement = new PlacementCard(X, Y);
 
-        Player player = game.getPlayerByNickname(nickname);
-        PlayableCard card = player.getHandAsArrayList().get(idCard);
 
-        card.setPlacement(placement);
-        card.getPlayingCard().setSide(side);
-        if(!player.place(card))
-        { throw new NotPlaceableException("This card cannot be placed here");
-        }
-        player.getClient().setDrawFlag(true);
-        player.getClient().setPlaceFlag(false);
-        player.getClient().send("CARD PLACED SUCCESFULLY");
-        player.getClient().drawPlayingScreen(player, game);
+           Player player = game.getPlayerByNickname(nickname);
+           PlayableCard card = player.getHandAsArrayList().get(idCard);
+
+           card.setPlacement(placement);
+           card.getPlayingCard().setSide(side);
+           if (!player.place(card)) {
+               throw new NotPlaceableException("This card cannot be placed here");
+           }
+           player.getClient().setDrawFlag(true);
+           player.getClient().setPlaceFlag(false);
+           player.getClient().drawPlayingScreen(player, game);
+           player.getClient().send("CARD PLACED SUCCESFULLY");
+       }catch(RuntimeException e){
+           throw new RuntimeException(e.getMessage());
+       }
     }
 
     public void chooseObjective(int idCard, String nickname) throws RemoteException, PlayerUndefinedException {

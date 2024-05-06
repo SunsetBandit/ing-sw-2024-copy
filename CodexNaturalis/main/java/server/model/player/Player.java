@@ -1,5 +1,6 @@
 package main.java.server.model.player;
 
+import main.java.Exceptions.GoldCostException;
 import main.java.server.model.card.ObjectiveCard;
 import main.java.server.model.card.StarterCard;
 import main.java.server.model.game.Color;
@@ -168,13 +169,18 @@ public class Player implements Serializable {
     /**
      * Place a card
      */
-    public boolean place(PlayableCard card) {
-        if (card.getPlacement() != null) {
-            playerArea.placeCard(card);
-            hand.dropCard(card);
-            return true;
+    public boolean place(PlayableCard card) throws RuntimeException, GoldCostException {
+        try {
+            if (card.getPlacement() != null) {
+                playerArea.placeCard(card);
+                hand.dropCard(card);
+                return true;
+            }
+
+            return false;
+        }catch(RuntimeException e){
+            throw new RuntimeException(e.getMessage());
         }
-        return false;
     }
 
     /**

@@ -32,7 +32,9 @@ public class GameNotifier implements Serializable {
         ArrayList<Player> players = game.getPlayers();
         if (currentPlayer == players.size()) {
             currentPlayer = 0;
-            if(lastturn) this.finalScreen();
+            if(lastturn){
+                this.finalScreen();
+            }
             if(endgame) lastturn=true;
         }
 
@@ -79,8 +81,12 @@ public void endOfTheGame(String s) throws RemoteException, InterruptedException 
         }
 
    public void finalScreen() throws RemoteException, InterruptedException {
-        notifyAll("FINEFINEFINEFINE");
-        //todo print actual final screen
+       Iterator<Player> playersIterator = game.getPlayers().iterator();
+       while (playersIterator.hasNext()) {
+           Player player = playersIterator.next();
+           player.getClient().drawFinalScreen(game);
+
+       }
    }
 
 

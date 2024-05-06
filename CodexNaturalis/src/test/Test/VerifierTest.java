@@ -1,12 +1,10 @@
-package src.test.Test;
-
+import main.java.Exceptions.GoldCostException;
 import main.java.server.model.card.GoldCard;
 import main.java.server.model.card.Item;
 import main.java.server.model.card.ResourceCard;
 import main.java.server.model.card.StarterCard;
 import main.java.server.model.game.managecards.Deck;
 import main.java.server.model.game.managecards.DeckFromJSON;
-import main.java.server.model.player.Player;
 import main.java.server.model.player.playarea.PlacementCard;
 import main.java.server.model.player.playarea.PlayableCard;
 import main.java.server.model.player.playarea.PlayerArea;
@@ -61,7 +59,7 @@ class VerifierTest {
     }
 
     @Test
-    void isEnableToPlaceACard() {
+    void isEnableToPlaceACard() throws GoldCostException {
         System.out.println("\nisEnableToPlaceACard test: ");
 
         Assertions.assertEquals(true, verifier.isEnableToPlaceACard(playerArea.getGridOfCards(), resourcePlayableCard ));
@@ -80,7 +78,7 @@ class VerifierTest {
     }
 
     @Test
-    void isSatisfiesTheCostOfTheGoldCard() {
+    void isSatisfiesTheCostOfTheGoldCard() throws GoldCostException {
         System.out.println("\nisSatisfiesTheCostOfTheGoldCard test: ");
         for(int i=0; i<5; i++){playerArea.getGridOfCards().incrementCounterItem(Item.MUSHROOM);}
         System.out.println("MUSHROOM: "+playerArea.getGridOfCards().getCounterItem(Item.MUSHROOM));
