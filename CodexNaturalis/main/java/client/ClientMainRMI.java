@@ -123,16 +123,42 @@ public class ClientMainRMI {
             label:
             while (true) {
                 try {
+                    cli.drawObjectiveHand(server.getGameManager().findPlayerByNickname(nickname));
+                    System.out.println("pick an objective card : !0 or !1");
+                    String action = s.nextLine().trim();
+
+                    switch (action) {
+                        case "!0":
+                            gameController.chooseObjective(0, nickname);
+                            break label;
+                        case "!1":
+                            gameController.chooseObjective(1, nickname);
+                            break label;
+
+                        default:
+                            System.out.println("invalid command" + id);
+                            break;
+                    }
+                } catch (Exception e) {
+                    System.out.println(e.getMessage());
+                    e.printStackTrace();
+                }
+            }
+
+
+            label:
+            while (true) {
+                try {
                     System.out.println("choose a side to place your starter card : !front or !back" + id);
                     String action = s.nextLine().trim();
 
                     switch (action) {
                         case "!front":
-                            gameController.placeCard(0, nickname, false, 50, 50);
+                            gameController.placeStarterCard(0,nickname,false);
                             gameController.drawStartingHand(nickname);
                             break label;
                         case "!back":
-                            gameController.placeCard(0, nickname, true, 50, 50);
+                            gameController.placeStarterCard(0,nickname,true);
                             gameController.drawStartingHand(nickname);
                             break label;
 
@@ -148,29 +174,9 @@ public class ClientMainRMI {
                 }
             }
 
-            label:
-            while (true) {
-                try {
-                    System.out.println("pick an objective card : !1 or !2");
-                    String action = s.nextLine().trim();
 
-                    switch (action) {
-                        case "!0":
-                        gameController.chooseObjective(0, nickname);
-                            break label;
-                        case "!1":
-                        gameController.chooseObjective(1, nickname);
-                            break label;
 
-                        default:
-                            System.out.println("invalid command" + id);
-                            break;
-                    }
-                } catch (Exception e) {
-                    System.out.println(e.getMessage());
-                    e.printStackTrace();
-                }
-            }
+
 
 
 
@@ -183,8 +189,6 @@ public class ClientMainRMI {
 
                     switch (action) {
                         case "!commonarea":
-                            break;
-                        case "!objectives": //showcommonarea
                             break;
                         case "!playingscreen": //showcommonarea
                             break;

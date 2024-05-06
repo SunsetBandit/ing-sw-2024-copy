@@ -15,4 +15,5 @@ public interface GameControllerInterface extends Remote {
 
     public void drawStartingHand(String nickname) throws RemoteException, PlayerUndefinedException;
 
+    public void  placeStarterCard(int idCard, String nickname, boolean side) throws RemoteException, PlayerUndefinedException, NotPlaceableException;
     }

@@ -125,6 +125,8 @@ public class Player implements Serializable {
         return secretObjective.getCardsAsList();
     }
 
+
+
     public CommonArea getCommonArea() {
         return commonArea;
     }
@@ -183,7 +185,7 @@ public class Player implements Serializable {
         while (iterator.hasNext()) {
             ObjectiveCard toRemove = iterator.next();
             if (!toRemove.equals(card))
-                secretObjective.getCards().remove();
+                secretObjective.dropCard(card);
 
         }
     }

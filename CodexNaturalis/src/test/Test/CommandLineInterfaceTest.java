@@ -1,3 +1,5 @@
+package src.test.Test;
+
 import main.java.server.model.card.GoldCard;
 import main.java.server.model.card.ObjectiveCard;
 import main.java.server.model.card.ResourceCard;
@@ -100,7 +102,7 @@ class CommandLineInterfaceTest {
     PlayableCard playableResource11 = new PlayableCard(mushroomResourceCard,resourcePlacement11);
     PlayableCard playableResource12 = new PlayableCard(mushroomResourceCard,resourcePlacement12);
     Game game1 = new Game();
-
+    ArrayList<ObjectiveCard> choiceObj = new ArrayList<>();
     @BeforeEach
     void setUp() {
         gameManager.addWaitingPlayer(player1);
@@ -133,7 +135,7 @@ class CommandLineInterfaceTest {
         commonArea.addGoldCardToCommonGoldCards((GoldCard) commonArea.drawFromCardGoldDeck());
         commonArea.addObjectiveToCommonObjectives(LInsect);
         commonArea.addObjectiveToCommonObjectives(ThreeObj);
-        ArrayList<ObjectiveCard> choiceObj = new ArrayList<>();
+
         choiceObj.add(LMush);
         choiceObj.add(LAnimal);
         player1.setObjectiveCards(choiceObj);
@@ -160,8 +162,16 @@ class CommandLineInterfaceTest {
 
     @Test
     void drawPlayingScreen() {
+
         cli.drawPlayingScreen(player1,game1);
     }
+
+    @Test
+    void drawObjectiveHand(){
+
+        cli.drawObjectiveHand(player1);
+    }
+
 
     @Test
     void drawCommonArea() {

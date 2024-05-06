@@ -57,7 +57,10 @@ public class GameController extends UnicastRemoteObject implements GameControlle
     public void chooseObjective(int idCard, String nickname) throws RemoteException, PlayerUndefinedException {
 
         Player player = game.getPlayerByNickname(nickname);
-        player.setSecretObjective(player.getObjectiveCards().get(idCard));
+        if (idCard ==0)player.getObjectiveCards().remove(1);
+        if (idCard ==1)player.getObjectiveCards().remove(0);
+
+
 
         player.getClient().send("OBJECTIVE CHOSEN SUCCESFULLY");
         player.getClient().drawPlayingScreen(player, game);
@@ -68,6 +71,21 @@ public class GameController extends UnicastRemoteObject implements GameControlle
             player.DrawResourceCardFromResourceDeck();
             player.DrawResourceCardFromResourceDeck();
             player.DrawGoldCardFromGoldDeck();
+        player.getClient().drawPlayingScreen(player, game);
+        //gamenotifier readyplayers++
+        //if(Gamenotifier.checkreadyplayers) gamenotifier.turn
+
+    }
+
+    public void  placeStarterCard(int idCard, String nickname, boolean side) throws RemoteException, PlayerUndefinedException, NotPlaceableException {
+
+        Player player = game.getPlayerByNickname(nickname);
+        PlayableCard card = player.getHandAsArrayList().get(idCard);
+        card.getPlayingCard().setSide(side);
+        player.getPlayerArea().placeStarterCard(card);
+        player.getHandAsArrayList().remove(card);
+
+        player.getClient().send(" STARTER CARD PLACED SUCCESFULLY");
 
     }
 
