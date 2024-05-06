@@ -3,7 +3,6 @@
 package main.java.view;
 
 
-import jdk.jshell.spi.ExecutionControl;
 import main.java.Exceptions.AlreadyJoinedException;
 import main.java.Exceptions.NoGamesException;
 import main.java.server.model.card.*;
@@ -13,7 +12,6 @@ import main.java.server.model.game.Game;
 import main.java.server.model.game.GameManager;
 import main.java.server.model.game.managecards.Deck;
 import main.java.server.model.game.managecards.DeckFromJSON;
-import main.java.server.model.player.Hand;
 import main.java.server.model.player.Player;
 import main.java.server.model.player.playarea.PlacementCard;
 import main.java.server.model.player.playarea.PlayableCard;
@@ -362,10 +360,10 @@ public class CommandLineInterface implements DrawInterface, Serializable {
         ArrayList<Item> corners;
         ArrayList<String> cost = new ArrayList<>();
         String reward = "";
-        if(card.getCard().isSide()){
-            corners = card.getCard().getFaceDownCorners();
+        if(card.getPlayingCard().isSide()){
+            corners = card.getPlayingCard().getFaceDownCorners();
         }else{
-            corners = card.getCard().getFaceUpCorners();
+            corners = card.getPlayingCard().getFaceUpCorners();
         }
         for(Item item: corners){
             switch (item){
@@ -380,8 +378,8 @@ public class CommandLineInterface implements DrawInterface, Serializable {
                 case BLOCKED: string.add("❌");
             }
         }
-        if(card.getCard() instanceof GoldCard){
-            for(Item item: ((GoldCard)card.getCard()).getCost()){
+        if(card.getPlayingCard() instanceof GoldCard){
+            for(Item item: ((GoldCard)card.getPlayingCard()).getCost()){
                 switch (item){
                     case MUSHROOM: cost.add("\uD83C\uDF44"); break;
                     case ANIMAL: cost.add("\uD83D\uDC3A"); break;
@@ -389,7 +387,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
                     case INSECT: cost.add("\uD83E\uDD8B"); break;
                 }
             }
-            switch (((GoldCard) card.getCard()).getReward()){
+            switch (((GoldCard) card.getPlayingCard()).getReward()){
                 case INKWELL: reward="\uD83E\uDDC9"; break;
                 case QUILL: reward="\uD83E\uDEB6"; break;
                 case MANUSCRIPT: reward="\uD83D\uDD8A\uFE0F"; break;
@@ -399,7 +397,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
             }
             System.out.print("_____________________\n");
             System.out.print("|"+string.get(0)+"      ");
-            System.out.print( ((GoldCard) card.getCard()).getPoints());
+            System.out.print( ((GoldCard) card.getPlayingCard()).getPoints());
             System.out.print(reward);
             System.out.print("      "+string.get(1)+"|\n");
             System.out.print("|                    |\n");
@@ -410,10 +408,10 @@ public class CommandLineInterface implements DrawInterface, Serializable {
             System.out.print(string.get(2)+"|\n");
             //System.out.print("|___________________|\n");
         }else{
-            if(card.getCard() instanceof ResourceCard){
+            if(card.getPlayingCard() instanceof ResourceCard){
                 System.out.print("_____________________\n");
                 System.out.print("|"+string.get(0)+"       ");
-                System.out.print( ((ResourceCard) card.getCard()).getPoints());
+                System.out.print( ((ResourceCard) card.getPlayingCard()).getPoints());
                 System.out.print("       "+string.get(1)+"|\n");
                 System.out.print("|                    |\n");
                 System.out.print("|                    |\n");
@@ -474,7 +472,13 @@ public class CommandLineInterface implements DrawInterface, Serializable {
         System.out.print("\n");
 
         Object secretObjective = player.getSecretObjective();
-        handFrontBack.addAll(player.getObjectHand().getCardsAsList());
+
+        for (Object obj : player.getObjectHand().getCardsAsList()){
+            PlayableCard card = (PlayableCard) obj;
+            handFrontBack.add(card.getPlayingCard());
+        }
+        //handFrontBack.addAll(player.getObjectHand().getCardsAsList());
+
         //handFrontBack.addAll(player.getObjectHand().getCardsAsList());
         handFrontBack.add(null);
         handFrontBack.add(player.getSecretObjective());
@@ -485,8 +489,9 @@ public class CommandLineInterface implements DrawInterface, Serializable {
             //if(i>= handFrontBack.size()/2){((PlayingCard)handFrontBack.get(i)).setSide(true);}
             saveLine(artList, handFrontBack.get(i),0,0, placementCard);
         }
-        saveLine(artList, handFrontBack.get(3),0,1, placementCard);
-        saveLine(artList, handFrontBack.get(4),0,1, placementCard);
+       /* saveLine(artList, handFrontBack.get(3),0,1, placementCard);
+        saveLine(artList, handFrontBack.get(4),0,1, placementCard);*/
+        //todo ho commentato le linee che esplodono
 
         for(int i=0; i<=4;i++){
             for(int j=0;j<artList.size();j++){
@@ -503,7 +508,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
         int boh = grid.getOrigin().getPlacement().getpositionX()-x-length;
             for(int i=x;i<x+length;i++){
                 if(grid.getGrid()[y][i]!=null){
-                    row.add(grid.getGrid()[y][i].getCard());
+                    row.add(grid.getGrid()[y][i].getPlayingCard());
                 }else{
                     row.add(null);
                 }

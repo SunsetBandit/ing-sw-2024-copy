@@ -43,8 +43,8 @@ public class PlayerArea implements Serializable {
             if (gridOfCards.getCard(cardToPlace.getPlacement()) != null)
                 throw new RuntimeException("A card is already placed here.");
             if (verifier.isEnableToPlaceACard(gridOfCards, cardToPlace)) {
-                if (!cardToPlace.getCard().isSide())
-                    score += gridOfCards.collectPointsOfACard(cardToPlace.getCard());
+                if (!cardToPlace.getPlayingCard().isSide())
+                    score += gridOfCards.collectPointsOfACard(cardToPlace.getPlayingCard());
                 gridOfCards.putCard(cardToPlace);
             }
         } catch (RuntimeException e) {

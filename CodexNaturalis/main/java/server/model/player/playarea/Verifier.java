@@ -83,8 +83,8 @@ public class Verifier implements Serializable {
         boolean isEnable = !this.isAForbiddenPlace(grid.getOrigin().getPlacement(), card.getPlacement());
         if (isEnable && grid.getCard(card.getPlacement()) == null) {
             isEnable = this.isCardPlaceable(grid.getSubGridOfCards(card.getPlacement()));
-            if (card.getCard() instanceof GoldCard)
-                isEnable = this.isSatisfiesTheCostOfTheGoldCard(grid, (GoldCard) card.getCard());
+            if (card.getPlayingCard() instanceof GoldCard)
+                isEnable = this.isSatisfiesTheCostOfTheGoldCard(grid, (GoldCard) card.getPlayingCard());
         }
         return isEnable;
     }
@@ -123,7 +123,7 @@ public class Verifier implements Serializable {
                 if (positionCardRelativeCardToPlace < 2) indexCorner = positionCardRelativeCardToPlace + 2;
                 else indexCorner = positionCardRelativeCardToPlace - 2;
 
-                PlayingCard card = subGridOfTheCardToPlace[positionCardRelativeCardToPlace].getCard();
+                PlayingCard card = subGridOfTheCardToPlace[positionCardRelativeCardToPlace].getPlayingCard();
 
                 if ((!card.isSide() && (card.getFaceUpCorners().get(indexCorner) == Item.BLOCKED)) ||
                         (card.isSide() && (card.getFaceDownCorners().get(indexCorner) == Item.BLOCKED)))

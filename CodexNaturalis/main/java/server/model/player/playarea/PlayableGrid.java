@@ -75,8 +75,8 @@ public class PlayableGrid implements Serializable {
      */
     private void updateCounter(PlayableCard[] subGrid, PlayableCard card) {
         if (subGrid != null) {
-            ArrayList<Item> corners = !card.getCard().isSide() ?
-                    card.getCard().getFaceUpCorners() : card.getCard().getFaceDownCorners();
+            ArrayList<Item> corners = !card.getPlayingCard().isSide() ?
+                    card.getPlayingCard().getFaceUpCorners() : card.getPlayingCard().getFaceDownCorners();
             for (int index = 0; index < corners.size(); index++) {
                 if (index < 4) {
                     if (subGrid[index] != null) {
@@ -84,9 +84,9 @@ public class PlayableGrid implements Serializable {
                         if (index < 2) indexCorner = index + 2;
                         else indexCorner = index - 2;
                         this.decrementCounterItem(
-                                !subGrid[index].getCard().isSide() ?
-                                        subGrid[index].getCard().getFaceUpCorners().get(indexCorner) :
-                                        subGrid[index].getCard().getFaceDownCorners().get(indexCorner)
+                                !subGrid[index].getPlayingCard().isSide() ?
+                                        subGrid[index].getPlayingCard().getFaceUpCorners().get(indexCorner) :
+                                        subGrid[index].getPlayingCard().getFaceDownCorners().get(indexCorner)
                         );
                     }
                 }
@@ -133,7 +133,7 @@ public class PlayableGrid implements Serializable {
         for (int row = 0; row < height; row++) {
             for (int coloumn = 0; coloumn < width; coloumn++) {
                 if (grid[row][coloumn] != null) {
-                    if (grid[row][coloumn].getCard().equals(card))
+                    if (grid[row][coloumn].getPlayingCard().equals(card))
                         return grid[row][coloumn];
                 }
             }
@@ -242,7 +242,7 @@ public class PlayableGrid implements Serializable {
         for (int row = height - 1; row > -1; row--) {
             for (int coloumn = height - 1; coloumn > -1; coloumn--) {
                 if (grid[row][coloumn] != null) {
-                    if (grid[row][coloumn].getCard().getKingdom() == kingdom)
+                    if (grid[row][coloumn].getPlayingCard().getKingdom() == kingdom)
                         cards.add(grid[row][coloumn]);
                 }
             }
@@ -276,7 +276,7 @@ public class PlayableGrid implements Serializable {
             PlayableCard cardToCheck = this.getCard(placementCardToCheck);
             //System.out.println("reference:" + card + " correlate: " + cardToCheck);
             if (cardToCheck != null) {
-                if ((cardToCheck.getCard().getKingdom() != objective.getItem().get(indexOfTheCard)) || cardToCheck.isObjectiveChecked())
+                if ((cardToCheck.getPlayingCard().getKingdom() != objective.getItem().get(indexOfTheCard)) || cardToCheck.isObjectiveChecked())
                     occurrenceOfTheObjectiveFound = false;
                 else {
                     cardToCheck.setObjectiveChecked(true);
@@ -312,7 +312,7 @@ public class PlayableGrid implements Serializable {
             }
             PlayableCard cardToCheck = this.getCard(placementCardToCheck);
             if (cardToCheck != null) {
-                if (cardToCheck.getCard().getKingdom() != objective.getItem().get(indexOfTheCard) || cardToCheck.isObjectiveChecked())
+                if (cardToCheck.getPlayingCard().getKingdom() != objective.getItem().get(indexOfTheCard) || cardToCheck.isObjectiveChecked())
                     occurrenceOfTheObjectiveFound = false;
                 else {
                     cardToCheck.setObjectiveChecked(true);

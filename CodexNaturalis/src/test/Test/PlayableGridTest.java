@@ -135,15 +135,15 @@ class PlayableGridTest {
     void getCard() {
         System.out.println("\ngetCard test:");
         Assertions.assertEquals(playableResource12, playableGrid.getCard(resourcePlacement12));
-        System.out.println("In position "+ resourcePlacement12.toString()+ " there is: "+ playableGrid.getCard(resourcePlacement12).getCard().toString());
+        System.out.println("In position "+ resourcePlacement12.toString()+ " there is: "+ playableGrid.getCard(resourcePlacement12).getPlayingCard().toString());
     }
 
     @Test
     void getOrigin() {
         System.out.println("\ngetOrigin test:");
         PlacementCard o = new PlacementCard(0,0);
-        Assertions.assertEquals(starterCard, playableGrid.getCard(o).getCard());
-        System.out.println("In position "+ o.toString()+ " there is: "+ playableGrid.getCard(o).getCard().toString());
+        Assertions.assertEquals(starterCard, playableGrid.getCard(o).getPlayingCard());
+        System.out.println("In position "+ o.toString()+ " there is: "+ playableGrid.getCard(o).getPlayingCard().toString());
     }
 
     @Test

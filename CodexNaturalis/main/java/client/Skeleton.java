@@ -10,7 +10,7 @@ import java.io.File;
 import java.io.IOException;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
-
+//todo aggiungere sistema di semafori per thread
 public class Skeleton extends UnicastRemoteObject implements SkeletonInterface  {
 
     CommandLineInterface commandLineInterface = new CommandLineInterface();
@@ -40,8 +40,12 @@ public class Skeleton extends UnicastRemoteObject implements SkeletonInterface  
 
     /** Methods for drawing the main gameplay*/
     public void drawPlayingScreen(Player player, Game game)throws RemoteException{
-        commandLineInterface.drawPlayingScreen(player, game);
+        Thread thread = new Thread(() -> {
+            commandLineInterface.drawPlayingScreen(player, game);
+        });
+        thread.start();
     }
+
 
 
     public void drawCommonArea(Game game, Player player)throws RemoteException{

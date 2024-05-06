@@ -26,6 +26,7 @@ public class ClientMainRMI {
 
             String nickname;  // identificatore univoco del giocatore
             int id = 0;// identificatore univoco della partita
+            GameControllerInterface gameController;
 
             //set up
             Scanner s = new Scanner(System.in);
@@ -72,6 +73,7 @@ public class ClientMainRMI {
                             //System.out.println(server.showGames());
                             cli.clear();
                             client.drawLobby(server.getGameManager(), 2);
+                            server.showGames();
                             System.out.println("Insert a game id:");
                             id = Integer.parseInt(s.nextLine().trim()); //numberformatexception
                             server.joinGame(id, nickname); //nogames, alreadyjoined, gameisfull
@@ -93,13 +95,13 @@ public class ClientMainRMI {
                         client.drawLobby(server.getGameManager(), 2);
                         System.out.println("You crated a new game. Your game id is:" + id);
                         selectColor(cli, client, nickname, id, s, server);
+                        gameController = server.getGameManager().findGameControllerByGameId(id);
                         break;
 
                     case "!start":
                         /** start game */
-                        while (true) {
                             try {
-                                server.startGame(nickname);
+                                gameController = server.getGameManager().findGameControllerByGameId(id);                                server.startGame(nickname);
                                 break label;
                             } catch (Exception e) {
                                 System.out.println(e.getMessage());
@@ -107,7 +109,7 @@ public class ClientMainRMI {
                                 break;
                             }
 
-                        }
+
 
                     default:
                         System.out.println("Invalid command.");
@@ -115,12 +117,61 @@ public class ClientMainRMI {
 
             }
 
-            GameControllerInterface gameController = server.getGameManager().findGameControllerByGame(server.getGameManager().findGameById(id));
+            //GameControllerInterface gameController = server.getGameManager().findGameControllerByGame(server.getGameManager().findGameById(id));
 
-            /** scegliere un colore*/
+            /** primo turno*/
+            label:
+            while (true) {
+                try {
+                    System.out.println("choose a side to place your starter card : !front or !back" + id);
+                    String action = s.nextLine().trim();
+
+                    switch (action) {
+                        case "!front":
+                            gameController.placeCard(0, nickname, false, 50, 50);
+                            gameController.drawStartingHand(nickname);
+                            break label;
+                        case "!back":
+                            gameController.placeCard(0, nickname, true, 50, 50);
+                            gameController.drawStartingHand(nickname);
+                            break label;
+
+                        default:
+                            System.out.println("invalid command" + id);
+                            break;
 
 
-            //System.out.println(server.getGameManager().findGameById(id));
+                    }
+                } catch (Exception e) {
+                    System.out.println(e.getMessage());
+                    e.printStackTrace();
+                }
+            }
+
+            label:
+            while (true) {
+                try {
+                    System.out.println("pick an objective card : !1 or !2");
+                    String action = s.nextLine().trim();
+
+                    switch (action) {
+                        case "!0":
+                        gameController.chooseObjective(0, nickname);
+                            break label;
+                        case "!1":
+                        gameController.chooseObjective(1, nickname);
+                            break label;
+
+                        default:
+                            System.out.println("invalid command" + id);
+                            break;
+                    }
+                } catch (Exception e) {
+                    System.out.println(e.getMessage());
+                    e.printStackTrace();
+                }
+            }
+
 
 
             /** azioni disponibili durante la partita*/
@@ -131,7 +182,7 @@ public class ClientMainRMI {
                     String action = s.nextLine().trim();
 
                     switch (action) {
-                        case "!commonarea": //showcommonarea
+                        case "!commonarea":
                             break;
                         case "!objectives": //showcommonarea
                             break;
@@ -184,7 +235,11 @@ public class ClientMainRMI {
             }
 
         }
+
+
     }
+
+
 
 
 }

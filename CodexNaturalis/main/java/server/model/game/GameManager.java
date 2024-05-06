@@ -163,8 +163,9 @@ public class GameManager implements Serializable{
         return null; // Se il gioco non è stato trovato
     }
 
-    public GameControllerInterface findGameControllerByGame(Game game) {
+    public GameControllerInterface findGameControllerByGameId(int id) {
         for (Map.Entry<GameControllerInterface, Game> entry : gameControllerGameMap.entrySet()) {
+             Game  game = findGameById(id);
             if (entry.getValue().equals(game)) {
                 return entry.getKey(); // Restituisci il GameController associato al gioco specificato
             }

@@ -9,7 +9,10 @@ public interface GameControllerInterface extends Remote {
     public void drawCommonCard(String type,int choice , String nickname)throws RemoteException, PlayerUndefinedException;
     public void drawDeckCard(String type , String nickname)throws RemoteException, PlayerUndefinedException;
     /** The idCard is the number of the card in the hand that the player want to place on his PlayableGrid**/
-    public void placeCard(int idCArd , String nickname)throws RemoteException, PlayerUndefinedException, NotPlaceableException;
+    public void placeCard(int idCard, String nickname, boolean side, Integer X, Integer Y)throws RemoteException, PlayerUndefinedException, NotPlaceableException;
+
+    public void chooseObjective(int idCard, String nickname) throws RemoteException, PlayerUndefinedException;
+
+    public void drawStartingHand(String nickname) throws RemoteException, PlayerUndefinedException;
+
     }
-
-
