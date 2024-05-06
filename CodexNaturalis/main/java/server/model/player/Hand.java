@@ -11,7 +11,7 @@ public class Hand<T> implements Serializable {
     private final Integer maximumNumOfCards;
 
     /** The hand of the player.*/
-    Hand(Integer maximumNumOfCards) {
+    public Hand(Integer maximumNumOfCards) {
         this.maximumNumOfCards = maximumNumOfCards;
         cards = new ArrayList<T>();
     }

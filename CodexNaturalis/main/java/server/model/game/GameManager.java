@@ -2,9 +2,12 @@ package main.java.server.model.game;
 import java.io.Serializable;
 
 import main.java.Exceptions.*;
+import main.java.server.controller.GameController;
 import main.java.server.model.player.Player;
+import main.java.server.remoteInterfaces.GameControllerInterface;
+import main.java.server.remoteInterfaces.SkeletonInterface;
 
-import java.lang.reflect.Array;
+import java.rmi.RemoteException;
 import java.util.*;
 
 public class GameManager implements Serializable{
@@ -12,6 +15,7 @@ public class GameManager implements Serializable{
     private ArrayList<Player> waitingPlayers;
     private ArrayList<Game> games;
     private Map<Player, Game> selectedGame;
+    private Map<GameControllerInterface, Game> gameControllerGameMap;
 
 
     /** Constructor */
@@ -21,11 +25,12 @@ public class GameManager implements Serializable{
         this.waitingPlayers = new ArrayList<Player>();
         this.games = new ArrayList<Game>();
         this.selectedGame = new HashMap<Player, Game>();
+        this.gameControllerGameMap= new HashMap<GameControllerInterface, Game>();
     }
 
 
     /** Checks if the nickname is already taken.*/
-    public void checkNickname(String nickname) throws NicknameAlreadyTakenException {
+    public synchronized void checkNickname(String nickname) throws NicknameAlreadyTakenException {
         if (!allPlayers.isEmpty() && getAllPlayers()!=null) {
             Iterator<Player> playerIterator = getAllPlayers().iterator();
             while (playerIterator.hasNext()) {
@@ -38,10 +43,10 @@ public class GameManager implements Serializable{
     }
 
     /** Sets the nickname of Player*/
-    public void setNickname(String nickname) throws NicknameAlreadyTakenException {
+    public synchronized void setNickname(String nickname, SkeletonInterface client) throws NicknameAlreadyTakenException {
         try{
             checkNickname(nickname);
-            Player p = new Player(nickname);
+            Player p = new Player(nickname, client);
             waitingPlayers.add(p);
             allPlayers.add(p);
         } catch (NicknameAlreadyTakenException e) {
@@ -50,12 +55,12 @@ public class GameManager implements Serializable{
     }
 
     /** Adds a player to the waiting list.*/
-    public void addWaitingPlayer(Player player){
+    public synchronized void addWaitingPlayer(Player player){
         waitingPlayers.add(player);
     }
 
     /** Maps a player to the game they want to join.*/
-    public void joinGame(int id, String nickname) throws AlreadyJoinedException, GameIsFullException, NoGamesException {
+    public synchronized void joinGame(int id, String nickname) throws AlreadyJoinedException, GameIsFullException, NoGamesException {
 
             if(findGameById(id)==null)throw new NoGamesException("There are no games with such id");
             Game game= findGameById(id);
@@ -70,6 +75,7 @@ public class GameManager implements Serializable{
             if (game.isFull()){
                 throw new GameIsFullException("The selected game is full.");
             }
+            selectedGame.get(player).addToAvailableColors(player.getColor());
             selectedGame.put(player, game);
             game.addPlayer(player);
             waitingPlayers.remove(player);
@@ -77,7 +83,7 @@ public class GameManager implements Serializable{
 
     /** Given what game to start, it adds the players waiting for that game and starts it*/
 
-    public void startGame(Game game, Player player) throws NotEnoughPlayersException, NotTheHostException{
+    public synchronized void startGame(Game game, Player player) throws NotEnoughPlayersException, NotTheHostException{
         int playersJoined=0;
             if(player.equals(game.getHost())){
                 for(Player p : allPlayers){
@@ -85,7 +91,7 @@ public class GameManager implements Serializable{
                         playersJoined++;
                     }
                 }
-                if(playersJoined >1 && playersJoined <5){
+                if(playersJoined >0 && playersJoined <5){//todo >1
                     game.setUpGame();
                 }else{
                     throw new NotEnoughPlayersException("Not enough players to start.");
@@ -98,14 +104,18 @@ public class GameManager implements Serializable{
     }
 
     /** Player Host creates a game*/
-    public int createGame(String nickname){
+    public synchronized int createGame(String nickname) throws RemoteException {
         Player host= findPlayerByNickname(nickname);
         int id = games.size();
         Game game = new Game(host, id);
         games.add(game);
         selectedGame.put(host, game);
         waitingPlayers.remove(host);
+        GameControllerInterface gameController = new GameController(game) {
+        };
+        gameControllerGameMap.put(gameController, game);
         return id;
+
 
     }
 
@@ -149,9 +159,18 @@ public class GameManager implements Serializable{
                 }
             }
         }
+
         return null; // Se il gioco non è stato trovato
     }
 
+    public GameControllerInterface findGameControllerByGame(Game game) {
+        for (Map.Entry<GameControllerInterface, Game> entry : gameControllerGameMap.entrySet()) {
+            if (entry.getValue().equals(game)) {
+                return entry.getKey(); // Restituisci il GameController associato al gioco specificato
+            }
+        }
+        return null; // Se non viene trovato alcun GameController per il gioco specificato
+    }
 
 
 

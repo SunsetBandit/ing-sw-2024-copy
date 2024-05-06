@@ -11,6 +11,9 @@ import java.io.Serializable;
 import java.util.*;
 
 public class Game implements Serializable {
+
+    private GameNotifier gameNotifier = new GameNotifier(this);
+
     private int id = 0;
 
     private ArrayList<Color> availableColors;
@@ -98,6 +101,7 @@ public class Game implements Serializable {
         player.setCommonArea(commonArea);
         availableColors = new ArrayList<>(Arrays.asList(Color.values()));
         availableColors.remove(Color.BLACK);
+
     }
 
     /**
@@ -165,14 +169,14 @@ public class Game implements Serializable {
         for (Player player : players) {
             if (Objects.equals(player.getNickname(), nickname)) return player;
         }
-        throw new PlayerUndefinedException("there is no player defined by this nickname:" + nickname);
+        throw new PlayerUndefinedException("There is no player with Nickname: " + nickname);
     }
 
     public Player getPlayerByColor(Color color) throws PlayerUndefinedException {
         for (Player player : players) {
             if (player.getColor() == color) return player;
         }
-        throw new PlayerUndefinedException("there is no player associated to this color:" + color);
+        throw new PlayerUndefinedException("There is no player associated with: " + color);
     }
 
     /**
@@ -180,7 +184,9 @@ public class Game implements Serializable {
      * @param color  color associates to the token of the palyer
      * @throws ColorAlreadyTakenException
      */
-    public void setColorOfAPlayer(Player player, Color color) throws ColorAlreadyTakenException, BlackColorException {
+    public void setColorOfAPlayer(Player player, Color color) throws ColorAlreadyTakenException, BlackColorException, PlayerUndefinedException {
+
+
         if (color != Color.BLACK) {
             boolean colorIsAvailable = false;
             for (Color c : availableColors) {
@@ -191,19 +197,18 @@ public class Game implements Serializable {
                 }
             }
             if (!colorIsAvailable) {
-                try {
+
                     throw new ColorAlreadyTakenException(color + " is taken already by "+this.getPlayerByColor(color).getNickname());
-                } catch (PlayerUndefinedException e) {
-                    throw new RuntimeException(e);
-                }
+
             } else {
                 player.setColor(color);
             }
-        } else throw new BlackColorException("It is not possible to choose +" + color +
+        }else throw new BlackColorException("It is not possible to choose" + color +
                 " because it is associated to the flow of the game");
     }
 
-    /**
+
+        /**
      * For each player are drawn one starter card and two objective cards.
      * The starter card is put in the main hand, and the objective card are put in a second hand.
      * During the first turn, the starter card is placed and the secret objective is chosen.
@@ -218,7 +223,12 @@ public class Game implements Serializable {
             obejectiveCards.add(commonArea.drawFromObjectiveDeck());
             obejectiveCards.add(commonArea.drawFromObjectiveDeck());
             player.setObjectiveCards(obejectiveCards);
+
         }
+
+       try{ gameNotifier.StartOfTheGame(players);}
+       catch(Exception e){}
+
     }
 
     public void shufflePlayers() throws NoPlayersInitializedException {
@@ -226,6 +236,13 @@ public class Game implements Serializable {
         Collections.shuffle(players);
         firstPlayer.setPlayer(players.getFirst());
         firstPlayer.setColor(Color.BLACK);
+    }
+
+    public void removePlayer(Player player){
+        players.remove(player);
+    }
+    public void addToAvailableColors(Color color){
+        availableColors.add(color);
     }
 
     @Override

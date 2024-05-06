@@ -8,7 +8,7 @@ import java.rmi.*;
 
 public interface GameManagerControllerInterface extends Remote {
 
-    public void setNickname(String nickname) throws RemoteException, NicknameAlreadyTakenException;
+    public void setNickname(String nickname, SkeletonInterface client) throws RemoteException, NicknameAlreadyTakenException;
     public GameManager getGameManager() throws RemoteException;
     public void send(String msg) throws RemoteException;
    // public String getName() throws RemoteException;

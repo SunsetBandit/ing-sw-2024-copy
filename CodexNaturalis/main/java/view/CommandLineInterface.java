@@ -20,15 +20,14 @@ import main.java.server.model.player.playarea.PlayableCard;
 import main.java.server.model.player.playarea.PlayableGrid;
 import main.java.server.model.player.playarea.PlayerArea;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.io.IOException;
+import java.io.*;
 import java.util.*;
 
 import static java.lang.Integer.parseInt;
+import static main.java.server.model.card.Item.*;
+import static main.java.server.model.card.Objective.Type.*;
 
-public class CommandLineInterface implements DrawInterface {
+public class CommandLineInterface implements DrawInterface, Serializable {
     public static final String RED = "\u001B[31m";
     public static final String GREEN = "\u001B[32m";
     public static final String YELLOW = "\u001B[33m";
@@ -102,6 +101,9 @@ public class CommandLineInterface implements DrawInterface {
                                 "║                                               ║\n" +
                                 "╚═══════════════════════════════════════════════╝\n");
                 break;
+
+            default:
+                ;
         }
     }
 
@@ -164,7 +166,7 @@ public class CommandLineInterface implements DrawInterface {
                 "                                                         |                                    |.\n" +
                 "                                                         |                                    |.\n" +
                 "                                                         |                                    |.\n" +
-                "                                                         |   ____                                       _____________________________|___\n" +
+                "                                                         |   _________________________________|___\n" +
                 "                                                         |  /                                    /.\n" +
                 "                                                         \\_/dc__________________________________/.");
 
@@ -270,7 +272,7 @@ public class CommandLineInterface implements DrawInterface {
     public void drawPlayingScreen(Player player, Game game) {
         drawGrid(player.getPlayerArea().getGridOfCards());
         drawItemCounter(player);
-        drawHand(player.getObjectHand());
+        drawHand(player);
         drawScoreboard(game);
     }
 
@@ -346,7 +348,11 @@ public class CommandLineInterface implements DrawInterface {
             System.out.print("\n");
         }
         drawCommands(3);
-        drawHand(player.getObjectHand());
+        Iterator<ObjectiveCard> obj = commonArea.getCommonObjectiveCards();
+        ArrayList<Object> objArray = new ArrayList<>();
+        while(obj.hasNext()){objArray.add(obj.next());}
+        drawObjective(objArray);
+        drawHand(player);
         drawScoreboard(game);
     }
 
@@ -423,18 +429,28 @@ public class CommandLineInterface implements DrawInterface {
     }
 
     @Override
-    public void drawObjective(Objective objective) {
-
+    public void drawObjective(ArrayList<Object> objectiveCards) {
+        PlacementCard placementCard= new PlacementCard(0,0);
+        ArrayList<Map<Integer, String>> artList = new ArrayList<>();
+        for(Object card: objectiveCards){
+            saveLine(artList, card,0,0, placementCard);
+        }
+        for(int i=0; i<=4;i++){
+            for(int j=0;j<artList.size();j++){
+                System.out.print(artList.get(j).get(i));
+            }
+            System.out.print("\n");
+        }
     }
 
     @Override
     public void drawItemCounter(Player player) {
         System.out.print(" \uD83C\uDF44"+"x");
-        System.out.print(player.getPlayerArea().getGridOfCards().getCounterItem(Item.MUSHROOM));
+        System.out.print(player.getPlayerArea().getGridOfCards().getCounterItem(MUSHROOM));
         System.out.print(" \uD83E\uDD6C"+"x");
         System.out.print(player.getPlayerArea().getGridOfCards().getCounterItem(Item.PLANT));
         System.out.print(" \uD83D\uDC3A"+"x");
-        System.out.print(player.getPlayerArea().getGridOfCards().getCounterItem(Item.ANIMAL));
+        System.out.print(player.getPlayerArea().getGridOfCards().getCounterItem(ANIMAL));
         System.out.print(" \uD83E\uDD8B"+"x");
         System.out.print(player.getPlayerArea().getGridOfCards().getCounterItem(Item.INSECT));
         System.out.print(" \uD83E\uDEB6"+"x");
@@ -447,7 +463,7 @@ public class CommandLineInterface implements DrawInterface {
     }
 
     @Override
-    public void drawHand(Hand hand) {
+    public void drawHand(Player player) {
         PlacementCard placementCard= new PlacementCard(0,0);
         ArrayList<Object> handFrontBack = new ArrayList<>();
         for(int i=0;i<=300;i++){System.out.print("=");}
@@ -457,23 +473,24 @@ public class CommandLineInterface implements DrawInterface {
                 "╩ ╩╩ ╩╝╚╝═╩╝"+RESET);
         System.out.print("\n");
 
-        for(Object card: hand.getCardsAsList()){
-            handFrontBack.add(card);
-        }
-        /*for(Object card: hand.getCardsAsList()){
-            handFrontBack.add(card);
-        }*/
+        Object secretObjective = player.getSecretObjective();
+        handFrontBack.addAll(player.getObjectHand().getCardsAsList());
+        //handFrontBack.addAll(player.getObjectHand().getCardsAsList());
+        handFrontBack.add(null);
+        handFrontBack.add(player.getSecretObjective());
 
 
         ArrayList<Map<Integer, String>> artList = new ArrayList<>();
-        for(int i=0;i<handFrontBack.size();i++){
+        for(int i=0;i<handFrontBack.size()-2;i++){
             //if(i>= handFrontBack.size()/2){((PlayingCard)handFrontBack.get(i)).setSide(true);}
             saveLine(artList, handFrontBack.get(i),0,0, placementCard);
         }
+        saveLine(artList, handFrontBack.get(3),0,1, placementCard);
+        saveLine(artList, handFrontBack.get(4),0,1, placementCard);
+
         for(int i=0; i<=4;i++){
             for(int j=0;j<artList.size();j++){
                 System.out.print(artList.get(j).get(i));
-
             }
             System.out.print("\n");
         }
@@ -550,12 +567,13 @@ public class CommandLineInterface implements DrawInterface {
         ArrayList<String> string = new ArrayList<>();
         ArrayList<Item> corners;
         ArrayList<Item> starterItems = null;
+        ArrayList<String> objective = new ArrayList<>();
         StringBuilder starterItemsString = new StringBuilder();
         String color="";
         ArrayList<String> cost = new ArrayList<>();
         String reward = "";
 
-        if (card != null) {
+        if (card != null && !(card instanceof ObjectiveCard)) {
             if(((PlayingCard)card).getKingdom()!=null){
                 switch (((PlayingCard)card).getKingdom()){
                     case MUSHROOM:
@@ -633,6 +651,41 @@ public class CommandLineInterface implements DrawInterface {
             }
         }
 
+
+        if(card instanceof ObjectiveCard){
+            switch (((ObjectiveCard)card).getObjective().getType()){
+                case DIAGONAL, LETTER_L, THREE_OBJECTS, TWO_OBJECTS:
+                    ArrayList<Item> items = ((ObjectiveCard)card).getObjective().getItem();
+                    for (Item item : items) {
+                        switch (item) {
+                            case MUSHROOM:
+                                objective.add("\uD83C\uDF44");
+                                break;
+                            case ANIMAL:
+                                objective.add("\uD83D\uDC3A");
+                                break;
+                            case PLANT:
+                                objective.add("\uD83E\uDD6C");
+                                break;
+                            case INSECT:
+                                objective.add("\uD83E\uDD8B");
+                                break;
+                            case INKWELL:
+                                objective.add("\uD83E\uDDC9");
+                                break;
+                            case MANUSCRIPT:
+                                objective.add("\uD83D\uDCDC");
+                                break;
+                            case QUILL:
+                                objective.add("\uD83E\uDEB6");
+                                break;
+                        }
+                    }
+            }
+        }
+
+
+
         if (card instanceof GoldCard) {
             for (Item item : ((GoldCard) card).getCost()) {
                 switch (item) {
@@ -703,23 +756,99 @@ public class CommandLineInterface implements DrawInterface {
                     artMap.put(4, "╰" + string.get(3) + "──────────────" + string.get(2) + "╯");
                     artList.add(artMap);
                 } else {
-                    if (card == null) {
-                        artMap.put(0,"                     ");
-                        artMap.put(1,"                     ");
-                        artMap.put(2,"         ");
-                        y -= starterPlacement.getpositionY();
-                        y*=-1;
-                        String diff = String.valueOf(x)+String.valueOf(y);
-                        if((x%2==0&&y%2==0)||(x%2!=0&&y%2!=0)){
-                            artMap.put(2,artMap.get(2)+x+","+y);
-                            for(int k=0;k<=10-diff.length();k++){artMap.put(2,artMap.get(2) + " ");}
+                    if(card instanceof ObjectiveCard){
+                        if(((ObjectiveCard) card).getObjective().getType().equals(DIAGONAL)){
+                            if(((ObjectiveCard) card).getObjective().getItem().getFirst().equals(Item.PLANT)||((ObjectiveCard) card).getObjective().getItem().getFirst().equals(Item.INSECT)){
+                                artMap.put(0, GOLD+"╭───────────"+((ObjectiveCard) card).getPoints()+"─────── ╮"+RESET);
+                                artMap.put(1, GOLD+"│     "+objective.get(0)+"            │"+RESET);
+                                artMap.put(2, GOLD+"│        "+objective.get(1)+"         │"+RESET);
+                                artMap.put(3, GOLD+"│           "+objective.get(2)+"      │"+RESET);
+                                artMap.put(4, GOLD+"╰─────────────────── ╯"+RESET);
+                                artList.add(artMap);
+                            } else {
+                                if(((ObjectiveCard) card).getObjective().getItem().getFirst().equals(Item.MUSHROOM)||((ObjectiveCard) card).getObjective().getItem().getFirst().equals(Item.ANIMAL)){
+                                    artMap.put(0, GOLD+"╭──────────"+((ObjectiveCard) card).getPoints()+"──────── ╮"+RESET);
+                                    artMap.put(1, GOLD+"│            "+objective.get(0)+"     │"+RESET);
+                                    artMap.put(2, GOLD+"│         "+objective.get(1)+"        │"+RESET);
+                                    artMap.put(3, GOLD+"│      "+objective.get(2)+"           │"+RESET);
+                                    artMap.put(4, GOLD+"╰─────────────────── ╯"+RESET);
+                                    artList.add(artMap);
+                                }
+                            }
                         }else{
-                            artMap.put(2,"                     ");
+                            if(((ObjectiveCard) card).getObjective().getType().equals(LETTER_L)){
+                                switch (((ObjectiveCard) card).getObjective().getItem().getFirst()){
+                                    case PLANT:
+                                        artMap.put(0, GOLD+"╭──────────"+((ObjectiveCard) card).getPoints()+"──────── ╮"+RESET);
+                                        artMap.put(1, GOLD+"│       "+objective.get(2)+"          │"+RESET);
+                                        artMap.put(2, GOLD+"│       "+objective.get(1)+"          │"+RESET);
+                                        artMap.put(3, GOLD+"│          "+objective.get(0)+"       │"+RESET);
+                                        artMap.put(4, GOLD+"╰─────────────────── ╯"+RESET);
+                                        artList.add(artMap);
+                                        break;
+                                    case MUSHROOM:
+                                        artMap.put(0, GOLD+"╭──────────"+((ObjectiveCard) card).getPoints()+"──────── ╮"+RESET);
+                                        artMap.put(1, GOLD+"│          "+objective.get(0)+"       │"+RESET);
+                                        artMap.put(2, GOLD+"│       "+objective.get(1)+"          │"+RESET);
+                                        artMap.put(3, GOLD+"│       "+objective.get(2)+"          │"+RESET);
+                                        artMap.put(4, GOLD+"╰─────────────────── ╯"+RESET);
+                                        artList.add(artMap);
+                                        break;
+                                    case ANIMAL:
+                                        artMap.put(0, GOLD+"╭──────────"+((ObjectiveCard) card).getPoints()+"──────── ╮"+RESET);
+                                        artMap.put(1, GOLD+"│       "+objective.get(0)+"          │"+RESET);
+                                        artMap.put(2, GOLD+"│          "+objective.get(1)+"       │"+RESET);
+                                        artMap.put(3, GOLD+"│          "+objective.get(2)+"       │"+RESET);
+                                        artMap.put(4, GOLD+"╰─────────────────── ╯"+RESET);
+                                        artList.add(artMap);
+                                        break;
+                                    case INSECT:
+                                        artMap.put(0, GOLD+"╭──────────"+((ObjectiveCard) card).getPoints()+"──────── ╮"+RESET);
+                                        artMap.put(1, GOLD+"│           "+objective.get(2)+"      │"+RESET);
+                                        artMap.put(2, GOLD+"│           "+objective.get(1)+"      │"+RESET);
+                                        artMap.put(3, GOLD+"│       "+objective.get(0)+"          │"+RESET);
+                                        artMap.put(4, GOLD+"╰─────────────────── ╯"+RESET);
+                                        artList.add(artMap);
+                                        break;
+                                }
+                            }else{
+                                if(((ObjectiveCard) card).getObjective().getType().equals(THREE_OBJECTS)){
+                                    artMap.put(0, GOLD+"╭──────────"+((ObjectiveCard) card).getPoints()+"──────── ╮"+RESET);
+                                    artMap.put(1, GOLD+"│         "+objective.get(0)+"        │"+RESET);
+                                    artMap.put(2, GOLD+"│      "+objective.get(1)+"      "+objective.get(2)+"     │"+RESET);
+                                    artMap.put(3, GOLD+"│                    │"+RESET);
+                                    artMap.put(4, GOLD+"╰─────────────────── ╯"+RESET);
+                                    artList.add(artMap);
+                                }else{
+                                    artMap.put(0, GOLD+"╭──────────"+((ObjectiveCard) card).getPoints()+"──────── ╮"+RESET);
+                                    artMap.put(1, GOLD+"│                    │"+RESET);
+                                    artMap.put(2, GOLD+"│      "+objective.get(0)+"      "+objective.get(1)+"     │"+RESET);
+                                    artMap.put(3, GOLD+"│                    │"+RESET);
+                                    artMap.put(4, GOLD+"╰─────────────────── ╯"+RESET);
+                                    artList.add(artMap);
+                                }
+                            }
                         }
-                        //artMap.put(2,artMap.get(2) + ".");
-                        artMap.put(3,"                     ");
-                        artMap.put(4,"                     ");
-                        artList.add(artMap);
+
+                    }else {
+                        if (card == null) {
+                            artMap.put(0,"                     ");
+                            artMap.put(1,"                     ");
+                            artMap.put(2,"         ");
+                            y -= starterPlacement.getpositionY();
+                            y*=-1;
+                            String diff = String.valueOf(x)+String.valueOf(y);
+                            if((x%2==0&&y%2==0)||(x%2!=0&&y%2!=0)){
+                                artMap.put(2,artMap.get(2)+x+","+y);
+                                for(int k=0;k<=10-diff.length();k++){artMap.put(2,artMap.get(2) + " ");}
+                            }else{
+                                artMap.put(2,"                     ");
+                            }
+                            //artMap.put(2,artMap.get(2) + ".");
+                            artMap.put(3,"                     ");
+                            artMap.put(4,"                     ");
+                            artList.add(artMap);
+                        }
                     }
                 }
             }
@@ -727,19 +856,46 @@ public class CommandLineInterface implements DrawInterface {
     }
 
 
-    @Override
-    public void drawCounterScreen() {
 
+
+    @Override
+    public void drawFinalScreen(Game game) {
+        drawLogo();
+        drawFinalRanking(game.getPlayers());
+        drawScoreboard(game);
     }
 
-    @Override
-    public void drawFinalScreen() {
-
+    private class PlayerComparator implements Comparator<Player>{
+        @Override
+        public int compare(Player p1, Player p2) {
+            return p2.getScore().compareTo(p1.getScore());
+        }
     }
 
     @Override
     public void drawFinalRanking(ArrayList<Player> players) {
-
+        Collections.sort(players, new PlayerComparator());
+        ArrayList<String> nickPodium = new ArrayList<>();
+        for(int i=0;i<players.size();i++){
+            nickPodium.add(players.get(i).getNickname());
+        }
+        for(int i=0;i<=4-players.size();i++){
+            nickPodium.add("");
+        }
+        StringBuilder spacing = new StringBuilder();
+        for(int i=0;i<19-nickPodium.get(1).length();i++){
+            spacing.append(" ");
+        }
+        System.out.println(
+                "\n\n                                                                        "+nickPodium.get(0)+"                                           \n" +
+                "                                                                 @───────────────────────@                         \n" +
+                "                                              "+nickPodium.get(1)+spacing+"│                       │                         \n" +
+                "                                        @───────────────────────@│           1           │                         \n" +
+                "                                        │                       │            │           │        "+nickPodium.get(2)+"                     \n" +
+                "                                        │           2           │            │           │@───────────────────────@\n" +
+                "                                        │           │           │            │           │|                       │ \n" +
+                "                                        │           │           │            │           │|           3           │\n"+
+                "                                        │           │           │            │           │|           │           │     "+nickPodium.get(3));
     }
 
     @Override

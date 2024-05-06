@@ -96,6 +96,13 @@ public class CommonArea implements Serializable {
         }
         return false;
     }
+    public boolean addObjectiveToCommonObjectives(ObjectiveCard card) {
+        if (commonObjectiveCards.toArray().length < maximumCommonObjectiveCards && card != null) {
+            commonObjectiveCards.add(card);
+            return true;
+        }
+        return false;
+    }
 
     /** Draw a card from a specific deck:*/
     public ResourceCard drawCardFromResourceDeck() {

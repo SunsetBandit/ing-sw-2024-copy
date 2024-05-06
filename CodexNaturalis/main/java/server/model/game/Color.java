@@ -11,7 +11,7 @@ public enum Color implements Serializable {
     private final String abbreviation;
 
 
-
+   
     Color(String abbreviation) {
         this.abbreviation = abbreviation;
     }
