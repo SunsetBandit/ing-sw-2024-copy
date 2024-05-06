@@ -30,7 +30,7 @@ public class PlayableCard implements Serializable {
     /**
      * Getters and setters:
      */
-    public PlayingCard getCard() {
+    public PlayingCard getPlayingCard() {
         return card;
     }
 

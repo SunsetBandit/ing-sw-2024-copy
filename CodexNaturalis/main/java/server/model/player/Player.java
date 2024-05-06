@@ -121,8 +121,8 @@ public class Player implements Serializable {
         return playerArea;
     }
 
-    public Iterator<ObjectiveCard> getObjectiveCards() {
-        return secretObjective.getCards();
+    public ArrayList<ObjectiveCard> getObjectiveCards() {
+        return secretObjective.getCardsAsList();
     }
 
     public CommonArea getCommonArea() {
@@ -179,7 +179,7 @@ public class Player implements Serializable {
      * Set the chosen objective from the two.
      */
     public void setSecretObjective(ObjectiveCard card) {
-        Iterator<ObjectiveCard> iterator = this.getObjectiveCards();
+        Iterator<ObjectiveCard> iterator = secretObjective.getCards();
         while (iterator.hasNext()) {
             ObjectiveCard toRemove = iterator.next();
             if (!toRemove.equals(card))

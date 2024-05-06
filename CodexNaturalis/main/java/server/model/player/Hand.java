@@ -1,6 +1,7 @@
 package main.java.server.model.player;
 
 import main.java.server.model.cardOld.PlayingCard;
+import main.java.server.model.player.playarea.PlayableCard;
 
 import java.io.Serializable;
 import java.util.*;
@@ -39,6 +40,7 @@ public class Hand<T> implements Serializable {
     public ArrayList<T> getCardsAsList() {
         return cards;
     }
+
 
     /** Checks if the hand is empty.*/
     public boolean isEmpty() {

@@ -3,6 +3,9 @@ package main.java.server.controller;
 import main.java.Exceptions.NotPlaceableException;
 import main.java.Exceptions.PlayerUndefinedException;
 import main.java.server.model.game.Game;
+import main.java.server.model.player.Player;
+import main.java.server.model.player.playarea.PlacementCard;
+import main.java.server.model.player.playarea.PlayableCard;
 import main.java.server.remoteInterfaces.GameControllerInterface;
 
 import java.rmi.RemoteException;
@@ -34,16 +37,42 @@ public class GameController extends UnicastRemoteObject implements GameControlle
         }
     }
     /** The idCard is the number of the card in the hand that the player want to place on his PlayableGrid**/
-    public void placeCard(int idCArd, String nickname) throws RemoteException, PlayerUndefinedException, NotPlaceableException {
-        if(!game.getPlayerByNickname(nickname).place(game.getPlayerByNickname(nickname).getHandAsArrayList().get(idCArd)))
+    public void placeCard(int idCard, String nickname, boolean side, Integer X, Integer Y) throws RemoteException, PlayerUndefinedException, NotPlaceableException {
+        PlacementCard placement= new PlacementCard(X, Y);
+
+        Player player = game.getPlayerByNickname(nickname);
+        PlayableCard card = player.getHandAsArrayList().get(idCard);
+
+        card.setPlacement(placement);
+        card.getPlayingCard().setSide(side);
+        if(!player.place(card))
         { throw new NotPlaceableException("This card cannot be placed here");
         }
-        else
-        {
-            System.out.println("The card could not be placed,try again");
-        }
+        player.getClient().setDrawFlag(true);
+        player.getClient().setPlaceFlag(false);
+        player.getClient().send("CARD PLACED SUCCESFULLY");
+        player.getClient().drawPlayingScreen(player, game);
+    }
+
+    public void chooseObjective(int idCard, String nickname) throws RemoteException, PlayerUndefinedException {
+
+        Player player = game.getPlayerByNickname(nickname);
+        player.setSecretObjective(player.getObjectiveCards().get(idCard));
+
+        player.getClient().send("OBJECTIVE CHOSEN SUCCESFULLY");
+        player.getClient().drawPlayingScreen(player, game);
+    }
+
+    public synchronized void drawStartingHand(String nickname) throws RemoteException, PlayerUndefinedException{
+        Player player = game.getPlayerByNickname(nickname);
+            player.DrawResourceCardFromResourceDeck();
+            player.DrawResourceCardFromResourceDeck();
+            player.DrawGoldCardFromGoldDeck();
 
     }
+
+    //todo add method for startercard
+
 
 }
 
