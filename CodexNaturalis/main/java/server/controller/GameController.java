@@ -10,7 +10,6 @@ import main.java.server.remoteInterfaces.GameControllerInterface;
 
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
-//todo: midwoork, the code is good
 
 public class GameController extends UnicastRemoteObject implements GameControllerInterface {
 
@@ -19,23 +18,41 @@ public class GameController extends UnicastRemoteObject implements GameControlle
     public GameController(Game game)throws RemoteException {
         this.game = game;
     }
-    public void drawCommonCard(String type,int choice, String nickname) throws PlayerUndefinedException {
-        switch (type){
-            case "Resource":
-               game.getPlayerByNickname(nickname).DrawResourceCardFromCommonResource(choice);
-            case "Gold":
-                game.getPlayerByNickname(nickname).DrawGoldCardFromCommonGold(choice);
+    public void drawCommonCard(String type,int choice, String nickname) throws RemoteException, PlayerUndefinedException, InterruptedException {
+        Player player = game.getPlayerByNickname(nickname);
+        switch (type.toLowerCase()){
+            case "resource":
+               player.DrawResourceCardFromCommonResource(choice);
+               break;
+            case "gold":
+                player.DrawGoldCardFromCommonGold(choice);
+                break;
         }
+        player.getClient().setDrawFlag(false);
+        player.getClient().setTurnFlag(false);
+        player.getClient().drawCommonArea(game,player);
+        player.getClient().send("YOU HAVE DRAWN. END OF YOUR TURN");
+        game.getGameNotifier().checkEndGame(player);
+        game.getGameNotifier().Turn();
     }
-    public void drawDeckCard(String type, String nickname) throws RemoteException, PlayerUndefinedException {
-        switch (type){
-            case "Resource":
-                game.getPlayerByNickname(nickname).DrawResourceCardFromResourceDeck();
-            case "Gold":
-                game.getPlayerByNickname(nickname).DrawGoldCardFromGoldDeck();
+    public void drawDeckCard(String type, String nickname) throws RemoteException, PlayerUndefinedException, InterruptedException {
+        Player player = game.getPlayerByNickname(nickname);
+        switch (type.toLowerCase()){
+            case "resource":
+                player.DrawResourceCardFromResourceDeck();
+                break;
+            case "gold":
+                player.DrawGoldCardFromGoldDeck();
+                break;
+        }
+        player.getClient().setDrawFlag(false);
+        player.getClient().setTurnFlag(false);
+        player.getClient().drawCommonArea(game,player);
+        player.getClient().send("YOU HAVE DRAWN. END OF YOUR TURN");
+        game.getGameNotifier().checkEndGame(player);
+        game.getGameNotifier().Turn();
+    }
 
-        }
-    }
     /** The idCard is the number of the card in the hand that the player want to place on his PlayableGrid**/
     public void placeCard(int idCard, String nickname, boolean side, Integer X, Integer Y) throws RemoteException, PlayerUndefinedException, NotPlaceableException {
         PlacementCard placement= new PlacementCard(X, Y);
@@ -61,19 +78,18 @@ public class GameController extends UnicastRemoteObject implements GameControlle
         if (idCard ==1)player.getObjectiveCards().remove(0);
 
 
-
-        player.getClient().send("OBJECTIVE CHOSEN SUCCESFULLY");
         player.getClient().drawPlayingScreen(player, game);
+        player.getClient().send("OBJECTIVE CHOSEN SUCCESFULLY");
     }
 
-    public synchronized void drawStartingHand(String nickname) throws RemoteException, PlayerUndefinedException{
+    public synchronized void drawStartingHand(String nickname) throws RemoteException, PlayerUndefinedException, InterruptedException {
         Player player = game.getPlayerByNickname(nickname);
             player.DrawResourceCardFromResourceDeck();
             player.DrawResourceCardFromResourceDeck();
             player.DrawGoldCardFromGoldDeck();
-        player.getClient().drawPlayingScreen(player, game);
-        //gamenotifier readyplayers++
-        //if(Gamenotifier.checkreadyplayers) gamenotifier.turn
+       // player.getClient().drawPlayingScreen(player, game);
+        game.getGameNotifier().incrementReadyPlayers();
+        if(game.getGameNotifier().checkReadyPlayers())game.getGameNotifier().Turn();
 
     }
 
@@ -88,9 +104,6 @@ public class GameController extends UnicastRemoteObject implements GameControlle
         player.getClient().send(" STARTER CARD PLACED SUCCESFULLY");
 
     }
-
-    //todo add method for startercard
-
 
 }
 

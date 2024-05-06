@@ -26,35 +26,41 @@ public class Skeleton extends UnicastRemoteObject implements SkeletonInterface  
     }
 
     public void drawStartScreen(int screen)throws RemoteException{
+        commandLineInterface.clear();
         commandLineInterface.drawStartScreen(7);
     }
 
 
     /** Methods for drawing the lobby*/
     public void drawLobby(GameManager gameManager, int screen)throws RemoteException{
+        commandLineInterface.clear();
         commandLineInterface.drawLobby(gameManager, 7 );
     }
     public void drawChat(File file) throws IOException, RemoteException{
+        commandLineInterface.clear();
         commandLineInterface.drawChat(file);
     }
 
     /** Methods for drawing the main gameplay*/
     public void drawPlayingScreen(Player player, Game game)throws RemoteException{
-        Thread thread = new Thread(() -> {
+ //       Thread thread = new Thread(() -> {
+            commandLineInterface.clear();
             commandLineInterface.drawPlayingScreen(player, game);
-        });
-        thread.start();
+  //      });
+   //     thread.start();
     }
 
 
 
     public void drawCommonArea(Game game, Player player)throws RemoteException{
+        commandLineInterface.clear();
         commandLineInterface.drawCommonArea(game, player);
     }
 
 
 
     public void drawFinalScreen(Game game)throws RemoteException{
+        commandLineInterface.clear();
        commandLineInterface.drawFinalScreen(game);
     }
 

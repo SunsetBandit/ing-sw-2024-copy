@@ -1,3 +1,5 @@
+package src.test.Test;
+
 import main.java.server.model.card.*;
 import main.java.server.model.game.managecards.Deck;
 import main.java.server.model.game.managecards.DeckFromJSON;
@@ -32,9 +34,9 @@ class PlayableGridTest {
     PlacementCard starterPlacement = new PlacementCard(24,24);
     PlacementCard resourcePlacement1 = new PlacementCard(1,-1);
     PlacementCard resourcePlacement2 = new PlacementCard(-1,1);
-    PlacementCard resourcePlacement3 = new PlacementCard(-1, -1);
+    PlacementCard resourcePlacement3 = new PlacementCard(0, -1);
     //mushroom diagonal
-    PlacementCard resourcePlacement4 = new PlacementCard(1, 1);
+    PlacementCard resourcePlacement4 = new PlacementCard(0, 1);
     PlacementCard resourcePlacement5 = new PlacementCard(2, 2);
     PlacementCard resourcePlacement6 = new PlacementCard(3, 3);
     //plant diagonal

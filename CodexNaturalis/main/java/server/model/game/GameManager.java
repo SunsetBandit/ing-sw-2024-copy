@@ -84,7 +84,7 @@ public class GameManager implements Serializable{
 
     /** Given what game to start, it adds the players waiting for that game and starts it*/
 
-    public synchronized void startGame(Game game, Player player) throws NotEnoughPlayersException, NotTheHostException{
+    public synchronized void startGame(Game game, Player player) throws NotEnoughPlayersException, NotTheHostException, NoPlayersInitializedException{
         int playersJoined=0;
             if(player.equals(game.getHost())){
                 for(Player p : allPlayers){

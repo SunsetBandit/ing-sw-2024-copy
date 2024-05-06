@@ -1,9 +1,12 @@
+package src.test.Test;
+
 import main.java.server.model.card.GoldCard;
 import main.java.server.model.card.Item;
 import main.java.server.model.card.ResourceCard;
 import main.java.server.model.card.StarterCard;
 import main.java.server.model.game.managecards.Deck;
 import main.java.server.model.game.managecards.DeckFromJSON;
+import main.java.server.model.player.Player;
 import main.java.server.model.player.playarea.PlacementCard;
 import main.java.server.model.player.playarea.PlayableCard;
 import main.java.server.model.player.playarea.PlayerArea;
@@ -25,7 +28,7 @@ class VerifierTest {
     GoldCard gc2 = (GoldCard) goldDeck.draw(9);
 
     PlacementCard starterPlacement = new PlacementCard(24,24);
-    PlacementCard placement1 = new PlacementCard(1,1);
+    PlacementCard placement1 = new PlacementCard(0,0);
     PlacementCard forbiddenPlacement = new PlacementCard(1,2);
     PlacementCard placement2 = new PlacementCard(2,0);
     PlacementCard placement3 = new PlacementCard(2,2);
@@ -35,6 +38,7 @@ class VerifierTest {
     PlayableCard notPlayableCard = new PlayableCard(rc1, placement2);
     PlayableCard goldPlayableCard = new PlayableCard(gc1, placement3);
     PlayableCard goldPlayableCard2 = new PlayableCard(gc2, placement3);
+
 
     @BeforeEach
     void setUp() {

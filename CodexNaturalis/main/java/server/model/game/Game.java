@@ -213,20 +213,25 @@ public class Game implements Serializable {
      * The starter card is put in the main hand, and the objective card are put in a second hand.
      * During the first turn, the starter card is placed and the secret objective is chosen.
      */
-    public void setUpGame() {
+    public void setUpGame() throws NoPlayersInitializedException{
         Iterator<Player> playersIterator = getPlayers().iterator();
         ArrayList<ObjectiveCard> obejectiveCards = new ArrayList<>();
-
+        this.shufflePlayers();
         while (playersIterator.hasNext()) {
             Player player = playersIterator.next();
             player.setStarterCard(commonArea.drawFromStarterDeck());
             obejectiveCards.add(commonArea.drawFromObjectiveDeck());
             obejectiveCards.add(commonArea.drawFromObjectiveDeck());
             player.setObjectiveCards(obejectiveCards);
-
+            commonArea.addGoldCardToCommonGoldCards(commonArea.drawFromCardGoldDeck());
+            commonArea.addGoldCardToCommonGoldCards(commonArea.drawFromCardGoldDeck());
+            commonArea.addResourceCardToCommonResourceCards(commonArea.drawCardFromResourceDeck());
+            commonArea.addResourceCardToCommonResourceCards(commonArea.drawCardFromResourceDeck());
+            commonArea.addObjectiveToCommonObjectives(commonArea.drawFromObjectiveDeck());
+            commonArea.addObjectiveToCommonObjectives(commonArea.drawFromObjectiveDeck());
         }
 
-       try{ gameNotifier.StartOfTheGame(players);}
+       try{ gameNotifier.StartOfTheGame();}
        catch(Exception e){}
 
     }
@@ -257,4 +262,7 @@ public class Game implements Serializable {
                 '}';
     }
 
+    public GameNotifier getGameNotifier() {
+        return gameNotifier;
+    }
 }

@@ -119,9 +119,9 @@ class CommandLineInterfaceTest {
         game1.addPlayer(player2);
         game1.addPlayer(player3);
         game1.addPlayer(player4);
-        player1.getObjectHand().putCard(goldCard);
-        player1.getObjectHand().putCard(resourceCard);
-        player1.getObjectHand().putCard(resourceCard2);
+        player1.getObjectHand().putCard(playableGold);
+        player1.getObjectHand().putCard(playableResource);
+        player1.getObjectHand().putCard(playableResource2);
 
         player1.placeStarterCard(playableStarter);
         player1.place(playableResource4);

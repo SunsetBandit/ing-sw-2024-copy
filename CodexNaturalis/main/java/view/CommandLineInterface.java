@@ -77,7 +77,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
                                 "║                  DRAW A CARD                  ║\n" +
                                 "║                                               ║\n" +
                                 "║             Common cards  1 , 2               ║\n" +
-                                "║             Gold cards    1 , 2               ║\n" +
+                                "║             Gold cards    3 , 4               ║\n" +
                                 "║                                               ║\n" +
                                 "║             Common or Gold deck               ║\n" +
                                 "║                                               ║\n" +
@@ -474,12 +474,12 @@ public class CommandLineInterface implements DrawInterface, Serializable {
         Object secretObjective = player.getSecretObjective();
 
         for (Object obj : player.getObjectHand().getCardsAsList()){
-            PlayableCard card = new PlayableCard((PlayingCard) obj);
+            PlayableCard card = (PlayableCard)obj;
             handFrontBack.add(card.getPlayingCard());
         }
         handFrontBack.add(null);
         for (Object obj : player.getObjectHand().getCardsAsList()){
-            PlayableCard card = new PlayableCard((PlayingCard) obj);
+            PlayableCard card = (PlayableCard)obj;
             handFrontBack.add(card.getPlayingCard());
         }
         handFrontBack.add(null);
@@ -885,14 +885,14 @@ public class CommandLineInterface implements DrawInterface, Serializable {
                             }else{
                                 if(((ObjectiveCard) card).getObjective().getType().equals(THREE_OBJECTS)){
                                     artMap.put(0, GOLD+"╭──────────"+((ObjectiveCard) card).getPoints()+"──────── ╮"+RESET);
-                                    artMap.put(1, GOLD+"│         "+objective.get(0)+"        │"+RESET);
+                                    artMap.put(1, GOLD+"│ obj     "+objective.get(0)+"        │"+RESET);
                                     artMap.put(2, GOLD+"│      "+objective.get(1)+"      "+objective.get(2)+"     │"+RESET);
                                     artMap.put(3, GOLD+"│                    │"+RESET);
                                     artMap.put(4, GOLD+"╰─────────────────── ╯"+RESET);
                                     artList.add(artMap);
                                 }else{
                                     artMap.put(0, GOLD+"╭──────────"+((ObjectiveCard) card).getPoints()+"──────── ╮"+RESET);
-                                    artMap.put(1, GOLD+"│                    │"+RESET);
+                                    artMap.put(1, GOLD+"│ obj                │"+RESET);
                                     artMap.put(2, GOLD+"│      "+objective.get(0)+"      "+objective.get(1)+"     │"+RESET);
                                     artMap.put(3, GOLD+"│                    │"+RESET);
                                     artMap.put(4, GOLD+"╰─────────────────── ╯"+RESET);
@@ -908,6 +908,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
                             artMap.put(2,"         ");
                             y -= starterPlacement.getpositionY();
                             y*=-1;
+                            x++;
                             String diff = String.valueOf(x)+String.valueOf(y);
                             if((x%2==0&&y%2==0)||(x%2!=0&&y%2!=0)){
                                 artMap.put(2,artMap.get(2)+x+","+y);

@@ -13,8 +13,8 @@ import java.util.ArrayList;
 import java.util.Iterator;
 
 public class Player implements Serializable {
-   int maxWidthOfThePlayerArea = 50;
-    int maxHeightOfThePlayerArea = 50;
+   int maxWidthOfThePlayerArea = 100;
+    int maxHeightOfThePlayerArea = 100;
    int maxNumOfPlayableCards = 50;
     int maxNumOfObjectives = 50;
 

@@ -4,6 +4,7 @@ import main.java.server.model.card.ObjectiveCard;
 
 
 import java.io.Serializable;
+import java.util.Objects;
 
 public class PlayerArea implements Serializable {
     private final PlayableGrid gridOfCards;
@@ -29,7 +30,7 @@ public class PlayerArea implements Serializable {
         int halfX = gridOfCards.getWidth() % 2 == 0 ? (gridOfCards.getWidth() / 2) - 1 : (gridOfCards.getWidth() / 2);
         int halfY = gridOfCards.getHeight() % 2 == 0 ? (gridOfCards.getHeight() / 2) - 1 : (gridOfCards.getHeight() / 2);
         if (gridOfCards.getOrigin() != null)
-            throw new RuntimeException("StarterCard is placed yet.");
+            throw new RuntimeException("StarterCard is already placed.");
         starterCard.setPlacement(new PlacementCard(halfX, halfY));
         gridOfCards.setOrigin(starterCard);
     }
@@ -39,8 +40,9 @@ public class PlayerArea implements Serializable {
      * @throws RuntimeException Throws if a PlayingCard is placed yet in the placement defined.
      */
     public void placeCard(PlayableCard cardToPlace) throws RuntimeException {
+        PlacementCard starter = new PlacementCard(0,0);
         try {
-            if (gridOfCards.getCard(cardToPlace.getPlacement()) != null)
+            if (gridOfCards.getCard(cardToPlace.getPlacement()) != null || Objects.equals(cardToPlace.getPlacement(), starter))
                 throw new RuntimeException("A card is already placed here.");
             if (verifier.isEnableToPlaceACard(gridOfCards, cardToPlace)) {
                 if (!cardToPlace.getPlayingCard().isSide())

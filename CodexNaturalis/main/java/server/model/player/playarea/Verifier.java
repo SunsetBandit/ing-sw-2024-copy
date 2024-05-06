@@ -80,11 +80,16 @@ public class Verifier implements Serializable {
      * @param grid the playable field
      * @param card the card to place*/
     public boolean isEnableToPlaceACard(PlayableGrid grid, PlayableCard card) {
+        PlacementCard starterPlacement = new PlacementCard(0,0);
         boolean isEnable = !this.isAForbiddenPlace(grid.getOrigin().getPlacement(), card.getPlacement());
-        if (isEnable && grid.getCard(card.getPlacement()) == null) {
-            isEnable = this.isCardPlaceable(grid.getSubGridOfCards(card.getPlacement()));
-            if (card.getPlayingCard() instanceof GoldCard)
-                isEnable = this.isSatisfiesTheCostOfTheGoldCard(grid, (GoldCard) card.getPlayingCard());
+        if(!(card.getPlacement().getpositionX()==0&&card.getPlacement().getpositionY()==0)){
+            if (isEnable && grid.getCard(card.getPlacement()) == null) {
+                isEnable = this.isCardPlaceable(grid.getSubGridOfCards(card.getPlacement()));
+                if (card.getPlayingCard() instanceof GoldCard)
+                    isEnable = this.isSatisfiesTheCostOfTheGoldCard(grid, (GoldCard) card.getPlayingCard());
+            }
+        }else{
+            isEnable=false;
         }
         return isEnable;
     }
