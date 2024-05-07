@@ -478,27 +478,27 @@ public class CommandLineInterface implements DrawInterface, Serializable {
             PlayableCard card = (PlayableCard)obj;
             handFrontBack.add(card.getPlayingCard());
         }
-        handFrontBack.add(null);
+        handFrontBack.add(0);
         for (Object obj : player.getObjectHand().getCardsAsList()){
             PlayableCard card = (PlayableCard)obj;
             handFrontBack.add(card.getPlayingCard());
         }
-        handFrontBack.add(null);
+        handFrontBack.add(0);
         handFrontBack.add(player.getSecretObjective());
 
 
         ArrayList<Map<Integer, String>> artList = new ArrayList<>();
         for(int i=0;i<handFrontBack.size()-2;i++){
-            if(handFrontBack.get(i)!= null && i>= handFrontBack.size()/2){
+            if(!(handFrontBack.get(i) instanceof Integer) && i>= handFrontBack.size()/2){
                 ((PlayingCard)handFrontBack.get(i)).setSide(true);
-                saveLine(artList, handFrontBack.get(i),0,0, placementCard);
+                saveLine(artList, handFrontBack.get(i),0,1, placementCard);
             }else{
-                saveLine(artList, handFrontBack.get(i),0,0, placementCard);
+                saveLine(artList, handFrontBack.get(i),0,1, placementCard);
             }
 
         }
-        saveLine(artList, handFrontBack.get(2*player.getObjectHand().getCardsAsList().size()+1),0,0, placementCard);
-        saveLine(artList, handFrontBack.get(2*player.getObjectHand().getCardsAsList().size()+2),0,0, placementCard);
+        saveLine(artList, handFrontBack.get(2*player.getObjectHand().getCardsAsList().size()+1),0,1, placementCard);
+        saveLine(artList, handFrontBack.get(2*player.getObjectHand().getCardsAsList().size()+2),0,1, placementCard);
 
         for(int i=0; i<=4;i++){
             for(int j=0;j<artList.size();j++){
@@ -528,7 +528,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
 
         ArrayList<Map<Integer, String>> artList = new ArrayList<>();
         for(int i=0;i<handFrontBack.size();i++){
-            saveLine(artList, handFrontBack.get(i),0,0, placementCard);
+            saveLine(artList, handFrontBack.get(i),0,1, placementCard);
         }
 
         for(int i=0; i<=4;i++){
@@ -541,22 +541,24 @@ public class CommandLineInterface implements DrawInterface, Serializable {
     }
 
     @Override
-    public void drawGridLine (int x, int length, int y, PlayableGrid grid) {
-            ArrayList<Card> row = new ArrayList<>();
-        int boh = grid.getOrigin().getPlacement().getpositionX()-x-length;
-            for(int i=x;i<x+length;i++){
-                if(grid.getGrid()[y][i]!=null){
-                    row.add(grid.getGrid()[y][i].getPlayingCard());
+    public void drawGridLine (int minX, int length, int currY, PlayableGrid grid) {
+            ArrayList<Object> row = new ArrayList<>();
+            int relX;
+            int maxX = minX+length;
+            relX = grid.getOrigin().getPlacement().getpositionX()-minX-length;
+            for(int i=minX;i<minX+length;i++){
+                if(grid.getGrid()[currY][i]!=null){
+                    row.add(grid.getGrid()[currY][i].getPlayingCard());
                 }else{
-                    row.add(null);
+                    row.add(i);
                 }
             }
 
             ArrayList<Map<Integer, String>> artList = new ArrayList<>();
             int i=0;
-            for (Card card : row) {
-                saveLine(artList, card,boh,y, grid.getOrigin().getPlacement());
-                boh++;
+            for (Object card : row) {
+                saveLine(artList, card,relX,currY, grid.getOrigin().getPlacement());
+                relX+=1;
                 i++;
             }
             for(i=0; i<=4;i++){
@@ -571,7 +573,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
 
     @Override
     public void drawGrid(PlayableGrid grid) {
-        int maxX=0, maxY=0,minX=grid.getWidth(),minY= grid.getHeight();
+        int maxX=0, maxY=0, minX=grid.getWidth(),minY= grid.getHeight();
 
         for(int i=0;i < grid.getWidth();i++){
             for(int j=0;j < grid.getHeight();j++){
@@ -580,7 +582,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
         }
         for(int j=0;j < grid.getHeight();j++){
             for(int i=0;i < grid.getWidth();i++){
-                if(grid.getGrid()[i][j]!=null && i>maxY) maxY=j;
+                if(grid.getGrid()[i][j]!=null && i>maxY) maxY=i;
             }
         }
         for(int i=grid.getWidth()-1;i >=0 ;i--){
@@ -590,7 +592,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
         }
         for(int j=grid.getHeight()-1;j >=0 ;j--){
             for(int i=grid.getWidth()-1;i >=0 ;i--){
-                if(grid.getGrid()[i][j]!=null && i<minY) minY=j;
+                if(grid.getGrid()[i][j]!=null && i<minY) minY=i;
             }
         }
         for(int i=0;i<=300;i++){System.out.print("=");}
@@ -599,7 +601,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
                 "╠═╝║  ╠═╣╚╦╝║║║║║ ╦  ║ ╦╠╦╝║ ║║\n" +
                 "╩  ╩═╝╩ ╩ ╩ ╩╝╚╝╚═╝  ╚═╝╩╚═╩═╩╝"+"\n"+RESET);
 
-        for(int i=minY-1;i<=maxY+2;i++){
+        for(int i=minY-1;i<=maxY+1;i++){
             drawGridLine(minX-1,maxX-minX+3,i,grid);
         }
     }
@@ -616,7 +618,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
         ArrayList<String> cost = new ArrayList<>();
         String reward = "";
 
-        if (card != null && !(card instanceof ObjectiveCard) && !(card instanceof PlayableCard)) {
+        if ((!(card instanceof Integer)) && !(card instanceof ObjectiveCard) && !(card instanceof PlayableCard)) {
             if(((PlayingCard)card).getKingdom()!=null){
                 switch (((PlayingCard)card).getKingdom()){
                     case MUSHROOM:
@@ -902,13 +904,13 @@ public class CommandLineInterface implements DrawInterface, Serializable {
                         }
 
                     }else {
-                        if (card == null) {
+                        if (card instanceof Integer) {
                             artMap.put(0,"                     ");
                             artMap.put(1,"                     ");
                             artMap.put(2,"         ");
                             y -= starterPlacement.getpositionY();
                             y*=-1;
-                            x++;
+                            x=(Integer)card-starterPlacement.getpositionX();
                             String diff = String.valueOf(x)+String.valueOf(y);
                             if((x%2==0&&y%2==0)||(x%2!=0&&y%2!=0)){
                                 artMap.put(2,artMap.get(2)+x+","+y);

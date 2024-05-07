@@ -124,12 +124,11 @@ class CommandLineInterfaceTest {
         player1.getObjectHand().putCard(playableResource);
         player1.getObjectHand().putCard(playableResource2);
 
-        player1.placeStarterCard(playableStarter);
-        player1.place(playableResource4);
-        player1.place(playableResource5);
-        player1.place(playableResource6);
-        player1.place(playableResource7);
-        player1.place(playableResource8);
+
+
+        //player1.place(playableResource6);
+        //player1.place(playableResource7);
+        //player1.place(playableResource8);
         commonArea.addResourceCardToCommonResourceCards((ResourceCard) commonArea.drawCardFromResourceDeck());
         commonArea.addResourceCardToCommonResourceCards((ResourceCard) commonArea.drawCardFromResourceDeck());
         commonArea.addGoldCardToCommonGoldCards((GoldCard) commonArea.drawFromCardGoldDeck());
@@ -137,8 +136,8 @@ class CommandLineInterfaceTest {
         commonArea.addObjectiveToCommonObjectives(LInsect);
         commonArea.addObjectiveToCommonObjectives(ThreeObj);
 
-        choiceObj.add(LMush);
-        choiceObj.add(LAnimal);
+        choiceObj.add(ThreeObj);
+        choiceObj.add(TwoObj);
         player1.setObjectiveCards(choiceObj);
 
 
@@ -162,14 +161,24 @@ class CommandLineInterfaceTest {
     }
 
     @Test
-    void drawPlayingScreen() {
-
+    void drawPlayingScreen() throws GoldCostException {
+        player1.placeStarterCard(playableStarter);
         cli.drawPlayingScreen(player1,game1);
+        player1.place(playableResource4);
+        cli.drawPlayingScreen(player1,game1);
+        player1.place(playableResource7);
+        cli.drawPlayingScreen(player1,game1);
+        player1.place(playableResource8);
+        cli.drawPlayingScreen(player1,game1);
+        player1.place(playableResource9);
+        cli.drawPlayingScreen(player1,game1);
+        player1.place(playableResource10);
+        cli.drawPlayingScreen(player1,game1);
+
     }
 
     @Test
     void drawObjectiveHand(){
-
         cli.drawObjectiveHand(player1);
     }
 
