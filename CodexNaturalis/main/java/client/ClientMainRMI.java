@@ -265,7 +265,6 @@ public class ClientMainRMI {
                                             break placecard;
                                         } catch (RuntimeException | NotPlaceableException e) {
                                             System.out.println(e.getMessage());
-                                            e.printStackTrace();
                                         } catch (GoldCostException e) {
                                             System.out.println(e.getMessage());
                                             break placing;

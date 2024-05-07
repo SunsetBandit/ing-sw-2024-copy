@@ -10,6 +10,8 @@ import java.io.File;
 import java.io.IOException;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
+import java.util.concurrent.TimeUnit;
+
 //todo aggiungere sistema di semafori per thread
 public class Skeleton extends UnicastRemoteObject implements SkeletonInterface  {
 
@@ -21,6 +23,9 @@ public class Skeleton extends UnicastRemoteObject implements SkeletonInterface  
 
     }
 
+    public void freeze(int timeout) throws RemoteException, InterruptedException {
+        TimeUnit.SECONDS.sleep(timeout);
+    }
     public void send(String s)throws RemoteException{
             System.out.println(s);
     }

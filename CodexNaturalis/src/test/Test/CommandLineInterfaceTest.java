@@ -1,5 +1,6 @@
 package src.test.Test;
 
+import main.java.Exceptions.GoldCostException;
 import main.java.server.model.card.GoldCard;
 import main.java.server.model.card.ObjectiveCard;
 import main.java.server.model.card.ResourceCard;
@@ -104,7 +105,7 @@ class CommandLineInterfaceTest {
     Game game1 = new Game();
     ArrayList<ObjectiveCard> choiceObj = new ArrayList<>();
     @BeforeEach
-    void setUp() {
+    void setUp() throws GoldCostException {
         gameManager.addWaitingPlayer(player1);
         gameManager.addWaitingPlayer(player2);
         gameManager.addWaitingPlayer(player3);

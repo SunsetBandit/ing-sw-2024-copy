@@ -55,10 +55,9 @@ public class GameController extends UnicastRemoteObject implements GameControlle
     }
 
     /** The idCard is the number of the card in the hand that the player want to place on his PlayableGrid**/
-    public void placeCard(int idCard, String nickname, boolean side, Integer X, Integer Y) throws RemoteException, PlayerUndefinedException, NotPlaceableException, GoldCostException {
-       try {
-           PlacementCard placement = new PlacementCard(X, Y);
+    public void placeCard(int idCard, String nickname, boolean side, Integer X, Integer Y) throws RemoteException, PlayerUndefinedException, NotPlaceableException, GoldCostException, InterruptedException {
 
+        PlacementCard placement = new PlacementCard(X, Y);
 
            Player player = game.getPlayerByNickname(nickname);
            PlayableCard card = player.getHandAsArrayList().get(idCard);
@@ -67,14 +66,21 @@ public class GameController extends UnicastRemoteObject implements GameControlle
            card.getPlayingCard().setSide(side);
            if (!player.place(card)) {
                throw new NotPlaceableException("This card cannot be placed here");
+               //this exception will, in fact, never be thrown because player.place throws more specific exeptions after update
            }
+           player.getClient().drawPlayingScreen(player, game);
+
+           if(!game.getGameNotifier().isLastturn())
+           {
            player.getClient().setDrawFlag(true);
            player.getClient().setPlaceFlag(false);
-           player.getClient().drawPlayingScreen(player, game);
            player.getClient().send("CARD PLACED SUCCESFULLY");
-       }catch(RuntimeException e){
-           throw new RuntimeException(e.getMessage());
-       }
+           } else {
+               player.getClient().setPlaceFlag(false);
+               player.getClient().setTurnFlag(false);
+               player.getClient().send("CARD PLACED SUCCESFULLY, THIS WAS YOUR LAST TURN. WAIT FOR THE OTHER PLAYERS");
+               game.getGameNotifier().Turn();
+           }
     }
 
     public void chooseObjective(int idCard, String nickname) throws RemoteException, PlayerUndefinedException {

@@ -25,7 +25,7 @@ public class GameNotifier implements Serializable {
 
     void StartOfTheGame() throws RemoteException, InterruptedException {
         Iterator<Player> playersIterator = game.getPlayers().iterator();
-        notifyAll("THE GAME IS STARTING");
+        notifyAll("THE GAME IS STARTING", 2);
     }
 
     public void Turn() throws RemoteException, InterruptedException {
@@ -34,6 +34,7 @@ public class GameNotifier implements Serializable {
             currentPlayer = 0;
             if(lastturn){
                 this.finalScreen();
+                return;
             }
             if(endgame) lastturn=true;
         }
@@ -42,7 +43,13 @@ public class GameNotifier implements Serializable {
         player.getClient().drawPlayingScreen(player, game);
         player.getClient().setTurnFlag(true);
         player.getClient().setPlaceFlag(true);
-        player.getClient().send("IT'S YOUR TURN");
+
+       if(!lastturn) {
+           player.getClient().send("IT'S YOUR TURN");
+       }
+       else {
+           player.getClient().send("IT'S LAST YOUR TURN");
+       }
         currentPlayer++;
 
     }
@@ -52,8 +59,8 @@ public class GameNotifier implements Serializable {
 }
 
 public void checkEndGame(Player player) throws RemoteException, InterruptedException {
-        if (player.getPlayerArea().getScore()>=3){
-            this.endOfTheGame("!!!ENDGAME!!!\n" + player.getNickname()+ "has reached 20 points, the game will end next turn");
+        if (player.getPlayerArea().getScore()>=1){
+            this.endOfTheGame("!!!ENDGAME!!!\n" + player.getNickname()+ " has reached 20 points, the game will end next turn");
 
         }
         if(game.getCommonArea().getResourceDeck().isEmpty() && game.getCommonArea().getGoldDeck().isEmpty() ){
@@ -63,16 +70,17 @@ public void checkEndGame(Player player) throws RemoteException, InterruptedExcep
 }
 
 public void endOfTheGame(String s) throws RemoteException, InterruptedException {
-        notifyAll(s);
+        notifyAll(s, 4);
         endgame = true;
 
     }
 
-    public void notifyAll(String s) throws RemoteException, InterruptedException {
+    public void notifyAll(String s, int timeout) throws RemoteException, InterruptedException {
         Iterator<Player> playersIterator = game.getPlayers().iterator();
         while (playersIterator.hasNext()) {
             Player player = playersIterator.next();
             player.getClient().send(s);
+            player.getClient().freeze(timeout);
         }
     }
 
@@ -85,10 +93,11 @@ public void endOfTheGame(String s) throws RemoteException, InterruptedException 
        while (playersIterator.hasNext()) {
            Player player = playersIterator.next();
            player.getClient().drawFinalScreen(game);
-
        }
    }
 
-
+    public boolean isLastturn() {
+        return lastturn;
+    }
 }
 
