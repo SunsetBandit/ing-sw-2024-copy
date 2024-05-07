@@ -74,7 +74,16 @@ public class PlayableGrid implements Serializable {
      * Counts the number of occurrences of a specific item
      */
     private void updateCounter(PlayableCard[] subGrid, PlayableCard card) {
-        if (subGrid != null) {
+        if(card.getPlayingCard() instanceof StarterCard && !card.getPlayingCard().isSide()){
+            ArrayList<Item> starterCenter = !card.getPlayingCard().isSide() ?
+                    ((StarterCard)card.getPlayingCard()).getFaceUpItem() : new ArrayList<>();
+            for(Item item: starterCenter){
+                incrementCounterItem(item);
+            }
+        }else {
+            if(card.getPlayingCard().isSide() && !(card.getPlayingCard() instanceof StarterCard)){
+                incrementCounterItem(card.getPlayingCard().getKingdom());
+            }
             ArrayList<Item> corners = !card.getPlayingCard().isSide() ?
                     card.getPlayingCard().getFaceUpCorners() : card.getPlayingCard().getFaceDownCorners();
             for (int index = 0; index < corners.size(); index++) {
@@ -206,8 +215,8 @@ public class PlayableGrid implements Serializable {
      * Checks if the placement of a card is a valid position
      */
     private boolean isPlacementValid(PlacementCard placement) {
-        return ((placement.getpositionX() < (width / 2)) && (placement.getpositionY() < (height / 2))) ||
-                ((placement.getpositionX() > (-1) * (width / 2)) && (placement.getpositionY() > (-1) * (height / 2)));
+        return (((placement.getpositionX() < (width / 2)) && (placement.getpositionY() < (height / 2))) ||
+                ((placement.getpositionX() > (-1) * (width / 2)) && (placement.getpositionY() > (-1) * (height / 2))));
     }
 
     /**

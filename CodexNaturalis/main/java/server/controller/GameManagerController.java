@@ -80,13 +80,15 @@ public class GameManagerController extends UnicastRemoteObject implements GameMa
     }
 
     @Override
-    public void startGame(String nickname) throws RemoteException, NotTheHostException, NotEnoughPlayersException{
+    public void startGame(String nickname) throws RemoteException, NotTheHostException, NotEnoughPlayersException, NoPlayersInitializedException {
             try{
                 gameManager.startGame(gameManager.getSelectedGame(gameManager.findPlayerByNickname(nickname)), gameManager.findPlayerByNickname(nickname));
             }catch (NotTheHostException e){
                 throw new NotTheHostException("You are not the host.");
             }catch (NotEnoughPlayersException e){
                 throw new NotEnoughPlayersException("Not enough players to start.");
+            }catch (NoPlayersInitializedException e){
+                throw new NoPlayersInitializedException("No players initialised.");
             }
     }
 

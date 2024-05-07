@@ -1,9 +1,11 @@
 package main.java.server.model.player.playarea;
 
+import main.java.Exceptions.GoldCostException;
 import main.java.server.model.card.ObjectiveCard;
 
 
 import java.io.Serializable;
+import java.util.Objects;
 
 public class PlayerArea implements Serializable {
     private final PlayableGrid gridOfCards;
@@ -29,7 +31,7 @@ public class PlayerArea implements Serializable {
         int halfX = gridOfCards.getWidth() % 2 == 0 ? (gridOfCards.getWidth() / 2) - 1 : (gridOfCards.getWidth() / 2);
         int halfY = gridOfCards.getHeight() % 2 == 0 ? (gridOfCards.getHeight() / 2) - 1 : (gridOfCards.getHeight() / 2);
         if (gridOfCards.getOrigin() != null)
-            throw new RuntimeException("StarterCard is placed yet.");
+            throw new RuntimeException("StarterCard is already placed.");
         starterCard.setPlacement(new PlacementCard(halfX, halfY));
         gridOfCards.setOrigin(starterCard);
     }
@@ -38,18 +40,16 @@ public class PlayerArea implements Serializable {
      * @param cardToPlace The card to place.
      * @throws RuntimeException Throws if a PlayingCard is placed yet in the placement defined.
      */
-    public void placeCard(PlayableCard cardToPlace) throws RuntimeException {
-        try {
-            if (gridOfCards.getCard(cardToPlace.getPlacement()) != null)
+    public void placeCard(PlayableCard cardToPlace) throws RuntimeException, GoldCostException {
+        PlacementCard starter = new PlacementCard(0,0);
+
+            if (gridOfCards.getCard(cardToPlace.getPlacement()) != null || Objects.equals(cardToPlace.getPlacement(), starter))
                 throw new RuntimeException("A card is already placed here.");
             if (verifier.isEnableToPlaceACard(gridOfCards, cardToPlace)) {
+                gridOfCards.putCard(cardToPlace);
                 if (!cardToPlace.getPlayingCard().isSide())
                     score += gridOfCards.collectPointsOfACard(cardToPlace.getPlayingCard());
-                gridOfCards.putCard(cardToPlace);
-            }
-        } catch (RuntimeException e) {
-            System.out.println(e.getMessage());
-        }
+            } else {throw new RuntimeException("You can't place a card here. I'm not sure why atm");}
     }
 
     /** Getters and setters: */

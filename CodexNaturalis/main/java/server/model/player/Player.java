@@ -1,5 +1,6 @@
 package main.java.server.model.player;
 
+import main.java.Exceptions.GoldCostException;
 import main.java.server.model.card.ObjectiveCard;
 import main.java.server.model.card.StarterCard;
 import main.java.server.model.game.Color;
@@ -13,8 +14,8 @@ import java.util.ArrayList;
 import java.util.Iterator;
 
 public class Player implements Serializable {
-   int maxWidthOfThePlayerArea = 50;
-    int maxHeightOfThePlayerArea = 50;
+   int maxWidthOfThePlayerArea = 100;
+    int maxHeightOfThePlayerArea = 100;
    int maxNumOfPlayableCards = 50;
     int maxNumOfObjectives = 50;
 
@@ -125,6 +126,8 @@ public class Player implements Serializable {
         return secretObjective.getCardsAsList();
     }
 
+
+
     public CommonArea getCommonArea() {
         return commonArea;
     }
@@ -166,13 +169,18 @@ public class Player implements Serializable {
     /**
      * Place a card
      */
-    public boolean place(PlayableCard card) {
-        if (card.getPlacement() != null) {
-            playerArea.placeCard(card);
-            hand.dropCard(card);
-            return true;
+    public boolean place(PlayableCard card) throws RuntimeException, GoldCostException {
+        try {
+            if (card.getPlacement() != null) {
+                playerArea.placeCard(card);
+                hand.dropCard(card);
+                return true;
+            }
+
+            return false;
+        }catch(RuntimeException e){
+            throw new RuntimeException(e.getMessage());
         }
-        return false;
     }
 
     /**
@@ -183,7 +191,7 @@ public class Player implements Serializable {
         while (iterator.hasNext()) {
             ObjectiveCard toRemove = iterator.next();
             if (!toRemove.equals(card))
-                secretObjective.getCards().remove();
+                secretObjective.dropCard(card);
 
         }
     }

@@ -1,3 +1,6 @@
+package src.test.Test;
+
+import main.java.Exceptions.GoldCostException;
 import main.java.server.model.card.GoldCard;
 import main.java.server.model.card.ObjectiveCard;
 import main.java.server.model.card.ResourceCard;
@@ -100,9 +103,9 @@ class CommandLineInterfaceTest {
     PlayableCard playableResource11 = new PlayableCard(mushroomResourceCard,resourcePlacement11);
     PlayableCard playableResource12 = new PlayableCard(mushroomResourceCard,resourcePlacement12);
     Game game1 = new Game();
-
+    ArrayList<ObjectiveCard> choiceObj = new ArrayList<>();
     @BeforeEach
-    void setUp() {
+    void setUp() throws GoldCostException {
         gameManager.addWaitingPlayer(player1);
         gameManager.addWaitingPlayer(player2);
         gameManager.addWaitingPlayer(player3);
@@ -117,9 +120,9 @@ class CommandLineInterfaceTest {
         game1.addPlayer(player2);
         game1.addPlayer(player3);
         game1.addPlayer(player4);
-        player1.getObjectHand().putCard(goldCard);
-        player1.getObjectHand().putCard(resourceCard);
-        player1.getObjectHand().putCard(resourceCard2);
+        player1.getObjectHand().putCard(playableGold);
+        player1.getObjectHand().putCard(playableResource);
+        player1.getObjectHand().putCard(playableResource2);
 
         player1.placeStarterCard(playableStarter);
         player1.place(playableResource4);
@@ -133,7 +136,7 @@ class CommandLineInterfaceTest {
         commonArea.addGoldCardToCommonGoldCards((GoldCard) commonArea.drawFromCardGoldDeck());
         commonArea.addObjectiveToCommonObjectives(LInsect);
         commonArea.addObjectiveToCommonObjectives(ThreeObj);
-        ArrayList<ObjectiveCard> choiceObj = new ArrayList<>();
+
         choiceObj.add(LMush);
         choiceObj.add(LAnimal);
         player1.setObjectiveCards(choiceObj);
@@ -160,8 +163,16 @@ class CommandLineInterfaceTest {
 
     @Test
     void drawPlayingScreen() {
+
         cli.drawPlayingScreen(player1,game1);
     }
+
+    @Test
+    void drawObjectiveHand(){
+
+        cli.drawObjectiveHand(player1);
+    }
+
 
     @Test
     void drawCommonArea() {

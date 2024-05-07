@@ -39,6 +39,7 @@ public interface SkeletonInterface extends Remote{
 
     public void setPlaceFlag(boolean placeFlag)throws RemoteException;
 
+    public void freeze(int timeout) throws RemoteException, InterruptedException;
 
    //public void clear() throws IOException, InterruptedException, RemoteException;
 

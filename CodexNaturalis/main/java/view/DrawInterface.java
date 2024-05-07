@@ -45,6 +45,7 @@ public interface DrawInterface {
     public void drawObjective(ArrayList<Object> objectiveCards);
     public void drawItemCounter(Player player);
     public void drawHand(Player player);
+    public void drawObjectiveHand(Player player);
 
     public void drawGrid(PlayableGrid playableGrid);
     public void drawGridLine(int x, int length,int y, PlayableGrid grid);

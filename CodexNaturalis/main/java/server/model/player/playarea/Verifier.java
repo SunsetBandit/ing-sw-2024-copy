@@ -1,5 +1,6 @@
 package main.java.server.model.player.playarea;
 
+import main.java.Exceptions.GoldCostException;
 import main.java.server.model.card.GoldCard;
 import main.java.server.model.card.Item;
 import main.java.server.model.card.PlayingCard;
@@ -79,12 +80,17 @@ public class Verifier implements Serializable {
     /** Checks if a card can be placed, and checks if the cost requirement is met if it's a gold card.
      * @param grid the playable field
      * @param card the card to place*/
-    public boolean isEnableToPlaceACard(PlayableGrid grid, PlayableCard card) {
+    public boolean isEnableToPlaceACard(PlayableGrid grid, PlayableCard card) throws GoldCostException {
+        PlacementCard starterPlacement = new PlacementCard(0,0);
         boolean isEnable = !this.isAForbiddenPlace(grid.getOrigin().getPlacement(), card.getPlacement());
-        if (isEnable && grid.getCard(card.getPlacement()) == null) {
-            isEnable = this.isCardPlaceable(grid.getSubGridOfCards(card.getPlacement()));
-            if (card.getPlayingCard() instanceof GoldCard)
-                isEnable = this.isSatisfiesTheCostOfTheGoldCard(grid, (GoldCard) card.getPlayingCard());
+        if(!(card.getPlacement().getpositionX()==0&&card.getPlacement().getpositionY()==0)){
+            if (isEnable && grid.getCard(card.getPlacement()) == null) {
+                isEnable = this.isCardPlaceable(grid.getSubGridOfCards(card.getPlacement()));
+                if (card.getPlayingCard() instanceof GoldCard && !card.getPlayingCard().isSide())
+                    isEnable = this.isSatisfiesTheCostOfTheGoldCard(grid, (GoldCard) card.getPlayingCard());
+            }
+        }else{
+            isEnable=false;
         }
         return isEnable;
     }
@@ -92,15 +98,23 @@ public class Verifier implements Serializable {
     /** Checks if the player has enough resources to be able to place the given gold card.
      * @param grid the playable field
      * @param card the gold card to place*/
-    public boolean isSatisfiesTheCostOfTheGoldCard(PlayableGrid grid, GoldCard card) {
+    public boolean isSatisfiesTheCostOfTheGoldCard(PlayableGrid grid, GoldCard card) throws GoldCostException {
         boolean isEnable = true;
-        Map<Item, Integer> occurrences = grid.getCounter();
+        Map<Item, Integer> occurrences =  grid.getCounter();
         ArrayList<Item> costList = card.getCost();
         for(Item item: costList){
             occurrences.replace(item, occurrences.get(item)-1);
         };
         for(Item item: costList){
-            if(occurrences.get(item)<0){isEnable = false;}
+            if(occurrences.get(item)<0){
+                isEnable = false;
+
+            throw new GoldCostException("You can't place this gold card because " +
+                    "the cost constraint is not respected");
+            }
+        };
+        for(Item item: costList){
+            occurrences.replace(item, occurrences.get(item)+1);
         };
         return isEnable;
     }
