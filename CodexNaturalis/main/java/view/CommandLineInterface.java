@@ -94,15 +94,119 @@ public class CommandLineInterface implements DrawInterface, Serializable {
                 break;
             case 5:
                 System.out.println(
-                                "╔═══════════════════════════════════════════════╗\n" +
-                                "║                                               ║\n" +
-                                "║       !back: go back to lobby                 ║\n" +
-                                "║                                               ║\n" +
-                                "╚═══════════════════════════════════════════════╝\n");
+                        """
+                                ╔═══════════════════════════════════════════════╗
+                                ║                                               ║
+                                ║       !back: go back to lobby                 ║
+                                ║                                               ║
+                                ╚═══════════════════════════════════════════════╝
+                                """);
+                break;
+            case 6:
+                System.out.println(
+                        """
+                                ╔═══════════════════════════════════════════════════════════════════╗
+                                ║                                                                   ║
+                                ║     !placecard: choose a card to place from the hand,             ║
+                                ║                 then choose where to place it on the grid (x,y)   ║
+                                ║                                                                   ║
+                                ║     !draw: draw a card from the common cards or from a deck       ║
+                                ║     !commonarea: view the common area                             ║
+                                ║     !playingarea: view the playing area                           ║
+                                ║     !rules: view the rulebook                                     ║
+                                ║     !chat: chat with the other players                            ║
+                                ║                                                                   ║
+                                ╚═══════════════════════════════════════════════════════════════════╝
+                                """);
                 break;
 
             default:
-                ;
+                System.out.println(
+                        """
+                               ╔══════════════════════════════════════════════════════════════════════════════╗
+                               ║                        ╦═╗╦ ╦╦  ╔═╗╔╗ ╔═╗╔═╗╦╔═                              ║
+                               ║                        ╠╦╝║ ║║  ║╣ ╠╩╗║ ║║ ║╠╩╗                              ║
+                               ║                        ╩╚═╚═╝╩═╝╚═╝╚═╝╚═╝╚═╝╩ ╩                              ║
+                               ║                                                                              ║
+                               ║                               Components                                     ║
+                               ║                                                                              ║
+                               ║      40 Resource cards                                                       ║
+                               ║      40 Gold cards                                                           ║
+                               ║      6 Starter cards                                                         ║
+                               ║      16 Objective cards                                                      ║
+                               ║                           Game overview                                      ║
+                               ║                                                                              ║
+                               ║     Play and place your cards carefully to benefit from the resources        ║
+                               ║     and the objects to:                                                      ║
+                               ║     - Play cards to win immediate points,                                    ║
+                               ║     - Fulfill endgame objectives.                                            ║
+                               ║     The first player to reach 20 points triggers the end of the game.        ║
+                               ║     Do not hesitate to cover and lose resources to develop your              ║
+                               ║     play area.                                                               ║
+                               ║                                                                              ║
+                               ║                            Game setup                                        ║
+                               ║     Each player randomly takes one Starter card and places it in             ║
+                               ║     front of them. They choose which face of the card they want to           ║
+                               ║     show and that face will be played. Each player draws 2 Resource          ║
+                               ║     cards and 1 Gold Card.                                                   ║
+                               ║                                                                              ║
+                               ║                                                                              ║
+                               ║     Two objective cards are placed face up. These                            ║
+                               ║     are common objectives: at the end of the game, all the players           ║
+                               ║     may score points if they fulfill the conditions.                         ║
+                               ║     Each player receives 2 Objective cards, they look at them and            ║
+                               ║     choose one of them. This is your secret objective: at the end of         ║
+                               ║     game, if you fulfill the conditions you will score the points.           ║
+                               ║                                                                              ║
+                               ║                          Playing the game                                    ║
+                               ║                                                                              ║
+                               ║     A game consists of several rounds that players take one after            ║
+                               ║     another in a clockwise direction. In turn, the player must perform       ║
+                               ║     the following two actions in order:                                      ║
+                               ║                      1 - Play a card from their hand                         ║
+                               ║                  2 - Draw a card                                             ║
+                               ║                                                                              ║
+                               ║     Play a card from their hand:                                             ║
+                               ║     The player chooses one of the 3 cards in their hand and places it        ║
+                               ║     intheir play area according to the illustration and respecting           ║
+                               ║     these 2 rules:                                                           ║
+                               ║                                                                              ║
+                               ║     1 - Placement rule                                                       ║
+                               ║     The card must cover one or several visible corners of cards already      ║
+                               ║     present in their play area. It cannot cover more than one corner of      ║
+                               ║     the same card. Only the card already present in the play area may        ║
+                               ║     contain the necessary visible corners.                                   ║
+                               ║     Important: if the player does not like the front of the card,            ║
+                               ║          they can Play it facedown.                                          ║
+                               ║                                                                              ║
+                               ║     2 - Gold cards rule                                                      ║
+                               ║     To place the Gold cards, the player must possess the indicated           ║
+                               ║     resources visible in their play area. The ressources must be visible     ║
+                               ║     before they place the card, but they may be covered afterwards           ║
+                               ║                                                                              ║
+                               ║     Scoring points:                                                          ║
+                               ║     If the card placed allows the player to score points, they must be       ║
+                               ║     immediately added to the Score track. The cards are detailed later.      ║
+                               ║     Draw a card:                                                             ║
+                               ║     After placing a card in their play area, the player chooses a new        ║
+                               ║     card either from the four cards faceup in the center of the table        ║
+                               ║     (a new card is then revealed to replace the one just taken), or the      ║
+                               ║     first card from one of the two decks.                                    ║
+                               ║                             End of game                                      ║
+                               ║     The end of the game is triggered when a player reaches 20 points         ║
+                               ║     (or more) or if the two decks are empty. Players finish the round        ║
+                               ║     and then each have a last turn before the game ends.                     ║
+                               ║     Each player counts the points from the Objective cards                   ║
+                               ║     (2 common objectives + the secret objective) and adds them to the points ║
+                               ║     already scored on the Score track.                                       ║
+                               ║     The player with the most points wins the game. In case of a tie,         ║
+                               ║     the player with the most Objective card points wins. If there is still   ║
+                               ║     a tie, the players share the victory.                                    ║
+                               ║                                                                              ║
+                               ╚══════════════════════════════════════════════════════════════════════════════╝
+                               """);
+                break;
+
         }
     }
 
@@ -833,7 +937,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
                         if(((ObjectiveCard) card).getObjective().getType().equals(DIAGONAL)){
                             if(((ObjectiveCard) card).getObjective().getItem().getFirst().equals(Item.PLANT)||((ObjectiveCard) card).getObjective().getItem().getFirst().equals(Item.INSECT)){
                                 artMap.put(0, GOLD+"╭───────────"+((ObjectiveCard) card).getPoints()+"─────── ╮"+RESET);
-                                artMap.put(1, GOLD+"│ obj    "+objective.get(0)+"            │"+RESET);
+                                artMap.put(1, GOLD+"│ obj "+objective.get(0)+"            │"+RESET);
                                 artMap.put(2, GOLD+"│        "+objective.get(1)+"         │"+RESET);
                                 artMap.put(3, GOLD+"│           "+objective.get(2)+"      │"+RESET);
                                 artMap.put(4, GOLD+"╰─────────────────── ╯"+RESET);

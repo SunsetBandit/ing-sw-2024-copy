@@ -11,7 +11,6 @@ import main.java.server.model.game.Game;
 import main.java.server.model.game.GameManager;
 import main.java.server.model.game.managecards.Deck;
 import main.java.server.model.game.managecards.DeckFromJSON;
-import main.java.server.model.player.Hand;
 import main.java.server.model.player.Player;
 import main.java.server.model.player.playarea.PlacementCard;
 import main.java.server.model.player.playarea.PlayableCard;
@@ -136,7 +135,7 @@ class CommandLineInterfaceTest {
         commonArea.addObjectiveToCommonObjectives(LInsect);
         commonArea.addObjectiveToCommonObjectives(ThreeObj);
 
-        choiceObj.add(ThreeObj);
+        choiceObj.add(diagPlant);
         choiceObj.add(TwoObj);
         player1.setObjectiveCards(choiceObj);
 
@@ -145,7 +144,7 @@ class CommandLineInterfaceTest {
 
     @Test
     void drawCommands() {
-        for(int i=0;i<=5;i++){cli.drawCommands(i);}
+        for(int i=0;i<=7;i++){cli.drawCommands(i);}
     }
 
     @Test

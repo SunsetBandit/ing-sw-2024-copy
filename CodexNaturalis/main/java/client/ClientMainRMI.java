@@ -210,19 +210,20 @@ public class ClientMainRMI {
                                 while (true) {
                                     cardpicking:
                                     while (true) {
-                                        System.out.println("Pick a card from your hand: 0, 1, 2");
+                                        System.out.println("Pick a card from your hand: 1, 2, 3");
                                         String card = s.nextLine().trim();
                                         switch (card) {
-                                            case "0":
+                                            case "1":
                                                 index = 0;
                                                 break cardpicking;
-                                            case "1":
+                                            case "2":
                                                 index = 1;
                                                 break cardpicking;
-                                            case "2":
+                                            case "3":
                                                 index = 2;
                                                 break cardpicking;
                                             default:
+                                                client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
                                                 System.out.println("Index not valid.");
                                                 break;
                                         }
@@ -239,8 +240,8 @@ public class ClientMainRMI {
                                             case "!back":
                                                 side = true;
                                                 break side;
-
                                             default:
+                                                client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
                                                 System.out.println("Invalid command");
                                                 break;
                                         }
@@ -248,11 +249,12 @@ public class ClientMainRMI {
                                     placing:
                                     while (true) {
                                         coords:
-                                        while (true) {//todo: check bugs
+                                        while (true) {
                                             try {
-                                                System.out.println("Insert X coordinate:");
+                                                client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
+                                                System.out.print("Insert X coordinate: ");
                                                 X = s.nextInt();
-                                                System.out.println("Insert Y coordinate:");
+                                                System.out.print("Insert Y coordinate: ");
                                                 Y = s.nextInt();
                                                 break coords;
                                             } catch (InputMismatchException e) {
