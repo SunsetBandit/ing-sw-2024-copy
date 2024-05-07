@@ -64,8 +64,11 @@ public class DeckFromJSON<T> extends Deck implements Serializable {
     @Override
     public T draw() {
         if (!this.isEmpty()) {
-            if (indexOfTheHeadCard < cards.size())
-                return (T) this.draw(indexOfTheHeadCard++);
+            if (indexOfTheHeadCard < cards.size()){
+               indexOfTheHeadCard++;
+                return (T) this.draw(indexOfTheHeadCard-1);
+            }
+
         }
         return null;
     }

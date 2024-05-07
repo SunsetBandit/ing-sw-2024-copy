@@ -80,7 +80,7 @@ public class PlayableGrid implements Serializable {
             for(Item item: starterCenter){
                 incrementCounterItem(item);
             }
-        }else {
+        }
             if(card.getPlayingCard().isSide() && !(card.getPlayingCard() instanceof StarterCard)){
                 incrementCounterItem(card.getPlayingCard().getKingdom());
             }
@@ -102,7 +102,7 @@ public class PlayableGrid implements Serializable {
                 if ((corners.get(index) != Item.EMPTY) && (corners.get(index) != Item.BLOCKED))
                     this.incrementCounterItem(corners.get(index));
             }
-        }
+
     }
 
     /**
