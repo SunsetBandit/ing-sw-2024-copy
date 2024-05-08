@@ -202,8 +202,8 @@ public class Player implements Serializable {
         return null;
     }
 
-    public void verifyObjectiveCard(ObjectiveCard card) {
-        playerArea.verifyObjectiveCard(card);
+    public int verifyObjectiveCard(ObjectiveCard card) {
+       return playerArea.verifyObjectiveCard(card);
     }
 
     /**

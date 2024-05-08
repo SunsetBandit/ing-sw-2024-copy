@@ -174,6 +174,10 @@ public class CommonArea implements Serializable {
         return commonObjectiveCards.iterator();
     }
 
+    public ArrayList<ObjectiveCard> getCommonObjectiveCardsAsList() {
+        return commonObjectiveCards;
+    }
+
     public Deck<StarterCard> getStarterDeck() {
         return starterDeck;
     }

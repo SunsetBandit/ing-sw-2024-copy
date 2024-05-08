@@ -64,8 +64,9 @@ public class PlayerArea implements Serializable {
     }
 
     /** Updates the score, given an objective card.*/
-    public void verifyObjectiveCard(ObjectiveCard card) {
+    public int verifyObjectiveCard(ObjectiveCard card) {
         score += gridOfCards.collectPointsOfAObjectiveCard(card);
+        return gridOfCards.collectPointsOfAObjectiveCard(card);
     }
 
 }

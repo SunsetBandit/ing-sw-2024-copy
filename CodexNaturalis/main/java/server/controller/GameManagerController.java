@@ -7,7 +7,6 @@ import main.java.server.model.game.GameManager;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 
-import main.java.server.model.player.Player;
 import main.java.server.remoteInterfaces.*;
 
 
@@ -35,7 +34,7 @@ public class GameManagerController extends UnicastRemoteObject implements GameMa
         System.out.println(s);
     }
 
-    public void joinGame(int id, String nickname) throws RemoteException, AlreadyJoinedException, GameIsFullException, NoGamesException {
+    public void joinGame(int id, String nickname) throws RemoteException, AlreadyJoinedException, GameIsFullException, NoGamesException, GameAlreadyStartedException {
         try{
             gameManager.joinGame(id, nickname);
         }
@@ -79,17 +78,17 @@ public class GameManagerController extends UnicastRemoteObject implements GameMa
         gameManager.findGameById(id).setColorOfAPlayer(gameManager.findPlayerByNickname(nickname), Color.getColorByAbbreviation(color));
     }
 
-    @Override
     public void startGame(String nickname) throws RemoteException, NotTheHostException, NotEnoughPlayersException, NoPlayersInitializedException {
-            try{
                 gameManager.startGame(gameManager.getSelectedGame(gameManager.findPlayerByNickname(nickname)), gameManager.findPlayerByNickname(nickname));
-            }catch (NotTheHostException e){
-                throw new NotTheHostException("You are not the host.");
-            }catch (NotEnoughPlayersException e){
-                throw new NotEnoughPlayersException("Not enough players to start.");
-            }catch (NoPlayersInitializedException e){
-                throw new NoPlayersInitializedException("No players initialised.");
-            }
+
+    }
+
+    public void exitGame(int id, String nickname) throws GameAlreadyStartedException, RemoteException {
+        gameManager.exitGame(gameManager.findGameById(id),gameManager.findPlayerByNickname(nickname));
+    }
+
+    public boolean isHost(int id, String nickname) throws RemoteException{
+        return gameManager.findGameById(id).getHost()==gameManager.findPlayerByNickname(nickname);
     }
 
 

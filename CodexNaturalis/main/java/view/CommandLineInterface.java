@@ -65,11 +65,11 @@ public class CommandLineInterface implements DrawInterface, Serializable {
                                 "                                                   ╔═══════════════════════════════════════════════╗\n" +
                                 "                                                   ║                 COMMAND LIST                  ║\n" +
                                 "                                                   ║                                               ║\n" +
-                                "                                                   ║  !create: create a game                       ║\n" +
-                                "                                                   ║  !start: start the game if you're the host    ║\n" +
-                                "                                                   ║  !join: join a game                           ║\n" +
+                                "                                                   ║  !create: create a new game                   ║\n" +
+                                "                                                   ║  !join: join an existing game                 ║\n" +
+                                "                                                   ║  !exit: leave the game you're in              ║\n" +
+                                "                                                   ║  !start: start the game (if you're the host)  ║\n" +
                                 "                                                   ║                                               ║\n" +
-                                "                                                   ║  write anything else to chat                  ║\n" +
                                 "                                                   ╚═══════════════════════════════════════════════╝\n");
                 break;
             case 3:
@@ -255,8 +255,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
 
 
         for(Game game : gameList){
-            drawGame(game, gameManager, i);
-            i++;
+            drawGame(game, gameManager, game.getId());
         }
 
 

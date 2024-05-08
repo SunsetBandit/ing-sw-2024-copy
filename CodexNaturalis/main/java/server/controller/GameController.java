@@ -79,6 +79,7 @@ public class GameController extends UnicastRemoteObject implements GameControlle
                player.getClient().setPlaceFlag(false);
                player.getClient().setTurnFlag(false);
                player.getClient().send("CARD PLACED SUCCESFULLY, THIS WAS YOUR LAST TURN. WAIT FOR THE OTHER PLAYERS");
+               addObjectivesPoints(player);
                game.getGameNotifier().Turn();
            }
     }
@@ -89,9 +90,9 @@ public class GameController extends UnicastRemoteObject implements GameControlle
         if (idCard ==0)player.getObjectiveCards().remove(1);
         if (idCard ==1)player.getObjectiveCards().remove(0);
 
-
-        player.getClient().drawPlayingScreen(player, game);
         player.getClient().send("OBJECTIVE CHOSEN SUCCESFULLY");
+        player.getClient().drawPlayingScreen(player, game);
+
     }
 
     public synchronized void drawStartingHand(String nickname) throws RemoteException, PlayerUndefinedException, InterruptedException {
@@ -101,6 +102,9 @@ public class GameController extends UnicastRemoteObject implements GameControlle
             player.DrawGoldCardFromGoldDeck();
        // player.getClient().drawPlayingScreen(player, game);
         game.getGameNotifier().incrementReadyPlayers();
+        player.getClient().drawPlayingScreen(player, game);
+        player.getClient().send("STARTER CARD PLACED SUCCESFULLY");
+        player.getClient().send("Waiting for the other players...");
         if(game.getGameNotifier().checkReadyPlayers())game.getGameNotifier().Turn();
 
     }
@@ -113,7 +117,18 @@ public class GameController extends UnicastRemoteObject implements GameControlle
         player.getPlayerArea().placeStarterCard(card);
         player.getHandAsArrayList().remove(card);
 
-        player.getClient().send(" STARTER CARD PLACED SUCCESFULLY");
+        player.getClient().send("STARTER CARD PLACED SUCCESFULLY");
+
+
+    }
+
+    public void addObjectivesPoints(Player player) throws RemoteException {
+        int points=0;
+        points += player.verifyObjectiveCard(player.getSecretObjective());
+        points +=  player.verifyObjectiveCard(player.getCommonArea().getCommonObjectiveCardsAsList().get(0));
+        points += player.verifyObjectiveCard(player.getCommonArea().getCommonObjectiveCardsAsList().get(1));
+
+        player.getClient().send("You got "+ points +" points from objective cards");
 
     }
 

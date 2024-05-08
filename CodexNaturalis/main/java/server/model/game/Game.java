@@ -12,6 +12,8 @@ import java.util.*;
 
 public class Game implements Serializable {
 
+    private boolean started = false;
+
     private GameNotifier gameNotifier = new GameNotifier(this);
 
     private int id = 0;
@@ -232,7 +234,9 @@ public class Game implements Serializable {
         }
 
        try{ gameNotifier.StartOfTheGame();}
-       catch(Exception e){}
+       catch(Exception e){
+           e.printStackTrace();
+       }
 
     }
 
@@ -265,4 +269,13 @@ public class Game implements Serializable {
     public GameNotifier getGameNotifier() {
         return gameNotifier;
     }
+
+    public boolean isStarted() {   return started;    }
+
+    public void setStarted(boolean started) {   this.started = started;    }
+
+    public boolean isHost(Player player){
+        return (player==this.getHost());
+    }
 }
+
