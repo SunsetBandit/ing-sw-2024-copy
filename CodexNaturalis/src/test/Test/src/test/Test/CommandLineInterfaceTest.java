@@ -1,5 +1,6 @@
-package src.test.Test;
+package src.test.Test.src.test.Test;
 
+import main.java.Exceptions.DeckIsFinishedException;
 import main.java.Exceptions.GoldCostException;
 import main.java.server.model.card.GoldCard;
 import main.java.server.model.card.ObjectiveCard;
@@ -103,8 +104,12 @@ class CommandLineInterfaceTest {
     PlayableCard playableResource12 = new PlayableCard(mushroomResourceCard,resourcePlacement12);
     Game game1 = new Game();
     ArrayList<ObjectiveCard> choiceObj = new ArrayList<>();
+
+    CommandLineInterfaceTest() throws DeckIsFinishedException {
+    }
+
     @BeforeEach
-    void setUp() throws GoldCostException {
+    void setUp() throws GoldCostException, DeckIsFinishedException {
         gameManager.addWaitingPlayer(player1);
         gameManager.addWaitingPlayer(player2);
         gameManager.addWaitingPlayer(player3);

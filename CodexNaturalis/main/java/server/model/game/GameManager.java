@@ -143,9 +143,9 @@ public class GameManager implements Serializable{
                     game.addToAvailableColors(player.getColor());
                     game.removePlayer(player);
                     selectedGame.remove(player,game);
-                    refreshLobby();
                 games.remove(game);
                 cancelledGames++;
+                refreshLobby();
             }
         } else{
             game.addToAvailableColors(player.getColor());

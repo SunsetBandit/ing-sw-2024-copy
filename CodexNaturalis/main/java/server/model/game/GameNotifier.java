@@ -64,11 +64,11 @@ public class GameNotifier implements Serializable {
 }
 
 public void checkEndGame(Player player) throws RemoteException, InterruptedException {
-        if (player.getPlayerArea().getScore()>=1){
+        if (player.getPlayerArea().getScore()>=15){
             this.endOfTheGame("\n!!!ENDGAME!!!\n" + player.getNickname()+ " has reached 20 points, the game will end next turn");
 
         }
-        if(game.getCommonArea().getResourceDeck().isEmpty() && game.getCommonArea().getGoldDeck().isEmpty() ){
+        if(game.getCommonArea().getResourceDeck().isFinished() && game.getCommonArea().getGoldDeck().isFinished() ){
             this.endOfTheGame("\n!!!ENDGAME!!! \n All decks are empty, the game will end next turn");
         }
 
@@ -97,6 +97,7 @@ public void endOfTheGame(String s) throws RemoteException, InterruptedException 
        Iterator<Player> playersIterator = game.getPlayers().iterator();
        while (playersIterator.hasNext()) {
            Player player = playersIterator.next();
+           player.getClient().freeze(4);
            player.getClient().drawFinalScreen(game);
        }
    }

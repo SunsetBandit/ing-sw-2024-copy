@@ -315,6 +315,7 @@ public class ClientMainRMI2 {
                                     while (true) {
                                         coords:
                                         while (true) {
+
                                             try {
                                                 System.out.println("Insert X coordinate:");
                                                 X = s.nextInt();

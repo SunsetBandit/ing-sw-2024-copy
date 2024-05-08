@@ -1,5 +1,6 @@
 package main.java.server.controller;
 
+import main.java.Exceptions.DeckIsFinishedException;
 import main.java.Exceptions.GoldCostException;
 import main.java.Exceptions.NotPlaceableException;
 import main.java.Exceptions.PlayerUndefinedException;
@@ -36,7 +37,7 @@ public class GameController extends UnicastRemoteObject implements GameControlle
         game.getGameNotifier().checkEndGame(player);
         game.getGameNotifier().Turn();
     }
-    public void drawDeckCard(String type, String nickname) throws RemoteException, PlayerUndefinedException, InterruptedException {
+    public void drawDeckCard(String type, String nickname) throws RemoteException, PlayerUndefinedException, InterruptedException, DeckIsFinishedException {
         Player player = game.getPlayerByNickname(nickname);
         switch (type.toLowerCase()){
             case "resource":
@@ -95,7 +96,7 @@ public class GameController extends UnicastRemoteObject implements GameControlle
 
     }
 
-    public synchronized void drawStartingHand(String nickname) throws RemoteException, PlayerUndefinedException, InterruptedException {
+    public synchronized void drawStartingHand(String nickname) throws RemoteException, PlayerUndefinedException, InterruptedException, DeckIsFinishedException {
         Player player = game.getPlayerByNickname(nickname);
             player.DrawResourceCardFromResourceDeck();
             player.DrawResourceCardFromResourceDeck();
@@ -105,6 +106,7 @@ public class GameController extends UnicastRemoteObject implements GameControlle
         player.getClient().drawPlayingScreen(player, game);
         player.getClient().send("STARTER CARD PLACED SUCCESFULLY");
         player.getClient().send("Waiting for the other players...");
+
         if(game.getGameNotifier().checkReadyPlayers())game.getGameNotifier().Turn();
 
     }

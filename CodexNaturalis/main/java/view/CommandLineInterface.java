@@ -4,6 +4,7 @@ package main.java.view;
 
 
 import main.java.Exceptions.AlreadyJoinedException;
+import main.java.Exceptions.DeckIsFinishedException;
 import main.java.Exceptions.GoldCostException;
 import main.java.Exceptions.NoGamesException;
 import main.java.server.model.card.*;
@@ -1080,7 +1081,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
         for(int i=0;i<50;i++){System.out.println("\n");}
     }
 
-    public static void main(String[] args) throws InterruptedException, AlreadyJoinedException, GoldCostException {
+    public static void main(String[] args) throws InterruptedException, AlreadyJoinedException, GoldCostException, DeckIsFinishedException {
         int commands;
         GameManager gameManager = new GameManager();
         CommonArea commonArea = new CommonArea(2,2,2,
