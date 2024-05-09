@@ -17,7 +17,7 @@ import java.util.InputMismatchException;
 import java.util.Scanner;
 import java.util.concurrent.TimeUnit;
 
-public class ClientMainRMI {
+public class ClientMainRMI implements ConnectionHandler {
 
     private static CommandLineInterface cli = new CommandLineInterface();
     private static String nickname;  // identificatore univoco del giocatore
@@ -47,10 +47,11 @@ public class ClientMainRMI {
             cli.clear();
             cli.drawStartScreen(1);
 
-            chooseNickname();
+            /*chooseNickname();
             lobby();
             firstTurn();
             mainGame();
+            */
 
         } catch(Exception e){
             System.out.println("[System] Server failed: " + e);
@@ -65,7 +66,8 @@ public class ClientMainRMI {
 
 
             /** Choosing a nickname: */
-            private static void chooseNickname() throws RemoteException {
+            @Override
+            public void chooseNickname() throws RemoteException {
                 while (true) {
                     try {
                         System.out.println("Enter Your name and press Enter:");
@@ -85,7 +87,8 @@ public class ClientMainRMI {
             }
 
             /** Lobby loop: */
-            private static void lobby() throws RemoteException, InterruptedException {
+            @Override
+            public void lobby() throws RemoteException, InterruptedException {
                 label:
                 while (true) {
                     cli.clear();
@@ -135,7 +138,8 @@ public class ClientMainRMI {
                 preGame();
             }
 
-            private static void preGame() throws RemoteException, InterruptedException {
+            @Override
+            public void preGame() throws RemoteException, InterruptedException {
 
                 cicle:
                 while(!server.getGameManager().findGameById(id).isStarted()){
@@ -181,7 +185,8 @@ public class ClientMainRMI {
 
 
             /** First turn: */
-            private static void firstTurn() {
+            @Override
+            public void firstTurn() {
                 label:
                 while (true) {
                     try {
@@ -242,7 +247,8 @@ public class ClientMainRMI {
 
             /** Main game loop:*/
 
-        private static void mainGame(){
+            @Override
+            public void mainGame(){
             while (true) {
                 try {
                   //  System.out.println("insert a command");
@@ -431,8 +437,8 @@ public class ClientMainRMI {
 
 
 
-
-    private static void selectColor(CommandLineInterface cli, SkeletonInterface client, String nickname, int id, Scanner s, GameManagerControllerInterface server) throws RemoteException {
+    @Override
+    public void selectColor(CommandLineInterface cli, SkeletonInterface client, String nickname, int id, Scanner s, GameManagerControllerInterface server) throws RemoteException {
         while (true) {
             try {
                 System.out.println("Pick a color:");

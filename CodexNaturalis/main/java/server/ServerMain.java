@@ -3,6 +3,7 @@ package main.java.server;
 import main.java.Exceptions.NoGamesException;
 import main.java.server.controller.GameManagerController;
 import main.java.server.model.player.Player;
+import main.java.server.remoteInterfaces.GameManagerControllerInterface;
 
 import java.io.IOException;
 import java.net.ServerSocket;
@@ -14,34 +15,22 @@ import java.util.Scanner;
 
 public class ServerMain {
 
-    private int port;
-
-    private String hostName;
-
-    private int rmiPortNumber;
-
-    private GameManagerController gameManagerController;
-
-    public ServerMain(String hostName, int port, int rmiPortNumber) throws RemoteException {
-        this.hostName=hostName;
-        this.port=port;
-        this.rmiPortNumber=rmiPortNumber;
-        this.gameManagerController=new GameManagerController();
-    }
+    public ServerMain() {}
 
     /** RMI connection */
     public void startServerRMI() {
-
-        Registry registry;
-
-
+        String workingDirectory = System.getProperty("user.dir");
+        System.out.println("Working Directory: " + workingDirectory);
         try {
 
             Scanner s = new Scanner(System.in);
 
+            //create the object to be exposed
+            GameManagerControllerInterface server =  new GameManagerController();
+
             //bind the object
-            registry = LocateRegistry.createRegistry(1099);
-            registry.rebind("GameManager", gameManagerController);
+            Registry registry = LocateRegistry.createRegistry(1099);
+            registry.rebind("GameManager", server);
 
             // In alternativa si può eseguire il registro dalla cartella target con il comando
             // "rmiregistry [PORT] &"
@@ -53,38 +42,35 @@ public class ServerMain {
             System.out.println("[System] Server Object is ready:");
 
             //keep waiting new mesages from shell
-            while (true) {
+            while(true){
                 System.out.println("ok AVA \n");
                 //read a message ( and wait)
-                String msg = s.nextLine().trim();
+                String msg=s.nextLine().trim();
 
                 //if there is no server skip
-                if (gameManagerController.getGameManager().getAllPlayers() != null) {
-                    System.out.println("\nList of logged players: \n");
+                if (server.getGameManager().getAllPlayers()!=null){
+                    System.out.println("\nList of logged players: \n" );
 
-                    for (Player p : gameManagerController.getGameManager().getAllPlayers()) {
-                        System.out.println(p + ", ");
+                    for(Player p : server.getGameManager().getAllPlayers()){
+                        System.out.println(p+ ", ");
                     }
 
                 } else System.out.println("vuota \n");
 
-                try {
-                    System.out.println(gameManagerController.showGames());
-                } catch (NoGamesException e) {
-                    System.out.println("ancora nessun gioco");
-                }
-
-
+                System.out.println(server.showGames());
             }
 
-        } catch (IOException e) {
+        }catch (Exception e) {
             System.out.println("[System] Server failed: " + e);
         }
     }
+
     /** Socket connection */
         public void startServerSocket () {
 
             ServerSocket listener;
+            String workingDirectory = System.getProperty("user.dir");
+            System.out.println("Working Directory: " + workingDirectory);
             try {
                 listener = new ServerSocket(5090);
                 System.out.println("Server is ready!");
@@ -92,18 +78,19 @@ public class ServerMain {
                     try {
                         Socket connection = listener.accept();
                         System.out.println("Client accepted");
+                        GameManagerControllerInterface server =  new GameManagerController();
 
-                        if (gameManagerController.getGameManager().getAllPlayers() != null) {
+                        if (server.getGameManager().getAllPlayers() != null) {
                             System.out.println("\n List of logged players: \n");
 
-                            for (Player p : gameManagerController.getGameManager().getAllPlayers()) {
+                            for (Player p : server.getGameManager().getAllPlayers()) {
                                 System.out.println(p + ", ");
                             }
 
                         } else System.out.println("vuota \n");
 
                         try {
-                            System.out.println(gameManagerController.showGames());
+                            System.out.println(server.showGames());
                         } catch (NoGamesException e) {
                             System.out.println("ancora nessun gioco");
                         }
@@ -158,58 +145,4 @@ public class ServerMain {
 
 
     }
-/*
-   public static void main (String[] argv) {
-        try {
-
-            Scanner s = new Scanner(System.in);
-
-            //create the object to be exposed
-            GameManagerControllerInterface server =  new GameManagerController();
-
-
-
-            //bind the object
-            Registry registry = LocateRegistry.createRegistry(1099);
-            registry.rebind("GameManager", server);
-
-            // In alternativa si può eseguire il registro dalla cartella target con il comando
-            // "rmiregistry [PORT] &"
-            // fg per riportare in foreground
-            // jobs per vedere i processi in background
-            // e usare la seguente istruzione:
-            // Naming.rebind("rmi://localhost/ChatRMI", server);
-
-            System.out.println("[System] Server Object is ready:");
-
-            //keep waiting new mesages from shell
-            while(true){
-                System.out.println("ok AVA \n");
-                //read a message ( and wait)
-                String msg=s.nextLine().trim();
-
-                //if there is no server skip
-                if (server.getGameManager().getAllPlayers()!=null){
-                    System.out.println("\nList of logged players: \n" );
-
-                    for(Player p : server.getGameManager().getAllPlayers()){
-                        System.out.println(p+ ", ");
-                    }
-
-                } else System.out.println("vuota \n");
-
-                try{System.out.println(server.showGames());}
-                catch (NoGamesException e){
-                    System.out.println("ancora nessun gioco");
-                }
-
-            }
-
-        }catch (Exception e) {
-            System.out.println("[System] Server failed: " + e);
-        }
-    }
-
-}
-
-*/
+/**/
