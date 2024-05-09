@@ -15,6 +15,8 @@ import java.util.InputMismatchException;
 import java.util.Scanner;
 import java.util.concurrent.TimeUnit;
 
+
+//COPIA IDENTICA DI CLIENT MAIN, FORSE MENO AGGIORNATA, UTILE PER TESTARE IL MULTIPLAYER
 public class ClientMainRMI2 {
 
     private static CommandLineInterface cli = new CommandLineInterface();

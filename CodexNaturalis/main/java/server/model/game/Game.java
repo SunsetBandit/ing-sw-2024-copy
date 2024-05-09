@@ -215,21 +215,23 @@ public class Game implements Serializable {
     public void setUpGame() throws NoPlayersInitializedException{
         try {
             Iterator<Player> playersIterator = getPlayers().iterator();
-            ArrayList<ObjectiveCard> obejectiveCards = new ArrayList<>();
+
             this.shufflePlayers();
             while (playersIterator.hasNext()) {
                 Player player = playersIterator.next();
                 player.setStarterCard(commonArea.drawFromStarterDeck());
+                ArrayList<ObjectiveCard> obejectiveCards = new ArrayList<>();
                 obejectiveCards.add(commonArea.drawFromObjectiveDeck());
                 obejectiveCards.add(commonArea.drawFromObjectiveDeck());
                 player.setObjectiveCards(obejectiveCards);
-                commonArea.addGoldCardToCommonGoldCards(commonArea.drawFromCardGoldDeck());
-                commonArea.addGoldCardToCommonGoldCards(commonArea.drawFromCardGoldDeck());
-                commonArea.addResourceCardToCommonResourceCards(commonArea.drawCardFromResourceDeck());
-                commonArea.addResourceCardToCommonResourceCards(commonArea.drawCardFromResourceDeck());
-                commonArea.addObjectiveToCommonObjectives(commonArea.drawFromObjectiveDeck());
-                commonArea.addObjectiveToCommonObjectives(commonArea.drawFromObjectiveDeck());
             }
+                commonArea.addGoldCardToCommonGoldCards(commonArea.drawFromCardGoldDeck());
+                commonArea.addGoldCardToCommonGoldCards(commonArea.drawFromCardGoldDeck());
+                commonArea.addResourceCardToCommonResourceCards(commonArea.drawCardFromResourceDeck());
+                commonArea.addResourceCardToCommonResourceCards(commonArea.drawCardFromResourceDeck());
+                commonArea.addObjectiveToCommonObjectives(commonArea.drawFromObjectiveDeck());
+                commonArea.addObjectiveToCommonObjectives(commonArea.drawFromObjectiveDeck());
+
         }catch(DeckIsFinishedException e){
             throw new RuntimeException("A deck was finished during setUpGame");
         }
