@@ -15,7 +15,7 @@ import java.rmi.registry.Registry;
 import java.util.InputMismatchException;
 import java.util.Scanner;
 import java.util.concurrent.TimeUnit;
-
+//CLASS USED FOR TESTING
 public class ClientMainRMI implements ConnectionHandler {
 
     private static CommandLineInterface cli=new CommandLineInterface();

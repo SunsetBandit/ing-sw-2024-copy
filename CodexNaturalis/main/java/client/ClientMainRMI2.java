@@ -1,6 +1,8 @@
 package main.java.client;
 
 import main.java.Exceptions.*;
+import main.java.server.model.game.Game;
+import main.java.server.model.player.Player;
 import main.java.server.remoteInterfaces.GameControllerInterface;
 import main.java.server.remoteInterfaces.GameManagerControllerInterface;
 import main.java.server.remoteInterfaces.SkeletonInterface;
@@ -14,9 +16,7 @@ import java.rmi.registry.Registry;
 import java.util.InputMismatchException;
 import java.util.Scanner;
 import java.util.concurrent.TimeUnit;
-
-
-//COPIA IDENTICA DI CLIENT MAIN, FORSE MENO AGGIORNATA, UTILE PER TESTARE IL MULTIPLAYER
+//FUNCTIONING CLASS CLIENT MAIN RMI
 public class ClientMainRMI2 {
 
     private static CommandLineInterface cli = new CommandLineInterface();
@@ -245,17 +245,17 @@ public class ClientMainRMI2 {
         private static void mainGame(){
             while (true) {
                 try {
-                    System.out.println("insert a command");
+                  //  System.out.println("insert a command");
                     String action = s.nextLine().trim();
 
                     switch (action) {
                         case "!commonarea":
                             client.drawCommonArea(server.getGameManager().findGameById(id), server.getGameManager().findPlayerByNickname(nickname));
                             break;
-                        case "!playingarea": //showcommonarea
+                        case "!playingarea":
                             client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
                             break;
-                        case "!chat": //showcommonarea
+                        case "!chat":
                             try {
                                 File chat = new File("main/resources/chat");
                                 client.drawChat(chat);
@@ -278,19 +278,20 @@ public class ClientMainRMI2 {
                                 while (true) {
                                     cardpicking:
                                     while (true) {
-                                        System.out.println("Pick a card from your hand: 0, 1, 2");
+                                        System.out.println("Pick a card from your hand: 1, 2, 3");
                                         String card = s.nextLine().trim();
                                         switch (card) {
-                                            case "0":
+                                            case "1":
                                                 index = 0;
                                                 break cardpicking;
-                                            case "1":
+                                            case "2":
                                                 index = 1;
                                                 break cardpicking;
-                                            case "2":
+                                            case "3":
                                                 index = 2;
                                                 break cardpicking;
                                             default:
+                                                client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
                                                 System.out.println("Index not valid.");
                                                 break;
                                         }
@@ -307,8 +308,8 @@ public class ClientMainRMI2 {
                                             case "!back":
                                                 side = true;
                                                 break side;
-
                                             default:
+                                                client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
                                                 System.out.println("Invalid command");
                                                 break;
                                         }
@@ -317,11 +318,11 @@ public class ClientMainRMI2 {
                                     while (true) {
                                         coords:
                                         while (true) {
-
                                             try {
-                                                System.out.println("Insert X coordinate:");
+                                               // client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
+                                                System.out.print("Insert X coordinate: ");
                                                 X = s.nextInt();
-                                                System.out.println("Insert Y coordinate:");
+                                                System.out.print("Insert Y coordinate: ");
                                                 Y = s.nextInt();
                                                 break coords;
                                             } catch (InputMismatchException e) {
@@ -330,7 +331,7 @@ public class ClientMainRMI2 {
                                         }
 
                                         try {
-                                            gameController.placeCard(index, nickname, side, X, Y);
+                                            gameController.placeCard(index, nickname, side, X, Y); //questo stampa
                                             break placecard;
                                         } catch (RuntimeException | NotPlaceableException e) {
                                             System.out.println(e.getMessage());
@@ -339,6 +340,8 @@ public class ClientMainRMI2 {
                                             break placing;
                                         }
                                     }
+                                    client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
+
                                 }
                             }
                             break;
@@ -355,42 +358,52 @@ public class ClientMainRMI2 {
                                     switch (choice) {
                                         case "!commoncards":
                                             commoncards:
-                                            while (true) {
-                                                System.out.println("Pick a card: 0, 1, 2, 3");
-                                                try {
-                                                    int input = Integer.parseInt(s.nextLine().trim());
-                                                    if (input == 0 || input == 1) {
-                                                        gameController.drawCommonCard("Resource", input, nickname);
-                                                        break draw;
-                                                    } else if (input == 2 || input == 3) {
-                                                        gameController.drawCommonCard("Gold", input - 2, nickname);
-                                                        break draw;
-                                                    } else System.out.println("invalid number");
+                                            try {
+                                                while (true) {
+                                                    System.out.println("Pick a card: 0, 1, 2, 3");
+                                                    try {
+                                                        int input = Integer.parseInt(s.nextLine().trim());
+                                                        if (input == 0 || input == 1) {
+                                                            gameController.drawCommonCard("Resource", input, nickname);
+                                                            break draw;
+                                                        } else if (input == 2 || input == 3) {
+                                                            gameController.drawCommonCard("Gold", input - 2, nickname);
+                                                            break draw;
+                                                        } else System.out.println("invalid number");
 
-                                                } catch (NumberFormatException e) {
-                                                    System.out.println("Pick a valid number");
+                                                    } catch (NumberFormatException e) {
+                                                        System.out.println("Pick a valid number");
+                                                    }
                                                 }
+
+                                            }catch(IndexOutOfBoundsException e){
+                                                System.out.println("There is no card to draw in that position");
+
                                             }
-                                            // break;
+                                             break;
 
                                         case "!decks":
                                             decks:
-                                            while (true) {
-                                                System.out.println("Pick a deck: Resource or Gold?");
-                                                String input = s.nextLine().trim();
-                                                switch (input.toLowerCase()) {
-                                                    case "resource":
-                                                        gameController.drawDeckCard("resource", nickname);
-                                                        break draw;
-                                                    case "gold":
-                                                        gameController.drawDeckCard("gold", nickname);
-                                                        break draw;
-                                                    default:
-                                                        System.out.println("Invalid choice");
-                                                        break;
+                                            try {
+                                                while (true) {
+                                                    System.out.println("Pick a deck: Resource or Gold?");
+                                                    String input = s.nextLine().trim();
+                                                    switch (input.toLowerCase()) {
+                                                        case "resource":
+                                                            gameController.drawDeckCard("resource", nickname);
+                                                            break draw;
+                                                        case "gold":
+                                                            gameController.drawDeckCard("gold", nickname);
+                                                            break draw;
+                                                        default:
+                                                            System.out.println("Invalid choice");
+                                                            break;
+                                                    }
                                                 }
+                                            }catch(DeckIsFinishedException e){
+                                                System.out.println(e.getMessage());
                                             }
-                                            // break;
+                                            break;
 
                                         default:
                                             System.out.println("Invalid command.");
