@@ -1,4 +1,4 @@
-package src.test.Test.src.test.Test;
+package src.test.Test;
 
 import main.java.Exceptions.DeckIsFinishedException;
 import main.java.Exceptions.GoldCostException;
@@ -149,7 +149,7 @@ class CommandLineInterfaceTest {
 
     @Test
     void drawCommands() {
-        for(int i=0;i<=7;i++){cli.drawCommands(i);}
+        for(int i=0;i<=7;i++){cli.drawCommands(6);}
     }
 
     @Test

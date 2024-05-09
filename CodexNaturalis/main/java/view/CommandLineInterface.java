@@ -23,7 +23,6 @@ import main.java.server.model.player.playarea.PlayerArea;
 import java.io.*;
 import java.util.*;
 
-import static java.lang.Integer.parseInt;
 import static main.java.server.model.card.Item.*;
 import static main.java.server.model.card.Objective.Type.*;
 
@@ -33,7 +32,6 @@ public class CommandLineInterface implements DrawInterface, Serializable {
     public static final String YELLOW = "\u001B[33m";
     public static final String GOLD = "\u001B[93m";
     public static final String BLUE = "\u001B[34m";
-    public static final String CYAN = "\u001B[36m";
     public static final String PURPLE = "\u001B[35m";
     public static final String RESET = "\u001B[0m";
     @Override
@@ -41,57 +39,67 @@ public class CommandLineInterface implements DrawInterface, Serializable {
         switch (commands){
             case 0:
                 System.out.println(
-                                "                                                   ╔═══════════════════════════════════════════════╗\n" +
-                                "                                                   ║                                               ║\n" +
-                                "                                                   ║                                               ║\n" +
-                                "                                                   ║                Connecting to                  ║\n" +
-                                "                                                   ║                   server...                   ║\n" +
-                                "                                                   ║                                               ║\n" +
-                                "                                                   ║                                               ║\n" +
-                                "                                                   ╚═══════════════════════════════════════════════╝\n");
+                        """
+                                                                                   ╔═══════════════════════════════════════════════╗
+                                                                                   ║                                               ║
+                                                                                   ║                                               ║
+                                                                                   ║                Connecting to                  ║
+                                                                                   ║                   server...                   ║
+                                                                                   ║                                               ║
+                                                                                   ║                                               ║
+                                                                                   ╚═══════════════════════════════════════════════╝
+                                """);
             break;
             case 1:
                 System.out.println(
-                                "                                                   ╔═══════════════════════════════════════════════╗\n" +
-                                "                                                   ║                                               ║\n" +
-                                "                                                   ║                  Connected!                   ║\n" +
-                                "                                                   ║                                               ║\n" +
-                                "                                                   ║             Insert your username...           ║\n" +
-                                "                                                   ║                                               ║\n" +
-                                "                                                   ║                                               ║\n" +
-                                "                                                   ╚═══════════════════════════════════════════════╝\n");
+                        """
+                                                                                   ╔═══════════════════════════════════════════════╗
+                                                                                   ║                                               ║
+                                                                                   ║                  Connected!                   ║
+                                                                                   ║                                               ║
+                                                                                   ║             Insert your username...           ║
+                                                                                   ║                                               ║
+                                                                                   ║                                               ║
+                                                                                   ╚═══════════════════════════════════════════════╝
+                                """);
                 break;
             case 2:
                 System.out.println(
-                                "                                                   ╔═══════════════════════════════════════════════╗\n" +
-                                "                                                   ║                 COMMAND LIST                  ║\n" +
-                                "                                                   ║                                               ║\n" +
-                                "                                                   ║  !create: create a new game                   ║\n" +
-                                "                                                   ║  !join: join an existing game                 ║\n" +
-                                "                                                   ║  !exit: leave the game you're in              ║\n" +
-                                "                                                   ║  !start: start the game (if you're the host)  ║\n" +
-                                "                                                   ║                                               ║\n" +
-                                "                                                   ╚═══════════════════════════════════════════════╝\n");
+                        """
+                                                                                   ╔═══════════════════════════════════════════════╗
+                                                                                   ║                 COMMAND LIST                  ║
+                                                                                   ║                                               ║
+                                                                                   ║  !create: create a new game                   ║
+                                                                                   ║  !join: join an existing game                 ║
+                                                                                   ║  !exit: leave the game you're in              ║
+                                                                                   ║  !start: start the game (if you're the host)  ║
+                                                                                   ║                                               ║
+                                                                                   ╚═══════════════════════════════════════════════╝
+                                """);
                 break;
             case 3:
                 System.out.println(
-                                "╔═══════════════════════════════════════════════╗\n" +
-                                "║                  DRAW A CARD                  ║\n" +
-                                "║                                               ║\n" +
-                                "║             Common cards  1 , 2               ║\n" +
-                                "║             Gold cards    3 , 4               ║\n" +
-                                "║                                               ║\n" +
-                                "║             Common or Gold deck               ║\n" +
-                                "║                                               ║\n" +
-                                "╚═══════════════════════════════════════════════╝\n");
+                        """
+                                ╔═══════════════════════════════════════════════╗
+                                ║                  DRAW A CARD                  ║
+                                ║                                               ║
+                                ║             Common cards  1 , 2               ║
+                                ║             Gold cards    3 , 4               ║
+                                ║                                               ║
+                                ║             Common or Gold deck               ║
+                                ║                                               ║
+                                ╚═══════════════════════════════════════════════╝
+                                """);
                 break;
             case 4:
                 System.out.println(
-                                "                                                 ╔═══════════════════════════════════════════════╗\n" +
-                                "                                                 ║                 COMMAND LIST                  ║\n" +
-                                "                                                 ║       !back: go back to playing area          ║\n" +
-                                "                                                 ║                                               ║\n" +
-                                "                                                 ╚═══════════════════════════════════════════════╝");
+                        """
+                                                                                 ╔═══════════════════════════════════════════════╗
+                                                                                 ║                 COMMAND LIST                  ║
+                                                                                 ║       !back: go back to playing area          ║
+                                                                                 ║                                               ║
+                                                                                 ╚═══════════════════════════════════════════════╝\
+                                """);
                 break;
             case 5:
                 System.out.println(
@@ -114,8 +122,29 @@ public class CommandLineInterface implements DrawInterface, Serializable {
                                 ║     !draw: draw a card from the common cards or from a deck       ║
                                 ║     !commonarea: view the common area                             ║
                                 ║     !playingarea: view the playing area                           ║
+                                ║                                                                   ║
                                 ║     !rules: view the rulebook                                     ║
                                 ║     !chat: chat with the other players                            ║
+                                ║     !back: go back to the playing area                            ║
+                                ║                                                                   ║
+                                ║                                                                   ║
+                                ║                            WHAT YOU SEE                           ║
+                                ║                                                                   ║
+                                ║         \uD83C\uDF44: Mushroom                                              ║
+                                ║         \uD83E\uDD6C: Plant                                                 ║
+                                ║         \uD83D\uDC3A: Animal                                                ║
+                                ║         \uD83E\uDD8B: Insect                                                ║
+                                ║         \uD83E\uDDC9: Inkwell                                               ║
+                                ║         \uD83D\uDCDC: Manuscript                                            ║
+                                ║         \uD83E\uDEB6: Quill                                                 ║
+                                ║         ⬜: Empty corner                                          ║
+                                ║         ❌: Blocked corner                                        ║
+                                ║                                                                   ║
+                                ║         The player hand shows the front and te back of the        ║
+                                ║         three cards, and the secret objective.                    ║
+                                ║                                                                   ║
+                                ║         The common area shows two common resource cards           ║
+                                ║         and two common gold cards.                                ║
                                 ║                                                                   ║
                                 ╚═══════════════════════════════════════════════════════════════════╝
                                 """);
@@ -222,13 +251,15 @@ public class CommandLineInterface implements DrawInterface, Serializable {
     @Override
     public void drawLogo() {
         System.out.println(
-                        "                     ██████╗ ██████╗ ██████╗ ███████╗██╗  ██╗    ███╗   ██╗ █████╗ ████████╗██╗   ██╗██████╗  █████╗ ██╗     ██╗███████╗\n" +
-                        "                    ██╔════╝██╔═══██╗██╔══██╗██╔════╝╚██╗██╔╝    ████╗  ██║██╔══██╗╚══██╔══╝██║   ██║██╔══██╗██╔══██╗██║     ██║██╔════╝\n" +
-                        "                    ██║     ██║   ██║██║  ██║█████╗   ╚███╔╝     ██╔██╗ ██║███████║   ██║   ██║   ██║██████╔╝███████║██║     ██║███████╗\n" +
-                        "                    ██║     ██║   ██║██║  ██║██╔══╝   ██╔██╗     ██║╚██╗██║██╔══██║   ██║   ██║   ██║██╔══██╗██╔══██║██║     ██║╚════██║\n" +
-                        "                    ╚██████╗╚██████╔╝██████╔╝███████╗██╔╝ ██╗    ██║ ╚████║██║  ██║   ██║   ╚██████╔╝██║  ██║██║  ██║███████╗██║███████║\n" +
-                        "                     ╚═════╝ ╚═════╝ ╚═════╝ ╚══════╝╚═╝  ╚═╝    ╚═╝  ╚═══╝╚═╝  ╚═╝   ╚═╝    ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝╚═╝╚══════╝\n" +
-                        "                                                                                                                                        ");
+                """
+                                             ██████╗ ██████╗ ██████╗ ███████╗██╗  ██╗    ███╗   ██╗ █████╗ ████████╗██╗   ██╗██████╗  █████╗ ██╗     ██╗███████╗
+                                            ██╔════╝██╔═══██╗██╔══██╗██╔════╝╚██╗██╔╝    ████╗  ██║██╔══██╗╚══██╔══╝██║   ██║██╔══██╗██╔══██╗██║     ██║██╔════╝
+                                            ██║     ██║   ██║██║  ██║█████╗   ╚███╔╝     ██╔██╗ ██║███████║   ██║   ██║   ██║██████╔╝███████║██║     ██║███████╗
+                                            ██║     ██║   ██║██║  ██║██╔══╝   ██╔██╗     ██║╚██╗██║██╔══██║   ██║   ██║   ██║██╔══██╗██╔══██║██║     ██║╚════██║
+                                            ╚██████╗╚██████╔╝██████╔╝███████╗██╔╝ ██╗    ██║ ╚████║██║  ██║   ██║   ╚██████╔╝██║  ██║██║  ██║███████╗██║███████║
+                                             ╚═════╝ ╚═════╝ ╚═════╝ ╚══════╝╚═╝  ╚═╝    ╚═╝  ╚═══╝╚═╝  ╚═╝   ╚═╝    ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝╚═╝╚══════╝
+                                                                                                                                                                \
+                        """);
     }
 
     @Override
@@ -244,15 +275,16 @@ public class CommandLineInterface implements DrawInterface, Serializable {
     public void drawGameList(GameManager gameManager) {
         try{
         ArrayList<Game> gameList = gameManager.getGames();
-        int i=0;
         System.out.print(
-                "                                                        ______________________________________\n" +
-                "                                                      / \\                                     \\.\n" +
-                "                                                     |   |                                    |.\n" +
-                "                                                      \\_ |                                    |.\n" +
-                "                                                         |                                    |.\n" +
-                "                                                         |                                    |.\n" +
-                "                                                         |                                    |.\n" );
+                """
+                                                                                ______________________________________
+                                                                              / \\                                     \\.
+                                                                             |   |                                    |.
+                                                                              \\_ |                                    |.
+                                                                                 |                                    |.
+                                                                                 |                                    |.
+                                                                                 |                                    |.
+                        """);
 
 
         for(Game game : gameList){
@@ -261,17 +293,19 @@ public class CommandLineInterface implements DrawInterface, Serializable {
 
 
         System.out.println(
-                "                                                         |                                    |.\n" +
-                "                                                         |                                    |.\n" +
-                "                                                         |                                    |.\n" +
-                "                                                         |                                    |.\n" +
-                "                                                         |                                    |.\n" +
-                "                                                         |                                    |.\n" +
-                "                                                         |                                    |.\n" +
-                "                                                         |                                    |.\n" +
-                "                                                         |   _________________________________|___\n" +
-                "                                                         |  /                                    /.\n" +
-                "                                                         \\_/dc__________________________________/.");
+                """
+                                                                                 |                                    |.
+                                                                                 |                                    |.
+                                                                                 |                                    |.
+                                                                                 |                                    |.
+                                                                                 |                                    |.
+                                                                                 |                                    |.
+                                                                                 |                                    |.
+                                                                                 |                                    |.
+                                                                                 |   _________________________________|___
+                                                                                 |  /                                    /.
+                                                                                 \\_/dc__________________________________/.\
+                        """);
 
 
 
@@ -279,32 +313,40 @@ public class CommandLineInterface implements DrawInterface, Serializable {
 
     } catch (NoGamesException e){
             System.out.print(
-                            "                                                        ______________________________________\n" +
-                            "                                                      / \\                                     \\.\n" +
-                            "                                                     |   |                                    |.\n" +
-                            "                                                      \\_ |                                    |.\n" +
-                            "                                                         |                                    |.\n" +
-                            "                                                         |                                    |.\n" +
-                            "                                                         |                                    |.\n" );
+                    """
+                                                                                    ______________________________________
+                                                                                  / \\                                     \\.
+                                                                                 |   |                                    |.
+                                                                                  \\_ |                                    |.
+                                                                                     |                                    |.
+                                                                                     |                                    |.
+                                                                                     |                                    |.
+                            """);
             System.out.println(
-                            "                                                         |                                    |.\n" +
-                            "                                                         |                                    |.\n" +
-                            "                                                         |                                    |.\n" +
-                            "                                                         |                                    |.\n" +
-                            "                                                         |                                    |.\n" +
-                            "                                                         |                                    |.\n" +
-                            "                                                         |                                    |.\n" +
-                            "                                                         |                                    |.\n" +
-                            "                                                         |   _________________________________|___\n" +
-                            "                                                         |  /                                    /.\n" +
-                            "                                                         \\_/dc__________________________________/.");
+                    """
+                                                                                     |                                    |.
+                                                                                     |                                    |.
+                                                                                     |                                    |.
+                                                                                     |                                    |.
+                                                                                     |                                    |.
+                                                                                     |                                    |.
+                                                                                     |                                    |.
+                                                                                     |                                    |.
+                                                                                     |   _________________________________|___
+                                                                                     |  /                                    /.
+                                                                                     \\_/dc__________________________________/.\
+                            """);
         }
     }
 
     @Override
     public void drawGame(Game game, GameManager gameManager, int index) {
         int spacing=33-game.getHost().getNickname().length()-22;
-        System.out.print("                                                         |   "+index+":"+game.getHost().getNickname()+"'s Game     ");
+        if(!game.isStarted()){
+            System.out.print("                                                         |   "+index+":"+game.getHost().getNickname()+"'s Game     ");
+        }else{
+            System.out.print("                                                         |   "+RED+index+":"+game.getHost().getNickname()+"'s Game     "+RESET);
+        }
 
         for(int j=0;j<=spacing;j++){
             System.out.print(" ");
@@ -322,7 +364,11 @@ public class CommandLineInterface implements DrawInterface, Serializable {
                 numberOfPlayers++;
             }
         }
-        System.out.print(numberOfPlayers+"/4");
+        if(!game.isStarted()){
+            System.out.print(numberOfPlayers+"/4");
+        }else{
+            System.out.print(RED+numberOfPlayers+"/4"+RESET);
+        }
 
     }
 
@@ -349,18 +395,22 @@ public class CommandLineInterface implements DrawInterface, Serializable {
 
 
         System.out.println(
-                        "                                           |                                                            |.\n" +
-                        "                                           |                                                            |.\n" +
-                        "                                           |                                                            |.\n" +
-                        "                                           |                                                            |.\n" +
-                        "                                           |                                                            |.\n" +
-                        "                                           |                                                            |.\n" +
-                        "                                           |                                                            |.\n" +
-                        "                                           |                                                            |.\n" +
-                        "                                           |   _________________________________________________________|___\n" +
-                        "                                           |  /                                                            /.\n" +
-                        "                                           \\_/dc__________________________________________________________/.\n\n");
+                """
+                                                                   |                                                            |.
+                                                                   |                                                            |.
+                                                                   |                                                            |.
+                                                                   |                                                            |.
+                                                                   |                                                            |.
+                                                                   |                                                            |.
+                                                                   |                                                            |.
+                                                                   |                                                            |.
+                                                                   |   _________________________________________________________|___
+                                                                   |  /                                                            /.
+                                                                   \\_/dc__________________________________________________________/.
+
+                        """);
         for(int i=0;i<=300;i++){System.out.print("=");}
+        System.out.print("\n");
 
     }
     @Override
@@ -435,7 +485,6 @@ public class CommandLineInterface implements DrawInterface, Serializable {
         for(int i=0; i<=4;i++){
             for(int j=0;j<artList.size();j++){
                 System.out.print(artList.get(j).get(i));
-
             }
             System.out.print("\n");
         }
@@ -446,7 +495,6 @@ public class CommandLineInterface implements DrawInterface, Serializable {
         for(int i=0; i<=4;i++){
             for(int j=0;j<artList.size();j++){
                 System.out.print(artList.get(j).get(i));
-
             }
             System.out.print("\n");
         }
@@ -454,6 +502,8 @@ public class CommandLineInterface implements DrawInterface, Serializable {
         Iterator<ObjectiveCard> obj = commonArea.getCommonObjectiveCards();
         ArrayList<Object> objArray = new ArrayList<>();
         while(obj.hasNext()){objArray.add(obj.next());}
+        System.out.println("Resource deck: "+(commonArea.getResourceDeck().getCards().size()-commonArea.getResourceDeck().getIndexOfTheHeadCard())+" cards.");
+        System.out.println("Gold deck: "+(commonArea.getGoldDeck().getCards().size()-commonArea.getGoldDeck().getIndexOfTheHeadCard())+" cards.");
         drawObjective(objArray);
         drawHand(player);
         drawScoreboard(game);
@@ -477,7 +527,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
                 case PLANT: string.add("\uD83E\uDD6C"); break;
                 case INSECT: string.add("\uD83E\uDD8B"); break;
                 case INKWELL: string.add("\uD83E\uDDC9"); break;
-                case MANUSCRIPT: string.add("\uD83D\uDD8A\uFE0F"); break;
+                case MANUSCRIPT: string.add("\uD83D\uDCDC"); break;
                 case QUILL: string.add("\uD83E\uDEB6"); break;
                 case EMPTY: string.add("⬜"); break;
                 case BLOCKED: string.add("❌");
@@ -495,7 +545,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
             switch (((GoldCard) card.getPlayingCard()).getReward()){
                 case INKWELL: reward="\uD83E\uDDC9"; break;
                 case QUILL: reward="\uD83E\uDEB6"; break;
-                case MANUSCRIPT: reward="\uD83D\uDD8A\uFE0F"; break;
+                case MANUSCRIPT: reward="\uD83D\uDCDC"; break;
                 case CORNERS: reward="\uD83D\uDCD0"; break;
                 case EMPTY: reward="⬜"; break;
                 

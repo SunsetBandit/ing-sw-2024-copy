@@ -174,7 +174,7 @@ public class ClientMainRMI2 {
                             break;
 
                         default:
-                            //System.out.println("Invalid command.");
+                            System.out.println("Invalid command.");
                     }
                 }
             }
@@ -415,10 +415,37 @@ public class ClientMainRMI2 {
 
                             }
                             break;
+                        case "!help":
+                            cli.clear();
+                            cli.drawCommands(6);
+                            help:
+                            while (true){
+                                String input = s.nextLine().trim();
+                                switch (input){
+                                    case "!back":
+                                        client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
+                                        break help;
+                                    default: System.out.println("Invalid command.");
+                                }
+                            }
+                            break;
+                        case "!rules":
+
+                            cli.clear();
+                            cli.drawCommands(7);
+                            rules:
+                            while (true){
+                                String input = s.nextLine().trim();
+                                switch (input){
+                                    case "!back":
+                                        client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
+                                        break rules;
+                                    default: System.out.println("Invalid command.");
+                                }
+                            }
+                            break;
                         default: //todo: write in the chat
                             break;
-
-
                     }
                 } catch (Exception e) {
 
