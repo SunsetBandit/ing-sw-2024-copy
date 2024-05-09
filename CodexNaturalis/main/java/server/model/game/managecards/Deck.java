@@ -1,5 +1,7 @@
 package main.java.server.model.game.managecards;
 
+import main.java.Exceptions.DeckIsFinishedException;
+
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -15,7 +17,7 @@ public abstract class Deck<T> implements Serializable {
     }
 
     /** Draws the card from the deck at a certain index */
-    public abstract T draw();
+    public abstract T draw() throws DeckIsFinishedException;
     public T draw(int index){
         return cards.get(index);
     }
@@ -23,6 +25,12 @@ public abstract class Deck<T> implements Serializable {
     /** Checks if the deck is empty*/
     public boolean isEmpty(){
         return cards.isEmpty();
+    }
+
+    /** Checks if you have drawn all the cards from a deck, since drawing doesn't remove cards but shifts
+     * card index, this is necessary in addition to the method is empty */
+    public boolean isFinished(){
+        return indexOfTheHeadCard>=cards.size();
     }
 
     /** Getters and setters.*/
@@ -45,3 +53,4 @@ public abstract class Deck<T> implements Serializable {
         return this.cards.size() - indexOfTheHeadCard;
     }
 }
+

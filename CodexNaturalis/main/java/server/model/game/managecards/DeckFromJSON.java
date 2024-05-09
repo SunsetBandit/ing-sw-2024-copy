@@ -3,6 +3,7 @@ package main.java.server.model.game.managecards;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import main.java.Exceptions.DeckIsFinishedException;
 import main.java.server.model.card.*;
 
 import java.io.File;
@@ -62,10 +63,13 @@ public class DeckFromJSON<T> extends Deck implements Serializable {
 
     /** A card is drawn*/
     @Override
-    public T draw() {
+    public T draw() throws DeckIsFinishedException {
         if (!this.isEmpty()) {
-            if (indexOfTheHeadCard < cards.size())
-                return (T) this.draw(indexOfTheHeadCard++);
+            if (indexOfTheHeadCard < cards.size()){
+               indexOfTheHeadCard++;
+                return (T) this.draw(indexOfTheHeadCard-1);
+            }else throw new DeckIsFinishedException("There are no more cards in this deck");
+
         }
         return null;
     }

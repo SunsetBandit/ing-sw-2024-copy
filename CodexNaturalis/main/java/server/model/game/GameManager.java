@@ -9,6 +9,7 @@ import main.java.server.remoteInterfaces.SkeletonInterface;
 
 import java.rmi.RemoteException;
 import java.util.*;
+import java.util.concurrent.Semaphore;
 
 public class GameManager implements Serializable{
     private ArrayList<Player> allPlayers;
@@ -16,13 +17,15 @@ public class GameManager implements Serializable{
     private ArrayList<Game> games;
     private Map<Player, Game> selectedGame;
     private Map<GameControllerInterface, Game> gameControllerGameMap;
+    private int cancelledGames=0;
+    Semaphore semaphore = new Semaphore(1);
 
 
     /** Constructor */
 
     public GameManager(){
         this.allPlayers = new ArrayList<Player>();
-        this.waitingPlayers = new ArrayList<Player>();
+        this.waitingPlayers = new ArrayList<Player>(); //all the players outside started games
         this.games = new ArrayList<Game>();
         this.selectedGame = new HashMap<Player, Game>();
         this.gameControllerGameMap= new HashMap<GameControllerInterface, Game>();
@@ -60,31 +63,40 @@ public class GameManager implements Serializable{
     }
 
     /** Maps a player to the game they want to join.*/
-    public synchronized void joinGame(int id, String nickname) throws AlreadyJoinedException, GameIsFullException, NoGamesException {
-
-            if(findGameById(id)==null)throw new NoGamesException("There are no games with such id");
-            Game game= findGameById(id);
+    public synchronized void joinGame(int id, String nickname) throws AlreadyJoinedException, GameIsFullException, NoGamesException, GameAlreadyStartedException, RemoteException {
+        try {
+            semaphore.acquire();
+            if (findGameById(id) == null) throw new NoGamesException("There are no games with such id");
+            Game game = findGameById(id);
+            if (game.isStarted())
+                throw new GameAlreadyStartedException("This game has already started, you can't join");
             Player player = findPlayerByNickname(nickname);
-            int playersAlreadyJoined=0;
-            if (selectedGame.containsKey(player)){
-                if(selectedGame.get(player).equals(game)){
+            if (selectedGame.containsKey(player)) {
+                if (selectedGame.get(player).equals(game)) {
                     throw new AlreadyJoinedException("You already joined this game.");
                 }
             }
 
-            if (game.isFull()){
+            if (game.isFull()) {
                 throw new GameIsFullException("The selected game is full.");
             }
-            selectedGame.get(player).addToAvailableColors(player.getColor());
-            selectedGame.get(player).removePlayer(player);
+            // selectedGame.get(player).addToAvailableColors(player.getColor());
+            //  selectedGame.get(player).removePlayer(player);
             selectedGame.put(player, game);
             game.addPlayer(player);
-            waitingPlayers.remove(player);
+            refreshLobby();
+        } catch (InterruptedException e){
+            throw new RuntimeException(e.getMessage());
+        } finally{
+            semaphore.release();
+        }
     }
 
     /** Given what game to start, it adds the players waiting for that game and starts it*/
 
-    public synchronized void startGame(Game game, Player player) throws NotEnoughPlayersException, NotTheHostException, NoPlayersInitializedException{
+    public synchronized void startGame(Game game, Player player) throws NotEnoughPlayersException, NotTheHostException, NoPlayersInitializedException {
+        try {
+            semaphore.acquire();
         int playersJoined=0;
             if(player.equals(game.getHost())){
                 for(Player p : allPlayers){
@@ -94,28 +106,82 @@ public class GameManager implements Serializable{
                 }
                 if(playersJoined >0 && playersJoined <5){//todo >1
                     game.setUpGame();
+                    for (Player p: game.getPlayers()){
+                        waitingPlayers.remove(p);
+                    }
+                    game.setStarted(true);
                 }else{
                     throw new NotEnoughPlayersException("Not enough players to start.");
                 }
             }else{
                 throw new NotTheHostException("You are not the host.");
             }
+        } catch (InterruptedException e){
+            throw new RuntimeException(e.getMessage());
+        } finally{
+            semaphore.release();
+        }
 
+    }
+
+    public synchronized void exitGame(Game game, Player player) throws GameAlreadyStartedException, RemoteException {
+        try {
+            semaphore.acquire();
+
+        if (game.isStarted())throw new GameAlreadyStartedException("This game has already started, you can't exit");
+
+        if (game.getHost()==player){
+            if (game.getPlayers().size()>1){
+                game.setHost(game.getPlayers().get(1));
+                    game.addToAvailableColors(player.getColor());
+                    game.removePlayer(player);
+                    selectedGame.remove(player,game);
+                    refreshLobby();
+                game.getHost().getClient().send("\nThe host "+ player.getNickname() + " left the game. You are now the new host"+
+                        "\n!start the game when you are ready");
+            }else{
+                    game.addToAvailableColors(player.getColor());
+                    game.removePlayer(player);
+                    selectedGame.remove(player,game);
+                games.remove(game);
+                cancelledGames++;
+                refreshLobby();
+            }
+        } else{
+            game.addToAvailableColors(player.getColor());
+            game.removePlayer(player);
+            selectedGame.remove(player,game);
+            refreshLobby();
+        }
+
+        } catch (InterruptedException e){
+            throw new RuntimeException(e.getMessage());
+        } finally{
+            semaphore.release();
+        }
 
     }
 
     /** Player Host creates a game*/
     public synchronized int createGame(String nickname) throws RemoteException {
+        try {
+            semaphore.acquire();
         Player host= findPlayerByNickname(nickname);
-        int id = games.size();
+        int id = games.size()+cancelledGames;
         Game game = new Game(host, id);
         games.add(game);
         selectedGame.put(host, game);
-        waitingPlayers.remove(host);
         GameControllerInterface gameController = new GameController(game) {
         };
         gameControllerGameMap.put(gameController, game);
+        refreshLobby();
         return id;
+
+        } catch (InterruptedException e){
+            throw new RuntimeException(e.getMessage());
+        } finally{
+            semaphore.release();
+        }
 
 
     }
@@ -173,6 +239,14 @@ public class GameManager implements Serializable{
         }
         return null; // Se non viene trovato alcun GameController per il gioco specificato
     }
+
+    private void refreshLobby() throws RemoteException {
+        for (Player player: waitingPlayers){
+            player.getClient().drawLobby(this, 2);
+        }
+    }
+
+
 
 
 

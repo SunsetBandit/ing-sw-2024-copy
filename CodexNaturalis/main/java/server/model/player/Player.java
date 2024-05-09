@@ -1,5 +1,6 @@
 package main.java.server.model.player;
 
+import main.java.Exceptions.DeckIsFinishedException;
 import main.java.Exceptions.GoldCostException;
 import main.java.server.model.card.ObjectiveCard;
 import main.java.server.model.card.StarterCard;
@@ -202,30 +203,39 @@ public class Player implements Serializable {
         return null;
     }
 
-    public void verifyObjectiveCard(ObjectiveCard card) {
-        playerArea.verifyObjectiveCard(card);
+    public int verifyObjectiveCard(ObjectiveCard card) {
+       return playerArea.verifyObjectiveCard(card);
     }
 
     /**
      * Draw a card from a specific deck:
      */
-    public void DrawResourceCardFromResourceDeck() {
+    public void DrawResourceCardFromResourceDeck() throws DeckIsFinishedException {
         this.draw(Draw.RESOURCE_FROM_DECK, null);
     }
 
-    public void DrawGoldCardFromGoldDeck() {
+    public void DrawGoldCardFromGoldDeck() throws DeckIsFinishedException {
         this.draw(Draw.GOLD_FROM_DECK, null);
     }
 
     /**
      * Choose a card between the exposed ones:
      */
-    public void DrawResourceCardFromCommonResource(Integer indexOfTheCommonCard) {
-        this.draw(Draw.RESOURCE_FROM_COMMON_AREA, indexOfTheCommonCard);
+    //they throw get(index) exception: IndexOutOfBoundException
+    public void DrawResourceCardFromCommonResource(Integer indexOfTheCommonCard)   {
+        try {
+            this.draw(Draw.RESOURCE_FROM_COMMON_AREA, indexOfTheCommonCard);
+        } catch (DeckIsFinishedException e) {
+            throw new RuntimeException(e);
+        }
     }
-
-    public void DrawGoldCardFromCommonGold(Integer indexOfTheCommonCard) {
-        this.draw(Draw.GOLD_FROM_COMMON_AREA, indexOfTheCommonCard);
+    //they throw get(index) exception: IndexOutOfBoundException
+    public void DrawGoldCardFromCommonGold(Integer indexOfTheCommonCard)  {
+        try {
+            this.draw(Draw.GOLD_FROM_COMMON_AREA, indexOfTheCommonCard);
+        } catch (DeckIsFinishedException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
@@ -234,7 +244,7 @@ public class Player implements Serializable {
      * @param typeDraw    which deck to draw from
      * @param indexCommon which exposed card to choose
      */
-    private void draw(Draw typeDraw, Integer indexCommon) {
+    private void draw(Draw typeDraw, Integer indexCommon) throws DeckIsFinishedException {
         PlayableCard cardPlayable = new PlayableCard();
         switch (typeDraw) {
             case RESOURCE_FROM_DECK -> {

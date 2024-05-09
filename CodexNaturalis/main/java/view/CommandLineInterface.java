@@ -4,6 +4,7 @@ package main.java.view;
 
 
 import main.java.Exceptions.AlreadyJoinedException;
+import main.java.Exceptions.DeckIsFinishedException;
 import main.java.Exceptions.GoldCostException;
 import main.java.Exceptions.NoGamesException;
 import main.java.server.model.card.*;
@@ -65,11 +66,11 @@ public class CommandLineInterface implements DrawInterface, Serializable {
                                 "                                                   ╔═══════════════════════════════════════════════╗\n" +
                                 "                                                   ║                 COMMAND LIST                  ║\n" +
                                 "                                                   ║                                               ║\n" +
-                                "                                                   ║  !create: create a game                       ║\n" +
-                                "                                                   ║  !start: start the game if you're the host    ║\n" +
-                                "                                                   ║  !join: join a game                           ║\n" +
+                                "                                                   ║  !create: create a new game                   ║\n" +
+                                "                                                   ║  !join: join an existing game                 ║\n" +
+                                "                                                   ║  !exit: leave the game you're in              ║\n" +
+                                "                                                   ║  !start: start the game (if you're the host)  ║\n" +
                                 "                                                   ║                                               ║\n" +
-                                "                                                   ║  write anything else to chat                  ║\n" +
                                 "                                                   ╚═══════════════════════════════════════════════╝\n");
                 break;
             case 3:
@@ -94,15 +95,119 @@ public class CommandLineInterface implements DrawInterface, Serializable {
                 break;
             case 5:
                 System.out.println(
-                                "╔═══════════════════════════════════════════════╗\n" +
-                                "║                                               ║\n" +
-                                "║       !back: go back to lobby                 ║\n" +
-                                "║                                               ║\n" +
-                                "╚═══════════════════════════════════════════════╝\n");
+                        """
+                                ╔═══════════════════════════════════════════════╗
+                                ║                                               ║
+                                ║       !back: go back to lobby                 ║
+                                ║                                               ║
+                                ╚═══════════════════════════════════════════════╝
+                                """);
+                break;
+            case 6:
+                System.out.println(
+                        """
+                                ╔═══════════════════════════════════════════════════════════════════╗
+                                ║                                                                   ║
+                                ║     !placecard: choose a card to place from the hand,             ║
+                                ║                 then choose where to place it on the grid (x,y)   ║
+                                ║                                                                   ║
+                                ║     !draw: draw a card from the common cards or from a deck       ║
+                                ║     !commonarea: view the common area                             ║
+                                ║     !playingarea: view the playing area                           ║
+                                ║     !rules: view the rulebook                                     ║
+                                ║     !chat: chat with the other players                            ║
+                                ║                                                                   ║
+                                ╚═══════════════════════════════════════════════════════════════════╝
+                                """);
                 break;
 
             default:
-                ;
+                System.out.println(
+                        """
+                               ╔══════════════════════════════════════════════════════════════════════════════╗
+                               ║                        ╦═╗╦ ╦╦  ╔═╗╔╗ ╔═╗╔═╗╦╔═                              ║
+                               ║                        ╠╦╝║ ║║  ║╣ ╠╩╗║ ║║ ║╠╩╗                              ║
+                               ║                        ╩╚═╚═╝╩═╝╚═╝╚═╝╚═╝╚═╝╩ ╩                              ║
+                               ║                                                                              ║
+                               ║                               Components                                     ║
+                               ║                                                                              ║
+                               ║      40 Resource cards                                                       ║
+                               ║      40 Gold cards                                                           ║
+                               ║      6 Starter cards                                                         ║
+                               ║      16 Objective cards                                                      ║
+                               ║                           Game overview                                      ║
+                               ║                                                                              ║
+                               ║     Play and place your cards carefully to benefit from the resources        ║
+                               ║     and the objects to:                                                      ║
+                               ║     - Play cards to win immediate points,                                    ║
+                               ║     - Fulfill endgame objectives.                                            ║
+                               ║     The first player to reach 20 points triggers the end of the game.        ║
+                               ║     Do not hesitate to cover and lose resources to develop your              ║
+                               ║     play area.                                                               ║
+                               ║                                                                              ║
+                               ║                            Game setup                                        ║
+                               ║     Each player randomly takes one Starter card and places it in             ║
+                               ║     front of them. They choose which face of the card they want to           ║
+                               ║     show and that face will be played. Each player draws 2 Resource          ║
+                               ║     cards and 1 Gold Card.                                                   ║
+                               ║                                                                              ║
+                               ║                                                                              ║
+                               ║     Two objective cards are placed face up. These                            ║
+                               ║     are common objectives: at the end of the game, all the players           ║
+                               ║     may score points if they fulfill the conditions.                         ║
+                               ║     Each player receives 2 Objective cards, they look at them and            ║
+                               ║     choose one of them. This is your secret objective: at the end of         ║
+                               ║     game, if you fulfill the conditions you will score the points.           ║
+                               ║                                                                              ║
+                               ║                          Playing the game                                    ║
+                               ║                                                                              ║
+                               ║     A game consists of several rounds that players take one after            ║
+                               ║     another in a clockwise direction. In turn, the player must perform       ║
+                               ║     the following two actions in order:                                      ║
+                               ║                      1 - Play a card from their hand                         ║
+                               ║                  2 - Draw a card                                             ║
+                               ║                                                                              ║
+                               ║     Play a card from their hand:                                             ║
+                               ║     The player chooses one of the 3 cards in their hand and places it        ║
+                               ║     intheir play area according to the illustration and respecting           ║
+                               ║     these 2 rules:                                                           ║
+                               ║                                                                              ║
+                               ║     1 - Placement rule                                                       ║
+                               ║     The card must cover one or several visible corners of cards already      ║
+                               ║     present in their play area. It cannot cover more than one corner of      ║
+                               ║     the same card. Only the card already present in the play area may        ║
+                               ║     contain the necessary visible corners.                                   ║
+                               ║     Important: if the player does not like the front of the card,            ║
+                               ║          they can Play it facedown.                                          ║
+                               ║                                                                              ║
+                               ║     2 - Gold cards rule                                                      ║
+                               ║     To place the Gold cards, the player must possess the indicated           ║
+                               ║     resources visible in their play area. The ressources must be visible     ║
+                               ║     before they place the card, but they may be covered afterwards           ║
+                               ║                                                                              ║
+                               ║     Scoring points:                                                          ║
+                               ║     If the card placed allows the player to score points, they must be       ║
+                               ║     immediately added to the Score track. The cards are detailed later.      ║
+                               ║     Draw a card:                                                             ║
+                               ║     After placing a card in their play area, the player chooses a new        ║
+                               ║     card either from the four cards faceup in the center of the table        ║
+                               ║     (a new card is then revealed to replace the one just taken), or the      ║
+                               ║     first card from one of the two decks.                                    ║
+                               ║                             End of game                                      ║
+                               ║     The end of the game is triggered when a player reaches 20 points         ║
+                               ║     (or more) or if the two decks are empty. Players finish the round        ║
+                               ║     and then each have a last turn before the game ends.                     ║
+                               ║     Each player counts the points from the Objective cards                   ║
+                               ║     (2 common objectives + the secret objective) and adds them to the points ║
+                               ║     already scored on the Score track.                                       ║
+                               ║     The player with the most points wins the game. In case of a tie,         ║
+                               ║     the player with the most Objective card points wins. If there is still   ║
+                               ║     a tie, the players share the victory.                                    ║
+                               ║                                                                              ║
+                               ╚══════════════════════════════════════════════════════════════════════════════╝
+                               """);
+                break;
+
         }
     }
 
@@ -151,8 +256,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
 
 
         for(Game game : gameList){
-            drawGame(game, gameManager, i);
-            i++;
+            drawGame(game, gameManager, game.getId());
         }
 
 
@@ -478,27 +582,27 @@ public class CommandLineInterface implements DrawInterface, Serializable {
             PlayableCard card = (PlayableCard)obj;
             handFrontBack.add(card.getPlayingCard());
         }
-        handFrontBack.add(null);
+        handFrontBack.add(0);
         for (Object obj : player.getObjectHand().getCardsAsList()){
             PlayableCard card = (PlayableCard)obj;
             handFrontBack.add(card.getPlayingCard());
         }
-        handFrontBack.add(null);
+        handFrontBack.add(0);
         handFrontBack.add(player.getSecretObjective());
 
 
         ArrayList<Map<Integer, String>> artList = new ArrayList<>();
         for(int i=0;i<handFrontBack.size()-2;i++){
-            if(handFrontBack.get(i)!= null && i>= handFrontBack.size()/2){
+            if(!(handFrontBack.get(i) instanceof Integer) && i>= handFrontBack.size()/2){
                 ((PlayingCard)handFrontBack.get(i)).setSide(true);
-                saveLine(artList, handFrontBack.get(i),0,0, placementCard);
+                saveLine(artList, handFrontBack.get(i),0,1, placementCard);
             }else{
-                saveLine(artList, handFrontBack.get(i),0,0, placementCard);
+                saveLine(artList, handFrontBack.get(i),0,1, placementCard);
             }
 
         }
-        saveLine(artList, handFrontBack.get(2*player.getObjectHand().getCardsAsList().size()+1),0,0, placementCard);
-        saveLine(artList, handFrontBack.get(2*player.getObjectHand().getCardsAsList().size()+2),0,0, placementCard);
+        saveLine(artList, handFrontBack.get(2*player.getObjectHand().getCardsAsList().size()+1),0,1, placementCard);
+        saveLine(artList, handFrontBack.get(2*player.getObjectHand().getCardsAsList().size()+2),0,1, placementCard);
 
         for(int i=0; i<=4;i++){
             for(int j=0;j<artList.size();j++){
@@ -528,7 +632,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
 
         ArrayList<Map<Integer, String>> artList = new ArrayList<>();
         for(int i=0;i<handFrontBack.size();i++){
-            saveLine(artList, handFrontBack.get(i),0,0, placementCard);
+            saveLine(artList, handFrontBack.get(i),0,1, placementCard);
         }
 
         for(int i=0; i<=4;i++){
@@ -541,22 +645,24 @@ public class CommandLineInterface implements DrawInterface, Serializable {
     }
 
     @Override
-    public void drawGridLine (int x, int length, int y, PlayableGrid grid) {
-            ArrayList<Card> row = new ArrayList<>();
-        int boh = grid.getOrigin().getPlacement().getpositionX()-x-length;
-            for(int i=x;i<x+length;i++){
-                if(grid.getGrid()[y][i]!=null){
-                    row.add(grid.getGrid()[y][i].getPlayingCard());
+    public void drawGridLine (int minX, int length, int currY, PlayableGrid grid) {
+            ArrayList<Object> row = new ArrayList<>();
+            int relX;
+            int maxX = minX+length;
+            relX = grid.getOrigin().getPlacement().getpositionX()-minX-length;
+            for(int i=minX;i<minX+length;i++){
+                if(grid.getGrid()[currY][i]!=null){
+                    row.add(grid.getGrid()[currY][i].getPlayingCard());
                 }else{
-                    row.add(null);
+                    row.add(i);
                 }
             }
 
             ArrayList<Map<Integer, String>> artList = new ArrayList<>();
             int i=0;
-            for (Card card : row) {
-                saveLine(artList, card,boh,y, grid.getOrigin().getPlacement());
-                boh++;
+            for (Object card : row) {
+                saveLine(artList, card,relX,currY, grid.getOrigin().getPlacement());
+                relX+=1;
                 i++;
             }
             for(i=0; i<=4;i++){
@@ -571,7 +677,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
 
     @Override
     public void drawGrid(PlayableGrid grid) {
-        int maxX=0, maxY=0,minX=grid.getWidth(),minY= grid.getHeight();
+        int maxX=0, maxY=0, minX=grid.getWidth(),minY= grid.getHeight();
 
         for(int i=0;i < grid.getWidth();i++){
             for(int j=0;j < grid.getHeight();j++){
@@ -580,7 +686,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
         }
         for(int j=0;j < grid.getHeight();j++){
             for(int i=0;i < grid.getWidth();i++){
-                if(grid.getGrid()[i][j]!=null && i>maxY) maxY=j;
+                if(grid.getGrid()[i][j]!=null && i>maxY) maxY=i;
             }
         }
         for(int i=grid.getWidth()-1;i >=0 ;i--){
@@ -590,7 +696,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
         }
         for(int j=grid.getHeight()-1;j >=0 ;j--){
             for(int i=grid.getWidth()-1;i >=0 ;i--){
-                if(grid.getGrid()[i][j]!=null && i<minY) minY=j;
+                if(grid.getGrid()[i][j]!=null && i<minY) minY=i;
             }
         }
         for(int i=0;i<=300;i++){System.out.print("=");}
@@ -599,7 +705,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
                 "╠═╝║  ╠═╣╚╦╝║║║║║ ╦  ║ ╦╠╦╝║ ║║\n" +
                 "╩  ╩═╝╩ ╩ ╩ ╩╝╚╝╚═╝  ╚═╝╩╚═╩═╩╝"+"\n"+RESET);
 
-        for(int i=minY-1;i<=maxY+2;i++){
+        for(int i=minY-1;i<=maxY+1;i++){
             drawGridLine(minX-1,maxX-minX+3,i,grid);
         }
     }
@@ -616,7 +722,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
         ArrayList<String> cost = new ArrayList<>();
         String reward = "";
 
-        if (card != null && !(card instanceof ObjectiveCard) && !(card instanceof PlayableCard)) {
+        if ((!(card instanceof Integer)) && !(card instanceof ObjectiveCard) && !(card instanceof PlayableCard)) {
             if(((PlayingCard)card).getKingdom()!=null){
                 switch (((PlayingCard)card).getKingdom()){
                     case MUSHROOM:
@@ -831,7 +937,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
                         if(((ObjectiveCard) card).getObjective().getType().equals(DIAGONAL)){
                             if(((ObjectiveCard) card).getObjective().getItem().getFirst().equals(Item.PLANT)||((ObjectiveCard) card).getObjective().getItem().getFirst().equals(Item.INSECT)){
                                 artMap.put(0, GOLD+"╭───────────"+((ObjectiveCard) card).getPoints()+"─────── ╮"+RESET);
-                                artMap.put(1, GOLD+"│ obj    "+objective.get(0)+"            │"+RESET);
+                                artMap.put(1, GOLD+"│ obj "+objective.get(0)+"            │"+RESET);
                                 artMap.put(2, GOLD+"│        "+objective.get(1)+"         │"+RESET);
                                 artMap.put(3, GOLD+"│           "+objective.get(2)+"      │"+RESET);
                                 artMap.put(4, GOLD+"╰─────────────────── ╯"+RESET);
@@ -902,13 +1008,13 @@ public class CommandLineInterface implements DrawInterface, Serializable {
                         }
 
                     }else {
-                        if (card == null) {
+                        if (card instanceof Integer) {
                             artMap.put(0,"                     ");
                             artMap.put(1,"                     ");
                             artMap.put(2,"         ");
                             y -= starterPlacement.getpositionY();
                             y*=-1;
-                            x++;
+                            x=(Integer)card-starterPlacement.getpositionX();
                             String diff = String.valueOf(x)+String.valueOf(y);
                             if((x%2==0&&y%2==0)||(x%2!=0&&y%2!=0)){
                                 artMap.put(2,artMap.get(2)+x+","+y);
@@ -975,7 +1081,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
         for(int i=0;i<50;i++){System.out.println("\n");}
     }
 
-    public static void main(String[] args) throws InterruptedException, AlreadyJoinedException, GoldCostException {
+    public static void main(String[] args) throws InterruptedException, AlreadyJoinedException, GoldCostException, DeckIsFinishedException {
         int commands;
         GameManager gameManager = new GameManager();
         CommonArea commonArea = new CommonArea(2,2,2,

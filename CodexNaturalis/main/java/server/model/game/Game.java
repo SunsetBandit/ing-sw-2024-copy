@@ -1,9 +1,6 @@
 package main.java.server.model.game;
 
-import main.java.Exceptions.BlackColorException;
-import main.java.Exceptions.ColorAlreadyTakenException;
-import main.java.Exceptions.NoPlayersInitializedException;
-import main.java.Exceptions.PlayerUndefinedException;
+import main.java.Exceptions.*;
 import main.java.server.model.card.ObjectiveCard;
 import main.java.server.model.player.Player;
 
@@ -11,6 +8,8 @@ import java.io.Serializable;
 import java.util.*;
 
 public class Game implements Serializable {
+
+    private boolean started = false;
 
     private GameNotifier gameNotifier = new GameNotifier(this);
 
@@ -214,25 +213,31 @@ public class Game implements Serializable {
      * During the first turn, the starter card is placed and the secret objective is chosen.
      */
     public void setUpGame() throws NoPlayersInitializedException{
-        Iterator<Player> playersIterator = getPlayers().iterator();
-        ArrayList<ObjectiveCard> obejectiveCards = new ArrayList<>();
-        this.shufflePlayers();
-        while (playersIterator.hasNext()) {
-            Player player = playersIterator.next();
-            player.setStarterCard(commonArea.drawFromStarterDeck());
-            obejectiveCards.add(commonArea.drawFromObjectiveDeck());
-            obejectiveCards.add(commonArea.drawFromObjectiveDeck());
-            player.setObjectiveCards(obejectiveCards);
-            commonArea.addGoldCardToCommonGoldCards(commonArea.drawFromCardGoldDeck());
-            commonArea.addGoldCardToCommonGoldCards(commonArea.drawFromCardGoldDeck());
-            commonArea.addResourceCardToCommonResourceCards(commonArea.drawCardFromResourceDeck());
-            commonArea.addResourceCardToCommonResourceCards(commonArea.drawCardFromResourceDeck());
-            commonArea.addObjectiveToCommonObjectives(commonArea.drawFromObjectiveDeck());
-            commonArea.addObjectiveToCommonObjectives(commonArea.drawFromObjectiveDeck());
+        try {
+            Iterator<Player> playersIterator = getPlayers().iterator();
+            ArrayList<ObjectiveCard> obejectiveCards = new ArrayList<>();
+            this.shufflePlayers();
+            while (playersIterator.hasNext()) {
+                Player player = playersIterator.next();
+                player.setStarterCard(commonArea.drawFromStarterDeck());
+                obejectiveCards.add(commonArea.drawFromObjectiveDeck());
+                obejectiveCards.add(commonArea.drawFromObjectiveDeck());
+                player.setObjectiveCards(obejectiveCards);
+                commonArea.addGoldCardToCommonGoldCards(commonArea.drawFromCardGoldDeck());
+                commonArea.addGoldCardToCommonGoldCards(commonArea.drawFromCardGoldDeck());
+                commonArea.addResourceCardToCommonResourceCards(commonArea.drawCardFromResourceDeck());
+                commonArea.addResourceCardToCommonResourceCards(commonArea.drawCardFromResourceDeck());
+                commonArea.addObjectiveToCommonObjectives(commonArea.drawFromObjectiveDeck());
+                commonArea.addObjectiveToCommonObjectives(commonArea.drawFromObjectiveDeck());
+            }
+        }catch(DeckIsFinishedException e){
+            throw new RuntimeException("A deck was finished during setUpGame");
         }
 
        try{ gameNotifier.StartOfTheGame();}
-       catch(Exception e){}
+       catch(Exception e){
+           e.printStackTrace();
+       }
 
     }
 
@@ -265,4 +270,13 @@ public class Game implements Serializable {
     public GameNotifier getGameNotifier() {
         return gameNotifier;
     }
+
+    public boolean isStarted() {   return started;    }
+
+    public void setStarted(boolean started) {   this.started = started;    }
+
+    public boolean isHost(Player player){
+        return (player==this.getHost());
+    }
 }
+

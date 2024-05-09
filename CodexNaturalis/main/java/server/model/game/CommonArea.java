@@ -1,6 +1,7 @@
 package main.java.server.model.game;
 
 import com.beust.ah.A;
+import main.java.Exceptions.DeckIsFinishedException;
 import main.java.server.model.card.*;
 import main.java.server.model.game.managecards.Deck;
 import main.java.server.model.game.managecards.DeckFromCSV;
@@ -105,16 +106,16 @@ public class CommonArea implements Serializable {
     }
 
     /** Draw a card from a specific deck:*/
-    public ResourceCard drawCardFromResourceDeck() {
+    public ResourceCard drawCardFromResourceDeck() throws DeckIsFinishedException {
         return resourceDeck.draw();
     }
-    public GoldCard drawFromCardGoldDeck() {
+    public GoldCard drawFromCardGoldDeck() throws DeckIsFinishedException {
         return goldDeck.draw();
     }
-    public ObjectiveCard drawFromObjectiveDeck() {
+    public ObjectiveCard drawFromObjectiveDeck() throws DeckIsFinishedException {
         return objectiveDeck.draw();
     }
-    public StarterCard drawFromStarterDeck() {
+    public StarterCard drawFromStarterDeck() throws DeckIsFinishedException {
         return starterDeck.draw();
     }
 
@@ -123,14 +124,25 @@ public class CommonArea implements Serializable {
     public ResourceCard drawCommonResourceCard(Integer index) {
         ResourceCard card = commonResourceCards.get(index);
         commonResourceCards.remove(card);
-        this.addResourceCardToCommonResourceCards(resourceDeck.draw());
-        return card;
+        try {
+            this.addResourceCardToCommonResourceCards(resourceDeck.draw());
+        } catch (DeckIsFinishedException e){
+            throw new RuntimeException("Resource Card deck is Finished");
+        } finally {
+            return card;
+        }
+
     }
     public GoldCard drawCommonGoldCard(Integer index) {
         GoldCard card = commonGoldCards.get(index);
         commonResourceCards.remove(card);
-        this.addGoldCardToCommonGoldCards(goldDeck.draw());
-        return card;
+        try {
+            this.addGoldCardToCommonGoldCards(goldDeck.draw());
+        } catch (DeckIsFinishedException e){
+            throw new RuntimeException("Gold Card deck is Finished");
+        } finally {
+            return card;
+        }
     }
 
     /** Shuffle a specific deck: */
@@ -174,6 +186,10 @@ public class CommonArea implements Serializable {
         return commonObjectiveCards.iterator();
     }
 
+    public ArrayList<ObjectiveCard> getCommonObjectiveCardsAsList() {
+        return commonObjectiveCards;
+    }
+
     public Deck<StarterCard> getStarterDeck() {
         return starterDeck;
     }
@@ -191,31 +207,36 @@ public class CommonArea implements Serializable {
     }
 
     public static void main(String[] args) {
-        CommonArea commonArea = new CommonArea(2, 2, 2,
-                "main/resources/json/resource.json",
-                "main/resources/json/gold.json",
-                "main/resources/json/starter.json",
-                "main/resources/json/objective.json");
-        commonArea.printSizeDecks();
-        System.out.println(commonArea.drawFromStarterDeck());
-        System.out.println(commonArea.drawFromStarterDeck());
-        System.out.println(commonArea.drawFromStarterDeck());
-        System.out.println(commonArea.drawFromStarterDeck());
-        commonArea.printSizeDecks();
-        System.out.println(commonArea.drawCardFromResourceDeck());
-        System.out.println(commonArea.drawCardFromResourceDeck());
-        System.out.println(commonArea.drawCardFromResourceDeck());
-        System.out.println(commonArea.drawCardFromResourceDeck());
-        commonArea.printSizeDecks();
-        System.out.println(commonArea.drawFromCardGoldDeck());
-        System.out.println(commonArea.drawFromCardGoldDeck());
-        System.out.println(commonArea.drawFromCardGoldDeck());
-        System.out.println(commonArea.drawFromCardGoldDeck());
-        commonArea.printSizeDecks();
-        System.out.println(commonArea.drawFromObjectiveDeck());
-        System.out.println(commonArea.drawFromObjectiveDeck());
-        System.out.println(commonArea.drawFromObjectiveDeck());
-        System.out.println(commonArea.drawFromObjectiveDeck());
-        commonArea.printSizeDecks();
+       try {
+           CommonArea commonArea = new CommonArea(2, 2, 2,
+                   "main/resources/json/resource.json",
+                   "main/resources/json/gold.json",
+                   "main/resources/json/starter.json",
+                   "main/resources/json/objective.json");
+
+           commonArea.printSizeDecks();
+           System.out.println(commonArea.drawFromStarterDeck());
+           System.out.println(commonArea.drawFromStarterDeck());
+           System.out.println(commonArea.drawFromStarterDeck());
+           System.out.println(commonArea.drawFromStarterDeck());
+           commonArea.printSizeDecks();
+           System.out.println(commonArea.drawCardFromResourceDeck());
+           System.out.println(commonArea.drawCardFromResourceDeck());
+           System.out.println(commonArea.drawCardFromResourceDeck());
+           System.out.println(commonArea.drawCardFromResourceDeck());
+           commonArea.printSizeDecks();
+           System.out.println(commonArea.drawFromCardGoldDeck());
+           System.out.println(commonArea.drawFromCardGoldDeck());
+           System.out.println(commonArea.drawFromCardGoldDeck());
+           System.out.println(commonArea.drawFromCardGoldDeck());
+           commonArea.printSizeDecks();
+           System.out.println(commonArea.drawFromObjectiveDeck());
+           System.out.println(commonArea.drawFromObjectiveDeck());
+           System.out.println(commonArea.drawFromObjectiveDeck());
+           System.out.println(commonArea.drawFromObjectiveDeck());
+           commonArea.printSizeDecks();
+       }catch(DeckIsFinishedException e){
+
+       }
     }
 }

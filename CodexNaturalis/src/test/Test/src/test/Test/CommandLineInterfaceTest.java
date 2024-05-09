@@ -1,5 +1,6 @@
-package src.test.Test;
+package src.test.Test.src.test.Test;
 
+import main.java.Exceptions.DeckIsFinishedException;
 import main.java.Exceptions.GoldCostException;
 import main.java.server.model.card.GoldCard;
 import main.java.server.model.card.ObjectiveCard;
@@ -11,7 +12,6 @@ import main.java.server.model.game.Game;
 import main.java.server.model.game.GameManager;
 import main.java.server.model.game.managecards.Deck;
 import main.java.server.model.game.managecards.DeckFromJSON;
-import main.java.server.model.player.Hand;
 import main.java.server.model.player.Player;
 import main.java.server.model.player.playarea.PlacementCard;
 import main.java.server.model.player.playarea.PlayableCard;
@@ -104,8 +104,12 @@ class CommandLineInterfaceTest {
     PlayableCard playableResource12 = new PlayableCard(mushroomResourceCard,resourcePlacement12);
     Game game1 = new Game();
     ArrayList<ObjectiveCard> choiceObj = new ArrayList<>();
+
+    CommandLineInterfaceTest() throws DeckIsFinishedException {
+    }
+
     @BeforeEach
-    void setUp() throws GoldCostException {
+    void setUp() throws GoldCostException, DeckIsFinishedException {
         gameManager.addWaitingPlayer(player1);
         gameManager.addWaitingPlayer(player2);
         gameManager.addWaitingPlayer(player3);
@@ -124,12 +128,11 @@ class CommandLineInterfaceTest {
         player1.getObjectHand().putCard(playableResource);
         player1.getObjectHand().putCard(playableResource2);
 
-        player1.placeStarterCard(playableStarter);
-        player1.place(playableResource4);
-        player1.place(playableResource5);
-        player1.place(playableResource6);
-        player1.place(playableResource7);
-        player1.place(playableResource8);
+
+
+        //player1.place(playableResource6);
+        //player1.place(playableResource7);
+        //player1.place(playableResource8);
         commonArea.addResourceCardToCommonResourceCards((ResourceCard) commonArea.drawCardFromResourceDeck());
         commonArea.addResourceCardToCommonResourceCards((ResourceCard) commonArea.drawCardFromResourceDeck());
         commonArea.addGoldCardToCommonGoldCards((GoldCard) commonArea.drawFromCardGoldDeck());
@@ -137,8 +140,8 @@ class CommandLineInterfaceTest {
         commonArea.addObjectiveToCommonObjectives(LInsect);
         commonArea.addObjectiveToCommonObjectives(ThreeObj);
 
-        choiceObj.add(LMush);
-        choiceObj.add(LAnimal);
+        choiceObj.add(diagPlant);
+        choiceObj.add(TwoObj);
         player1.setObjectiveCards(choiceObj);
 
 
@@ -146,7 +149,7 @@ class CommandLineInterfaceTest {
 
     @Test
     void drawCommands() {
-        for(int i=0;i<=5;i++){cli.drawCommands(i);}
+        for(int i=0;i<=7;i++){cli.drawCommands(i);}
     }
 
     @Test
@@ -162,14 +165,24 @@ class CommandLineInterfaceTest {
     }
 
     @Test
-    void drawPlayingScreen() {
-
+    void drawPlayingScreen() throws GoldCostException {
+        player1.placeStarterCard(playableStarter);
         cli.drawPlayingScreen(player1,game1);
+        player1.place(playableResource4);
+        cli.drawPlayingScreen(player1,game1);
+        player1.place(playableResource7);
+        cli.drawPlayingScreen(player1,game1);
+        player1.place(playableResource8);
+        cli.drawPlayingScreen(player1,game1);
+        player1.place(playableResource9);
+        cli.drawPlayingScreen(player1,game1);
+        player1.place(playableResource10);
+        cli.drawPlayingScreen(player1,game1);
+
     }
 
     @Test
     void drawObjectiveHand(){
-
         cli.drawObjectiveHand(player1);
     }
 
