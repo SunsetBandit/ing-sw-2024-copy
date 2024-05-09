@@ -1,8 +1,7 @@
 package main.java.client;
 
 import main.java.Exceptions.*;
-import main.java.server.model.game.Game;
-import main.java.server.model.player.Player;
+import main.java.server.remoteInterfaces.ConnectionHandler;
 import main.java.server.remoteInterfaces.GameControllerInterface;
 import main.java.server.remoteInterfaces.GameManagerControllerInterface;
 import main.java.server.remoteInterfaces.SkeletonInterface;
@@ -19,16 +18,13 @@ import java.util.concurrent.TimeUnit;
 
 public class ClientMainRMI implements ConnectionHandler {
 
-    private static CommandLineInterface cli = new CommandLineInterface();
+    private static CommandLineInterface cli=new CommandLineInterface();
     private static String nickname;  // identificatore univoco del giocatore
     private static int id = 0;// identificatore univoco della partita
     private static GameControllerInterface gameController;
     private static Scanner s ;
     private static SkeletonInterface client ;
     private static GameManagerControllerInterface server;
-
-    public ClientMainRMI() throws RemoteException {
-    }
 
     public static void main(String[] argv) {
 
@@ -50,8 +46,8 @@ public class ClientMainRMI implements ConnectionHandler {
             /*chooseNickname();
             lobby();
             firstTurn();
-            mainGame();
-            */
+            mainGame();*/
+
 
         } catch(Exception e){
             System.out.println("[System] Server failed: " + e);

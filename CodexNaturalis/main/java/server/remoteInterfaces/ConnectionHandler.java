@@ -1,7 +1,5 @@
-package main.java.client;
+package main.java.server.remoteInterfaces;
 
-import main.java.server.remoteInterfaces.GameManagerControllerInterface;
-import main.java.server.remoteInterfaces.SkeletonInterface;
 import main.java.view.CommandLineInterface;
 
 import java.rmi.RemoteException;

@@ -13,9 +13,7 @@ import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.util.Scanner;
 
-public class ServerMain {
-
-    public ServerMain() {}
+public class ServerMain{
 
     /** RMI connection */
     public void startServerRMI() {
@@ -117,7 +115,7 @@ public class ServerMain {
 */
 
 
-  /*  public static void main(String[] args) {
+  /*public static void main(String[] args) {
         String hostName;
         int portNumber = 0;
         int rmiPortNumber = 0;
