@@ -1,4 +1,455 @@
 package main.java.client;
 
-public class ClientMainSocket {
+import main.java.Exceptions.*;
+import main.java.server.remoteInterfaces.ConnectionHandler;
+import main.java.server.remoteInterfaces.GameControllerInterface;
+import main.java.server.remoteInterfaces.GameManagerControllerInterface;
+import main.java.server.remoteInterfaces.SkeletonInterface;
+import main.java.view.CommandLineInterface;
+
+import java.io.*;
+import java.net.Socket;
+import java.rmi.RemoteException;
+import java.rmi.registry.LocateRegistry;
+import java.rmi.registry.Registry;
+import java.util.InputMismatchException;
+import java.util.Scanner;
+import java.util.concurrent.TimeUnit;
+
+public class ClientMainSocket implements ConnectionHandler {
+
+    private static CommandLineInterface cli=new CommandLineInterface();
+    private static String nickname;  // identificatore univoco del giocatore
+    private static int id = 0;// identificatore univoco della partita
+    private static GameControllerInterface gameController;
+    private static Scanner s ;
+    private static SkeletonInterface client ;
+    private static GameManagerControllerInterface server;
+
+
+    public static void main(String[] args) {
+
+        try(Socket socket=new Socket("127.0.0.1",5090))
+        {
+            s = new Scanner(System.in);
+            client = new Skeleton();
+
+            cli.drawStartScreen(0);
+
+
+            //gets the server remote object
+            Registry registry = LocateRegistry.getRegistry();
+            server = (GameManagerControllerInterface) registry.lookup("GameManager");
+
+            TimeUnit.SECONDS.sleep(1);
+            cli.clear();
+            cli.drawStartScreen(1);
+
+
+
+        }
+        catch(Exception e){
+
+        }
+
+    }
+
+    @Override
+    public void chooseNickname() throws RemoteException {
+        while (true) {
+            try {
+                System.out.println("Enter Your name and press Enter:");
+                nickname = s.nextLine().trim();
+                server.setNickname(nickname, client);
+                break;
+            } catch (NicknameAlreadyTakenException e) {
+                cli.clear();
+                cli.drawStartScreen(1);
+                System.out.println(e.getMessage());
+            }
+        }
+
+        //messaggio stampato sul server
+        String msg = nickname + " got connected";
+        server.send(msg);
+    }
+
+
+    /** Lobby loop: */
+    @Override
+    public void lobby() throws RemoteException, InterruptedException {
+        label:
+        while (true) {
+            cli.clear();
+            client.drawLobby(server.getGameManager(), 2);
+            System.out.println("!join or !create:");
+            String input = s.nextLine().trim();
+
+            switch (input) {
+                case "!join":
+                    try {
+                        //System.out.println(server.showGames());
+                        cli.clear();
+                        client.drawLobby(server.getGameManager(), 2);
+                        server.showGames(); // here only to throw NoGamesExeption
+                        System.out.println("Insert a game id:");
+                        id = Integer.parseInt(s.nextLine().trim()); //numberformatexception
+                        server.joinGame(id, nickname); //nogames, alreadyjoined, gameisfull
+                        System.out.println("You joined the game with id: " + id);
+                        selectColor(cli, client, nickname, id, s, server);
+                        break label;
+
+                    } catch (NumberFormatException e) {
+                        System.out.println("Pick a valid number.");
+                        TimeUnit.SECONDS.sleep(3);
+                    } catch (GameIsFullException | NoGamesException | AlreadyJoinedException |
+                             GameAlreadyStartedException e) {
+                        System.out.println(e.getMessage());
+                        TimeUnit.SECONDS.sleep(3);
+                    }
+                    break;
+
+                case "!create":
+                    id = server.createGame(nickname);
+                    cli.clear();
+                    client.drawLobby(server.getGameManager(), 2);
+                    System.out.println("You created a new game. Your game id is: " + id);
+                    selectColor(cli, client, nickname, id, s, server);
+
+                    break label;
+
+                default:
+                    System.out.println("Invalid command.");
+            }
+
+        }
+        gameController = server.getGameManager().findGameControllerByGameId(id);
+        preGame();
+    }
+
+    @Override
+    public void preGame() throws RemoteException, InterruptedException {
+
+        cicle:
+        while(!server.getGameManager().findGameById(id).isStarted()){
+            cli.clear();
+            client.drawLobby(server.getGameManager(), 2);
+
+            if(server.isHost(id, nickname)){
+                System.out.println("!start the game when you are ready");
+            } else{
+                System.out.println("Waiting for the host to start the game");
+            }
+            System.out.println("!exit to leave the current game");
+
+            String action = s.nextLine().trim();
+
+            switch (action) {
+                case "!start":
+                    /** start game */
+                    try {
+                        server.startGame(nickname);
+                        break cicle ;
+                    } catch (RemoteException | NotTheHostException |NotEnoughPlayersException | NoPlayersInitializedException e) {
+                        System.out.println(e.getMessage());
+                        TimeUnit.SECONDS.sleep(3);
+                    }
+                    break;
+
+                case "!exit":
+                    try{
+                        server.exitGame(id, nickname);
+                        lobby();
+                        return;
+                    } catch (GameAlreadyStartedException e) {
+                        System.out.println(e.getMessage());
+                    }
+                    break;
+
+                default:
+                    //System.out.println("Invalid command.");
+            }
+        }
+    }
+
+
+    /** First turn: */
+    @Override
+    public void firstTurn() {
+        label:
+        while (true) {
+            try {
+                cli.clear();
+                cli.drawObjectiveHand(server.getGameManager().findPlayerByNickname(nickname));
+                System.out.println("pick an objective card : !0 or !1");
+                String action = s.nextLine().trim();
+
+                switch (action) {
+                    case "!0":
+                        gameController.chooseObjective(0, nickname);
+                        break label;
+                    case "!1":
+                        gameController.chooseObjective(1, nickname);
+                        break label;
+
+                    default:
+                        System.out.println("Invalid command.");
+                        break;
+                }
+            } catch (Exception e) {
+                System.out.println(e.getMessage());
+                e.printStackTrace();
+            }
+        }
+
+
+        label:
+        while (true) {
+            try {
+                System.out.println("Choose a side to place your starter card : !front or !back");
+                String action = s.nextLine().trim();
+
+                switch (action) {
+                    case "!front":
+                        gameController.placeStarterCard(0, nickname, false);
+                        gameController.drawStartingHand(nickname);
+                        break label;
+                    case "!back":
+                        gameController.placeStarterCard(0, nickname, true);
+                        gameController.drawStartingHand(nickname);
+                        break label;
+
+                    default:
+                        System.out.println("Invalid command.");
+                        break;
+
+
+                }
+            } catch (Exception e) {
+                System.out.println(e.getMessage());
+                e.printStackTrace();
+            }
+        }
+
+    }
+
+
+    /** Main game loop:*/
+
+    @Override
+    public void mainGame(){
+        while (true) {
+            try {
+                //  System.out.println("insert a command");
+                String action = s.nextLine().trim();
+
+                switch (action) {
+                    case "!commonarea":
+                        client.drawCommonArea(server.getGameManager().findGameById(id), server.getGameManager().findPlayerByNickname(nickname));
+                        break;
+                    case "!playingarea":
+                        client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
+                        break;
+                    case "!chat":
+                        try {
+                            File chat = new File("main/resources/chat");
+                            client.drawChat(chat);
+                        } catch (IOException e) {
+                            throw new IOException("Cannot open chat file.");
+                        }
+                        break;
+
+                    case "!placecard":
+                        client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
+                        if (!client.isTurnFlag()) System.out.println("It is not your turn.");
+                        else if (!client.isPlaceFlag())
+                            System.out.println("You already placed a card this turn.");
+                        else {
+                            int index;
+                            boolean side;
+                            int X;
+                            int Y;
+                            placecard:
+                            while (true) {
+                                cardpicking:
+                                while (true) {
+                                    System.out.println("Pick a card from your hand: 1, 2, 3");
+                                    String card = s.nextLine().trim();
+                                    switch (card) {
+                                        case "1":
+                                            index = 0;
+                                            break cardpicking;
+                                        case "2":
+                                            index = 1;
+                                            break cardpicking;
+                                        case "3":
+                                            index = 2;
+                                            break cardpicking;
+                                        default:
+                                            client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
+                                            System.out.println("Index not valid.");
+                                            break;
+                                    }
+                                }
+
+                                side:
+                                while (true) {
+                                    System.out.println("Place !front or !back side?:");
+                                    String choice = s.nextLine().trim();
+                                    switch (choice) {
+                                        case "!front":
+                                            side = false;
+                                            break side;
+                                        case "!back":
+                                            side = true;
+                                            break side;
+                                        default:
+                                            client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
+                                            System.out.println("Invalid command");
+                                            break;
+                                    }
+                                }
+                                placing:
+                                while (true) {
+                                    coords:
+                                    while (true) {
+                                        try {
+                                            // client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
+                                            System.out.print("Insert X coordinate: ");
+                                            X = s.nextInt();
+                                            System.out.print("Insert Y coordinate: ");
+                                            Y = s.nextInt();
+                                            break coords;
+                                        } catch (InputMismatchException e) {
+                                            System.out.println(e.getMessage());
+                                        }
+                                    }
+
+                                    try {
+                                        gameController.placeCard(index, nickname, side, X, Y); //questo stampa
+                                        break placecard;
+                                    } catch (RuntimeException | NotPlaceableException e) {
+                                        System.out.println(e.getMessage());
+                                    } catch (GoldCostException e) {
+                                        System.out.println(e.getMessage());
+                                        break placing;
+                                    }
+                                }
+                                client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
+
+                            }
+                        }
+                        break;
+
+                    case "!draw":
+                        client.drawCommonArea(server.getGameManager().findGameById(id), server.getGameManager().findPlayerByNickname(nickname));
+                        if (!client.isTurnFlag()) System.out.println("It is not your turn.");
+                        else if (!client.isDrawFlag()) System.out.println("Place a card before drawing");
+                        else {
+                            draw:
+                            while (true) {
+                                System.out.println("Draw from !commoncards or from !decks?");
+                                String choice = s.nextLine().trim();
+                                switch (choice) {
+                                    case "!commoncards":
+                                        commoncards:
+                                        try {
+                                            while (true) {
+                                                System.out.println("Pick a card: 0, 1, 2, 3");
+                                                try {
+                                                    int input = Integer.parseInt(s.nextLine().trim());
+                                                    if (input == 0 || input == 1) {
+                                                        gameController.drawCommonCard("Resource", input, nickname);
+                                                        break draw;
+                                                    } else if (input == 2 || input == 3) {
+                                                        gameController.drawCommonCard("Gold", input - 2, nickname);
+                                                        break draw;
+                                                    } else System.out.println("invalid number");
+
+                                                } catch (NumberFormatException e) {
+                                                    System.out.println("Pick a valid number");
+                                                }
+                                            }
+
+                                        }catch(IndexOutOfBoundsException e){
+                                            System.out.println("There is no card to draw in that position");
+
+                                        }
+                                        break;
+
+                                    case "!decks":
+                                        decks:
+                                        try {
+                                            while (true) {
+                                                System.out.println("Pick a deck: Resource or Gold?");
+                                                String input = s.nextLine().trim();
+                                                switch (input.toLowerCase()) {
+                                                    case "resource":
+                                                        gameController.drawDeckCard("resource", nickname);
+                                                        break draw;
+                                                    case "gold":
+                                                        gameController.drawDeckCard("gold", nickname);
+                                                        break draw;
+                                                    default:
+                                                        System.out.println("Invalid choice");
+                                                        break;
+                                                }
+                                            }
+                                        }catch(DeckIsFinishedException e){
+                                            System.out.println(e.getMessage());
+                                        }
+                                        break;
+
+                                    default:
+                                        System.out.println("Invalid command.");
+                                        break;
+                                }
+
+
+                            }
+
+                        }
+                        break;
+                    default: //todo: write in the chat
+                        break;
+
+
+                }
+            } catch (Exception e) {
+
+            }
+        }
+    } //fine main game loop
+
+
+
+
+
+
+    @Override
+    public void selectColor(CommandLineInterface cli, SkeletonInterface client, String nickname, int id, Scanner s, GameManagerControllerInterface server) throws RemoteException {
+        while (true) {
+            try {
+                System.out.println("Pick a color:");
+                System.out.println(server.showColors(id));
+                String color = s.nextLine().trim();
+                if (color.equalsIgnoreCase("blue") || color.equalsIgnoreCase("red") || color.equalsIgnoreCase("yellow") || color.equalsIgnoreCase("green") || color.equalsIgnoreCase("black")) {
+                    server.setColor(id, nickname, color);
+                } else {
+                    throw new InvalidColorException("Invalid color.");
+                }
+                break;
+
+            } catch (Exception e) {
+                cli.clear();
+                client.drawLobby(server.getGameManager(), 2);
+                System.out.println(e.getMessage());
+            }
+
+        }
+
+
+    }
+
+
 }
