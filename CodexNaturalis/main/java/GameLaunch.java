@@ -1,7 +1,4 @@
 package main.java;
-
-
-import main.java.client.ClientMainRMI2;
 import main.java.client.ClientMainRMI3;
 import main.java.server.ServerMain;
 
