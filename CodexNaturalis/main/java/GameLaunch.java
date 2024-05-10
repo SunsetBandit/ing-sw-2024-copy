@@ -12,6 +12,7 @@ public class GameLaunch {
     public static void main(String[] args) {
 
         try {
+
             ServerMain SM = new ServerMain();
             Scanner scanner = new Scanner(System.in);
             ClientMainRMI3 CM= new ClientMainRMI3();
