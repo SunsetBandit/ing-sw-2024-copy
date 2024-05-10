@@ -12,6 +12,7 @@ import java.util.*;
 import java.util.concurrent.Semaphore;
 
 public class GameManager implements Serializable{
+
     private ArrayList<Player> allPlayers;
     private ArrayList<Player> waitingPlayers;
     private ArrayList<Game> games;

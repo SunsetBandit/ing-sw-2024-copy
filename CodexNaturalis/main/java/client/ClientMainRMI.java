@@ -1,7 +1,8 @@
 package main.java.client;
 
 import main.java.Exceptions.*;
-import main.java.server.remoteInterfaces.ConnectionHandler;
+import main.java.server.remoteInterfaces.Connection;
+
 import main.java.server.remoteInterfaces.GameControllerInterface;
 import main.java.server.remoteInterfaces.GameManagerControllerInterface;
 import main.java.server.remoteInterfaces.SkeletonInterface;
@@ -16,7 +17,7 @@ import java.util.InputMismatchException;
 import java.util.Scanner;
 import java.util.concurrent.TimeUnit;
 //CLASS USED FOR TESTING
-public class ClientMainRMI implements ConnectionHandler {
+public class ClientMainRMI implements Connection {
 
     private static CommandLineInterface cli=new CommandLineInterface();
     private static String nickname;  // identificatore univoco del giocatore
@@ -458,7 +459,15 @@ public class ClientMainRMI implements ConnectionHandler {
 
     }
 
+    @Override
+    public void connect() {
 
+    }
+
+    @Override
+    public void disconnect() {
+
+    }
 
 
 }
