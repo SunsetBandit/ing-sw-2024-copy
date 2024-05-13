@@ -7,7 +7,7 @@ import java.rmi.*;
 
 public interface GameManagerControllerInterface extends Remote {
 
-    public void setNickname(String nickname, SkeletonInterface client) throws RemoteException, NicknameAlreadyTakenException;
+    public void setNickname(String nickname, SkeletonInterface client) throws RemoteException, NicknameAlreadyTakenException, CrashedPlayerReturnException;
     public GameManager getGameManager() throws RemoteException;
     public void send(String msg) throws RemoteException;
    // public String getName() throws RemoteException;
@@ -19,6 +19,8 @@ public interface GameManagerControllerInterface extends Remote {
     public void startGame(String nickname) throws RemoteException, NotTheHostException, NotEnoughPlayersException, NoPlayersInitializedException;
     public void exitGame(int id, String nickname) throws RemoteException, GameAlreadyStartedException;
     public boolean isHost(int id, String nickname) throws RemoteException;
+    public void sendConnectionSignal(String nickname)throws RemoteException;
+    public int getGameIdFromNickname(String nickname)throws RemoteException;
 
 }
 

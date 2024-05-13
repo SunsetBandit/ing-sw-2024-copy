@@ -3,13 +3,14 @@ import java.io.Serializable;
 
 import main.java.Exceptions.*;
 import main.java.server.controller.GameController;
+import main.java.server.controller.Heartbeats;
 import main.java.server.model.player.Player;
 import main.java.server.remoteInterfaces.GameControllerInterface;
 import main.java.server.remoteInterfaces.SkeletonInterface;
 
 import java.rmi.RemoteException;
 import java.util.*;
-import java.util.concurrent.Semaphore;
+import java.util.concurrent.*;
 
 public class GameManager implements Serializable{
 
@@ -21,6 +22,10 @@ public class GameManager implements Serializable{
     private int cancelledGames=0;
     Semaphore semaphore = new Semaphore(1);
 
+    //following attributes are used for disconnection monitoring
+ private Heartbeats connectionController;
+ private ArrayList<Player> crashedPlayers;
+
 
     /** Constructor */
 
@@ -30,12 +35,18 @@ public class GameManager implements Serializable{
         this.games = new ArrayList<Game>();
         this.selectedGame = new HashMap<Player, Game>();
         this.gameControllerGameMap= new HashMap<GameControllerInterface, Game>();
+        //following attributes for disconnection monitoring
+        this.crashedPlayers= new ArrayList<Player>();
+        this.connectionController = new Heartbeats(this, 3000, 10000);
     }
 
 
     /** Checks if the nickname is already taken.*/
-    public synchronized void checkNickname(String nickname) throws NicknameAlreadyTakenException {
+    public synchronized void checkNickname(String nickname) throws NicknameAlreadyTakenException, CrashedPlayerReturnException {
         if (!allPlayers.isEmpty() && getAllPlayers()!=null) {
+            for (Player p: crashedPlayers) if (p.getNickname().equals(nickname)){
+                throw new CrashedPlayerReturnException("You were in a Game and crashed");
+            }
             Iterator<Player> playerIterator = getAllPlayers().iterator();
             while (playerIterator.hasNext()) {
                 Player p = playerIterator.next();
@@ -47,14 +58,27 @@ public class GameManager implements Serializable{
     }
 
     /** Sets the nickname of Player*/
-    public synchronized void setNickname(String nickname, SkeletonInterface client) throws NicknameAlreadyTakenException {
+    public synchronized void setNickname(String nickname, SkeletonInterface client) throws NicknameAlreadyTakenException, CrashedPlayerReturnException {
         try{
-            checkNickname(nickname);
+           try {
+               checkNickname(nickname);
+           } catch(CrashedPlayerReturnException e){
+               client.sendConnectionSignal(nickname);
+               findPlayerByNickname(nickname).setClient(client);
+               findPlayerByNickname(nickname).setCrashed(false);
+               Player p = new Player(nickname, client);
+               waitingPlayers.add(p);
+               throw new CrashedPlayerReturnException("You were in a Game and crashed");
+           }
             Player p = new Player(nickname, client);
             waitingPlayers.add(p);
             allPlayers.add(p);
+            connectionController.startHeartbeatMonitoring(nickname);
+            client.sendConnectionSignal(nickname);
         } catch (NicknameAlreadyTakenException e) {
             throw new NicknameAlreadyTakenException("Username already taken.");
+        } catch (RemoteException e) {
+            throw new RuntimeException(e);
         }
     }
 
@@ -134,14 +158,14 @@ public class GameManager implements Serializable{
         if (game.getHost()==player){
             if (game.getPlayers().size()>1){
                 game.setHost(game.getPlayers().get(1));
-                    game.addToAvailableColors(player.getColor());
+                    if(player.getColor()!=null)game.addToAvailableColors(player.getColor());
                     game.removePlayer(player);
                     selectedGame.remove(player,game);
                     refreshLobby();
                 game.getHost().getClient().send("\nThe host "+ player.getNickname() + " left the game. You are now the new host"+
                         "\n!start the game when you are ready");
             }else{
-                    game.addToAvailableColors(player.getColor());
+                    if(player.getColor()!=null)game.addToAvailableColors(player.getColor());
                     game.removePlayer(player);
                     selectedGame.remove(player,game);
                 games.remove(game);
@@ -149,7 +173,7 @@ public class GameManager implements Serializable{
                 refreshLobby();
             }
         } else{
-            game.addToAvailableColors(player.getColor());
+            if(player.getColor()!=null)game.addToAvailableColors(player.getColor());
             game.removePlayer(player);
             selectedGame.remove(player,game);
             refreshLobby();
@@ -242,18 +266,24 @@ public class GameManager implements Serializable{
     }
 
     private void refreshLobby() throws RemoteException {
-        for (Player player: waitingPlayers){
-            player.getClient().drawLobby(this, 2);
-        }
+      try{
+          for (Player player: waitingPlayers){
+              player.getClient().drawLobby(this, 2);
+          }
+      }catch(RemoteException e){
+          System.out.println("eccezione remota");
+          // aggiungere gestione todo
+      }
     }
 
 
+    public Heartbeats getConnectionController() {
+        return connectionController;
+    }
 
-
-
-
-
-
+    public ArrayList<Player> getCrashedPlayers() {
+        return crashedPlayers;
+    }
 
     /** this method is going to be implemented in the server */
 

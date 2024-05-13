@@ -20,6 +20,8 @@ public class Player implements Serializable {
    int maxNumOfPlayableCards = 50;
     int maxNumOfObjectives = 50;
 
+    boolean crashed = false;
+    GameState gameState = GameState.LOBBY;
 
 
 
@@ -291,6 +293,31 @@ public class Player implements Serializable {
 
     public void setClient(SkeletonInterface client) {
         this.client = client;
+    }
+
+    public boolean isCrashed() {
+        return crashed;
+    }
+
+    public void setCrashed(boolean crashed) {
+        this.crashed = crashed;
+    }
+
+    public enum GameState{
+        LOBBY,
+        STARTERCARD,
+        OBJECTIVE,
+        MAINGAME,
+        MIDTURN,
+        ENDED
+    }
+
+    public GameState getGameState() {
+        return gameState;
+    }
+
+    public void setGameState(GameState gameState) {
+        this.gameState = gameState;
     }
 }
 

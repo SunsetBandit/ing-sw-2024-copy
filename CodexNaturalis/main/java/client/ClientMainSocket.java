@@ -33,7 +33,7 @@ public class ClientMainSocket implements Connection {
         try(Socket socket=new Socket("127.0.0.1",5090))
         {
             s = new Scanner(System.in);
-            client = new Skeleton();
+
 
             cli.drawStartScreen(0);
 
@@ -41,7 +41,7 @@ public class ClientMainSocket implements Connection {
             //gets the server remote object
             Registry registry = LocateRegistry.getRegistry();
             server = (GameManagerControllerInterface) registry.lookup("GameManager");
-
+            client = new Skeleton(server);
             TimeUnit.SECONDS.sleep(1);
             cli.clear();
             cli.drawStartScreen(1);
@@ -67,6 +67,8 @@ public class ClientMainSocket implements Connection {
                 cli.clear();
                 cli.drawStartScreen(1);
                 System.out.println(e.getMessage());
+            } catch (CrashedPlayerReturnException e) {
+                throw new RuntimeException(e);
             }
         }
 

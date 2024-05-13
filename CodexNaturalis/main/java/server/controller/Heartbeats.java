@@ -1,0 +1,73 @@
+package main.java.server.controller;
+
+import main.java.Exceptions.GameAlreadyStartedException;
+import main.java.server.model.game.GameManager;
+import main.java.server.model.player.Player;
+
+import java.io.Serializable;
+import java.rmi.RemoteException;
+import java.util.Map;
+import java.util.concurrent.*;
+
+public class Heartbeats implements Serializable {
+    private final GameManager gameManager;
+    private final Map<String, Long> lastHeartbeatMap = new ConcurrentHashMap<>();
+    private transient final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
+    private final long heartbeatInterval; // Intervallo di heartbeat in millisecondi
+    private final long timeout; // Timeout per considerare un client disconnesso
+
+    public Heartbeats(GameManager gameManager, long heartbeatInterval, long timeout) {
+        this.gameManager = gameManager;
+        this.heartbeatInterval = heartbeatInterval;
+        this.timeout = timeout;
+    }
+
+    public void startHeartbeatMonitoring(String clientId) {
+        lastHeartbeatMap.put(clientId, System.currentTimeMillis());
+        scheduler.scheduleWithFixedDelay(() -> {
+            //System.out.println("Client " + clientId + " controllo");
+            long lastHeartbeatTime = lastHeartbeatMap.getOrDefault(clientId, 0L);
+            if (System.currentTimeMillis() - lastHeartbeatTime > timeout ) {
+                if (!gameManager.findPlayerByNickname(clientId).isCrashed()) {
+                    System.out.println("Client " + clientId + " disconnesso");
+                    gameManager.getCrashedPlayers().add(gameManager.findPlayerByNickname(clientId));
+                    gameManager.findPlayerByNickname(clientId).setCrashed(true);
+
+                    if (gameManager.findPlayerByNickname(clientId).getGameState() == Player.GameState.MIDTURN) {
+                        try {
+
+                            gameManager.getSelectedGame(gameManager.findPlayerByNickname(clientId)).getGameNotifier().Turn();
+                            gameManager.findPlayerByNickname(clientId).setGameState(Player.GameState.MAINGAME);
+                        } catch (InterruptedException e) {
+                            throw new RuntimeException(e);
+                        }
+                    }
+                    if (gameManager.findPlayerByNickname(clientId).getGameState() == Player.GameState.LOBBY) {
+                        if (gameManager.getSelectedGame(gameManager.findPlayerByNickname(clientId)) != null) {
+                            try {
+                                gameManager.getWaitingPlayers().remove(gameManager.findPlayerByNickname(clientId));
+                                gameManager.exitGame(gameManager.getSelectedGame(gameManager.findPlayerByNickname(clientId)), gameManager.findPlayerByNickname(clientId));
+                            } catch (GameAlreadyStartedException e) {
+                                throw new RuntimeException(e);
+                            } catch (RemoteException e) {
+                                throw new RuntimeException(e);
+                            }
+                        }
+                    }
+                }
+
+            } else if (gameManager.findPlayerByNickname(clientId).isCrashed()) {
+                System.out.println("Client " + clientId + " riconnesso");
+                gameManager.getCrashedPlayers().remove(gameManager.findPlayerByNickname(clientId));
+                gameManager.findPlayerByNickname(clientId).setCrashed(false);
+            }
+        }, heartbeatInterval, heartbeatInterval, TimeUnit.MILLISECONDS);
+    }
+
+    public void clientHeartbeat(String clientId) {
+        lastHeartbeatMap.put(clientId, System.currentTimeMillis());
+    }
+
+
+
+}

@@ -28,7 +28,7 @@ public class ClientMainRMI3 {
 
         try {
             s = new Scanner(System.in);
-            client = new Skeleton();
+
 
             cli.drawStartScreen(0);
 
@@ -36,7 +36,7 @@ public class ClientMainRMI3 {
             //gets the server remote object
             Registry registry = LocateRegistry.getRegistry();
             server = (GameManagerControllerInterface) registry.lookup("GameManager");
-
+            client = new Skeleton(server);
             TimeUnit.SECONDS.sleep(1);
             cli.clear();
             cli.drawStartScreen(1);
@@ -70,6 +70,8 @@ public class ClientMainRMI3 {
                 cli.clear();
                 cli.drawStartScreen(1);
                 System.out.println(e.getMessage());
+            } catch (CrashedPlayerReturnException e) {
+                throw new RuntimeException(e);
             }
         }
 

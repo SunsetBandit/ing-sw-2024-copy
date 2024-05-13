@@ -20,7 +20,7 @@ public class GameManagerController extends UnicastRemoteObject implements GameMa
         this.gameManager= new GameManager();
     }
 
-    public void setNickname(String nickname, SkeletonInterface client) throws RemoteException, NicknameAlreadyTakenException {
+    public void setNickname(String nickname, SkeletonInterface client) throws RemoteException, NicknameAlreadyTakenException, CrashedPlayerReturnException {
         try {
             gameManager.setNickname(nickname, client);
 
@@ -91,5 +91,12 @@ public class GameManagerController extends UnicastRemoteObject implements GameMa
         return gameManager.findGameById(id).getHost()==gameManager.findPlayerByNickname(nickname);
     }
 
+    public void sendConnectionSignal(String nickname){
+        gameManager.getConnectionController().clientHeartbeat(nickname);
+    }
 
+    public int getGameIdFromNickname(String nickname){
+        return gameManager.getSelectedGame(gameManager.findPlayerByNickname(nickname)).getId();
+
+    }
 }

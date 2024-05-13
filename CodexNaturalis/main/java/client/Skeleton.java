@@ -3,6 +3,7 @@ package main.java.client;
 import main.java.server.model.game.Game;
 import main.java.server.model.game.GameManager;
 import main.java.server.model.player.Player;
+import main.java.server.remoteInterfaces.GameManagerControllerInterface;
 import main.java.server.remoteInterfaces.SkeletonInterface;
 import main.java.view.CommandLineInterface;
 
@@ -15,12 +16,45 @@ import java.util.concurrent.TimeUnit;
 //todo aggiungere sistema di semafori per thread
 public class Skeleton extends UnicastRemoteObject implements SkeletonInterface  {
 
+    private  class ConnectionSignal extends Thread {
+
+        private String nickname;
+
+
+        public ConnectionSignal(String nickname){
+            this.nickname= nickname;
+        }
+        @Override
+        public void run() {
+            while (!Thread.currentThread().isInterrupted()) {
+                try {
+                    server.sendConnectionSignal(nickname);
+                   // System.out.println("Azione eseguita ogni dieci secondi");
+
+                    // Attendi per dieci secondi
+                    Thread.sleep(3000); // 3 secondi in millisecondi
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                } catch (RemoteException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+        }
+    }
+
+    GameManagerControllerInterface server;
     CommandLineInterface commandLineInterface = new CommandLineInterface();
     private boolean turnFlag = false;
     private boolean drawFlag= false;
     private boolean placeFlag= false;
-    public Skeleton()throws RemoteException {
 
+    public Skeleton(GameManagerControllerInterface server)throws RemoteException {
+        this.server = server;
+    }
+
+    public void sendConnectionSignal(String nickname){
+        ConnectionSignal task = new ConnectionSignal(nickname);
+        task.start();
     }
 
     public void freeze(int timeout) throws RemoteException, InterruptedException {

@@ -31,11 +31,15 @@ public class GameController extends UnicastRemoteObject implements GameControlle
                 break;
         }
         player.getClient().setDrawFlag(false);
-        player.getClient().setTurnFlag(false);
         player.getClient().drawCommonArea(game,player);
-        player.getClient().send("YOU HAVE DRAWN. END OF YOUR TURN");
-        game.getGameNotifier().checkEndGame(player);
-        game.getGameNotifier().Turn();
+
+        if(!player.getClient().isPlaceFlag()) {
+            player.getClient().setTurnFlag(false);
+            player.getClient().send("YOU HAVE DRAWN. END OF YOUR TURN");
+            game.getGameNotifier().checkEndGame(player);
+            game.getGameNotifier().Turn();
+            player.setGameState(Player.GameState.MAINGAME);
+        }
     }
     public void drawDeckCard(String type, String nickname) throws RemoteException, PlayerUndefinedException, InterruptedException, DeckIsFinishedException {
         Player player = game.getPlayerByNickname(nickname);
@@ -48,11 +52,15 @@ public class GameController extends UnicastRemoteObject implements GameControlle
                 break;
         }
         player.getClient().setDrawFlag(false);
-        player.getClient().setTurnFlag(false);
+
         player.getClient().drawCommonArea(game,player);
-        player.getClient().send("YOU HAVE DRAWN. END OF YOUR TURN");
-        game.getGameNotifier().checkEndGame(player);
-        game.getGameNotifier().Turn();
+        if(!player.getClient().isPlaceFlag()) {
+            player.getClient().setTurnFlag(false);
+            player.getClient().send("YOU HAVE DRAWN. END OF YOUR TURN");
+            game.getGameNotifier().checkEndGame(player);
+            game.getGameNotifier().Turn();
+            player.setGameState(Player.GameState.MAINGAME);
+        }
     }
 
     /** The idCard is the number of the card in the hand that the player want to place on his PlayableGrid**/
@@ -82,6 +90,7 @@ public class GameController extends UnicastRemoteObject implements GameControlle
                player.getClient().send("CARD PLACED SUCCESFULLY, THIS WAS YOUR LAST TURN. WAIT FOR THE OTHER PLAYERS");
                addObjectivesPoints(player);
                game.getGameNotifier().Turn();
+               player.setGameState(Player.GameState.ENDED);
            }
     }
 
@@ -93,6 +102,7 @@ public class GameController extends UnicastRemoteObject implements GameControlle
 
         player.getClient().send("OBJECTIVE CHOSEN SUCCESFULLY");
         player.getClient().drawPlayingScreen(player, game);
+        player.setGameState(Player.GameState.STARTERCARD);
 
     }
 
@@ -120,6 +130,7 @@ public class GameController extends UnicastRemoteObject implements GameControlle
         player.getHandAsArrayList().remove(card);
 
         player.getClient().send("STARTER CARD PLACED SUCCESFULLY");
+        player.setGameState(Player.GameState.MAINGAME);
 
 
     }

@@ -9,6 +9,8 @@ import java.rmi.*;
 
 public interface SkeletonInterface extends Remote{
 
+    public void sendConnectionSignal(String nickname) throws RemoteException;
+
     public void send(String s) throws RemoteException;
 
     public void drawStartScreen(int screen)throws RemoteException;

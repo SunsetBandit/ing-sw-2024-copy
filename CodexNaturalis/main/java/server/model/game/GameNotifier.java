@@ -27,37 +27,90 @@ public class GameNotifier implements Serializable {
         Iterator<Player> playersIterator = game.getPlayers().iterator();
         notifyAll("\nTHE GAME IS STARTING", 1);
         notifyAll("press Enter to play", 0);
+        while (playersIterator.hasNext()) {
+            Player player = playersIterator.next();
+            player.setGameState(Player.GameState.OBJECTIVE);
+        }
     }
 
-    public void Turn() throws RemoteException, InterruptedException {
-        ArrayList<Player> players = game.getPlayers();
-        if (currentPlayer == players.size()) {
-            currentPlayer = 0;
-            if(lastturn){
-                this.finalScreen();
+    public void Turn() throws InterruptedException {
+        try {
+            ArrayList<Player> players = game.getPlayers();
+            if (currentPlayer == players.size()) {
+                currentPlayer = 0;
+                if (lastturn) {
+                    this.finalScreen();
+                    return;
+                }
+                if (endgame) lastturn = true;
+            }
+            //aggiungere controlli per giocatori crashati e condizioni
+
+            Player player = players.get(currentPlayer);
+            //if current player is crashed skips turn.
+            if (player.isCrashed()) {
+                currentPlayer++;
+                this.Turn();
                 return;
             }
-            if(endgame) lastturn=true;
+            if (checkCrashedPlayers(player)) return;
+
+            player.getClient().drawPlayingScreen(player, game);
+            if (player.getHandAsArrayList().size() < 3) {
+                player.getClient().setDrawFlag(true);
+            }
+            player.getClient().setTurnFlag(true);
+            player.getClient().setPlaceFlag(true);
+            player.setGameState(Player.GameState.MIDTURN);
+
+            if (!lastturn) {
+                player.getClient().send("\nIT'S YOUR TURN");
+            } else {
+                player.getClient().send("\nIT'S LAST YOUR TURN");
+            }
+            for (Player p : players) {
+                if (p != player) p.getClient().send("\nIT'S " + player.getNickname() + "'s TURN");
+            }
+        }catch( Exception e){
+            System.out.println(e.getMessage());
+            e.printStackTrace();
+            Turn();
+        } finally {
+            currentPlayer++;
         }
-
-        Player player = players.get(currentPlayer);
-        player.getClient().drawPlayingScreen(player, game);
-        player.getClient().setTurnFlag(true);
-        player.getClient().setPlaceFlag(true);
-
-       if(!lastturn) {
-           player.getClient().send("\nIT'S YOUR TURN");
-       }
-       else {
-           player.getClient().send("\nIT'S LAST YOUR TURN");
-       }
-        for(Player p: players){
-            if(p!=player)p.getClient().send("\nIT'S "+ player.getNickname()+ "'s TURN");
-        }
-
-        currentPlayer++;
 
     }
+
+private boolean checkCrashedPlayers(Player p) throws RemoteException, InterruptedException {
+    ArrayList<Player> players = game.getPlayers();
+    int crashedPlayers = 0;
+    for (Player player : players) {
+        if(player.isCrashed())crashedPlayers++;
+    }
+    if (crashedPlayers != players.size()-1 || crashedPlayers==0) return false;
+
+    else {
+        p.getClient().send("\nYOU ARE THE LAST PLAYER CONNECTED, YOU WILL BE DECLARED WINNER IN A MINUTE");
+        long startTime = System.currentTimeMillis();
+
+        while(System.currentTimeMillis() - startTime < 60000){
+             crashedPlayers = 0;
+            ArrayList<Player> pp = game.getPlayers();
+            for (Player player : pp) {
+                if(player.isCrashed())crashedPlayers++;
+            }
+            if (crashedPlayers != pp.size()-1 || crashedPlayers==0){
+                p.getClient().send("\nTutto risolto");
+                return false;
+            }
+        }
+        this.finalScreen();
+        p.getClient().send("\nYOU WON a tavolino");
+        return true;
+
+    }
+
+}
 
  public boolean checkReadyPlayers(){
     return readyPlayers == game.getPlayers().size();
