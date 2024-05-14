@@ -112,8 +112,7 @@ public class ClientMainRMI2 {
                                 mainGame();
                                 return;
                             case Player.GameState.ENDED:
-                                id = server.getGameIdFromNickname(nickname);
-                                gameController= server.getGameManager().findGameControllerByGameId(id);
+                                lobby();
                                 return;
 
                         }
@@ -231,7 +230,7 @@ public class ClientMainRMI2 {
 
 
             /** First turn: */
-            private static void objective() {
+            private static void objective() throws RemoteException {
                 label:
                 while (true) {
                     try {
@@ -261,7 +260,7 @@ public class ClientMainRMI2 {
             }
 
 
-            private static void startercard()  {
+            private static void startercard() throws RemoteException {
                 try {
                     cli.clear();
                     client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
@@ -303,10 +302,10 @@ public class ClientMainRMI2 {
 
             /** Main game loop:*/
 
-        private static void mainGame(){
+        private static void mainGame() throws RemoteException {
 
 
-            while (true) {
+            while (server.getGameManager().findPlayerByNickname(nickname).getGameState()!= Player.GameState.ENDED) {
                 try {
                     System.out.println("insert a command");
                     String action = s.nextLine().trim();
@@ -516,9 +515,20 @@ public class ClientMainRMI2 {
                             break;
                     }
                 } catch (Exception e) {
-
+                    e.printStackTrace();
                 }
             }
+            try {
+                server.exitGame(id, nickname);  //todo questo esplode, risolvere
+            } catch (GameAlreadyStartedException e) {
+                throw new RuntimeException(e);
+            }
+            try {
+                lobby();
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+
         } //fine main game loop
 
 

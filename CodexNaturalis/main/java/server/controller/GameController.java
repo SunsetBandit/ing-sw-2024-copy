@@ -37,8 +37,9 @@ public class GameController extends UnicastRemoteObject implements GameControlle
             player.getClient().setTurnFlag(false);
             player.getClient().send("YOU HAVE DRAWN. END OF YOUR TURN");
             game.getGameNotifier().checkEndGame(player);
-            game.getGameNotifier().Turn();
             player.setGameState(Player.GameState.MAINGAME);
+            game.getGameNotifier().Turn();
+
         }
     }
     public void drawDeckCard(String type, String nickname) throws RemoteException, PlayerUndefinedException, InterruptedException, DeckIsFinishedException {
@@ -58,8 +59,9 @@ public class GameController extends UnicastRemoteObject implements GameControlle
             player.getClient().setTurnFlag(false);
             player.getClient().send("YOU HAVE DRAWN. END OF YOUR TURN");
             game.getGameNotifier().checkEndGame(player);
-            game.getGameNotifier().Turn();
             player.setGameState(Player.GameState.MAINGAME);
+            game.getGameNotifier().Turn();
+
         }
     }
 
@@ -89,8 +91,9 @@ public class GameController extends UnicastRemoteObject implements GameControlle
                player.getClient().setTurnFlag(false);
                player.getClient().send("CARD PLACED SUCCESFULLY, THIS WAS YOUR LAST TURN. WAIT FOR THE OTHER PLAYERS");
                addObjectivesPoints(player);
-               game.getGameNotifier().Turn();
                player.setGameState(Player.GameState.ENDED);
+               game.getGameNotifier().Turn();
+
            }
     }
 
@@ -114,12 +117,14 @@ public class GameController extends UnicastRemoteObject implements GameControlle
        // player.getClient().drawPlayingScreen(player, game);
         game.getGameNotifier().incrementReadyPlayers();
         player.getClient().drawPlayingScreen(player, game);
+        player.getClient().setDrawFlag(false);
         player.getClient().send("STARTER CARD PLACED SUCCESFULLY");
         player.getClient().send("Waiting for the other players...");
 
         if(game.getGameNotifier().checkReadyPlayers() && !game.getGameNotifier().isMaingame()){
-            game.getGameNotifier().Turn();
             game.getGameNotifier().setMaingame(true);
+            game.getGameNotifier().Turn();
+
         }
 
     }

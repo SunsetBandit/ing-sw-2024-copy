@@ -156,7 +156,7 @@ public class GameManager implements Serializable{
         try {
             semaphore.acquire();
 
-        if (game.isStarted())throw new GameAlreadyStartedException("This game has already started, you can't exit");
+        if (game.isStarted() && player.getGameState()!= Player.GameState.ENDED)throw new GameAlreadyStartedException("This game has already started, you can't exit");
 
         if (game.getHost()==player){
             if (game.getPlayers().size()>1){
@@ -172,6 +172,7 @@ public class GameManager implements Serializable{
                     game.removePlayer(player);
                     selectedGame.remove(player,game);
                 games.remove(game);
+                gameControllerGameMap.remove(game);
                 cancelledGames++;
                 refreshLobby();
             }

@@ -1,5 +1,6 @@
 package main.java.server.model.game;
 
+import com.beust.ah.A;
 import main.java.server.model.card.ObjectiveCard;
 import main.java.server.model.player.Player;
 import main.java.server.remoteInterfaces.GameControllerInterface;
@@ -60,7 +61,7 @@ public class GameNotifier implements Serializable {
             if (checkCrashedPlayers(player)) return;
 
             player.getClient().drawPlayingScreen(player, game);
-            if (player.getHandAsArrayList().size() < 3) {
+            if (player.getHandAsArrayList().size() < 3){
                 player.getClient().setDrawFlag(true);
             }
             player.getClient().setTurnFlag(true);
@@ -96,7 +97,7 @@ private  boolean checkCrashedPlayers(Player p) throws RemoteException, Interrupt
         p.getClient().send("\nYOU ARE THE LAST PLAYER CONNECTED, YOU WILL BE DECLARED WINNER IN A MINUTE");
         long startTime = System.currentTimeMillis();
 
-        while(System.currentTimeMillis() - startTime < 60000){
+        while(System.currentTimeMillis() - startTime < 10000){//todo 600000
              crashedPlayers = 0;
             ArrayList<Player> pp = game.getPlayers();
             for (Player player : pp) {
@@ -127,7 +128,7 @@ public int numberOfCrashedPlayers(){
 
  public boolean checkReadyPlayers(){
     return
-            readyPlayers + numberOfCrashedPlayers()== game.getPlayers().size();
+            (readyPlayers > 0 && readyPlayers + numberOfCrashedPlayers()>= game.getPlayers().size());
 }
 
 public void checkEndGame(Player player) throws RemoteException, InterruptedException {
@@ -161,12 +162,18 @@ public void endOfTheGame(String s) throws RemoteException, InterruptedException 
         }
 
    public void finalScreen() throws RemoteException, InterruptedException {
-       Iterator<Player> playersIterator = game.getPlayers().iterator();
-       while (playersIterator.hasNext()) {
-           Player player = playersIterator.next();
-           player.getClient().freeze(4);
-           player.getClient().drawFinalScreen(game);
-           //todo cancellare i giocatori, il gioco ed eventualmente tornare a lobby
+       ArrayList<Player> players = game.getPlayers();
+       for (Player player: players) {
+           try{
+               player.getClient().freeze(4);
+               player.getClient().drawFinalScreen(game);
+               //todo cancellare i giocatori, il gioco ed eventualmente tornare a lobby
+           }catch(RemoteException| InterruptedException e){
+               e.printStackTrace();
+           }finally {player.setGameState(Player.GameState.ENDED);
+
+           }
+
        }
    }
 

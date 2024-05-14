@@ -82,6 +82,36 @@ public class Heartbeats implements Serializable {
                                     });
                             }
                         }
+                        if (gameManager.findPlayerByNickname(clientId).getGameState() == Player.GameState.ENDED ) {
+                            if (gameManager.getSelectedGame(gameManager.findPlayerByNickname(clientId)) != null) {
+                                try {
+                                    gameManager.exitGame(gameManager.getSelectedGame(gameManager.findPlayerByNickname(clientId)), gameManager.findPlayerByNickname(clientId));
+                                    gameManager.getCrashedPlayers().remove(gameManager.findPlayerByNickname(clientId));
+                                    gameManager.getAllPlayers().remove(gameManager.findPlayerByNickname(clientId));
+
+                                    scheduler.shutdown();
+                                } catch (GameAlreadyStartedException e) {
+                                    throw new RuntimeException(e);
+                                } catch (RemoteException e) {
+                                    throw new RuntimeException(e);
+                                }
+                            }
+                        }
+                    }else if (gameManager.findPlayerByNickname(clientId).getGameState() == Player.GameState.ENDED){
+
+                        if (gameManager.getSelectedGame(gameManager.findPlayerByNickname(clientId)) != null) {
+                            try {
+                                gameManager.exitGame(gameManager.getSelectedGame(gameManager.findPlayerByNickname(clientId)), gameManager.findPlayerByNickname(clientId));
+                                gameManager.getCrashedPlayers().remove(gameManager.findPlayerByNickname(clientId));
+                                gameManager.getAllPlayers().remove(gameManager.findPlayerByNickname(clientId));
+                                scheduler.shutdown();
+                            } catch (GameAlreadyStartedException e) {
+                                throw new RuntimeException(e);
+                            } catch (RemoteException e) {
+                                throw new RuntimeException(e);
+                            }
+                        }
+
                     }
 
                 } else if (gameManager.findPlayerByNickname(clientId).isCrashed()) {
