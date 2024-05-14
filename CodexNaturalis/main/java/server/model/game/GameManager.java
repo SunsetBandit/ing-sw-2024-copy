@@ -165,7 +165,7 @@ public class GameManager implements Serializable{
                     game.removePlayer(player);
                     selectedGame.remove(player,game);
                     refreshLobby();
-                game.getHost().getClient().send("\nThe host "+ player.getNickname() + " left the game. You are now the new host"+
+                if(player.getGameState()!= Player.GameState.ENDED)game.getHost().getClient().send("\nThe host "+ player.getNickname() + " left the game. You are now the new host"+
                         "\n!start the game when you are ready");
             }else{
                     if(player.getColor()!=null)game.addToAvailableColors(player.getColor());

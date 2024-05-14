@@ -51,7 +51,11 @@ public class DemoRMIServerMain {
 
                 } else System.out.println("vuota \n");
 
-                System.out.println(server.showGames());
+                try{
+                    System.out.println(server.showGames());
+                }catch (Exception e){
+                    e.printStackTrace();
+                }
             }
 
         }catch (Exception e) {

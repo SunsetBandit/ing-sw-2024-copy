@@ -519,15 +519,14 @@ public class ClientMainRMI2_2 {
                 }
             }
             try {
-                server.exitGame(id, nickname);
-            } catch (GameAlreadyStartedException e) {
+                System.out.println("gioco finito");
+                String color = s.nextLine().trim();
+                server.exitGame(id, nickname);  //todo questo esplode, risolvere
+            } catch (Exception e) {
+                e.printStackTrace();
                 throw new RuntimeException(e);
             }
-            try {
-                lobby();
-            } catch (InterruptedException e) {
-                throw new RuntimeException(e);
-            }
+
 
         } //fine main game loop
 

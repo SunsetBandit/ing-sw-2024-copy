@@ -52,6 +52,7 @@ public class GameNotifier implements Serializable {
 
             Player player = players.get(currentPlayer);
             //if current player is crashed skips turn.
+            if (player.getGameState()== Player.GameState.ENDED)return;
             if (player.isCrashed()) {
                 currentPlayer++;
                 Thread.sleep(2000);
@@ -161,7 +162,7 @@ public void endOfTheGame(String s) throws RemoteException, InterruptedException 
             readyPlayers += 1;
         }
 
-   public void finalScreen() throws RemoteException, InterruptedException {
+   public void finalScreen()  {
        ArrayList<Player> players = game.getPlayers();
        for (Player player: players) {
            try{
@@ -170,10 +171,12 @@ public void endOfTheGame(String s) throws RemoteException, InterruptedException 
                //todo cancellare i giocatori, il gioco ed eventualmente tornare a lobby
            }catch(RemoteException| InterruptedException e){
                e.printStackTrace();
-           }finally {player.setGameState(Player.GameState.ENDED);
-
-           }
-
+           }catch(Exception e){
+           e.printStackTrace();
+            }
+       }
+       for (Player player: players){
+           player.setGameState(Player.GameState.ENDED);
        }
    }
 
