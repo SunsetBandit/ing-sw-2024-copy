@@ -37,7 +37,7 @@ public class GameManager implements Serializable{
         this.gameControllerGameMap= new HashMap<GameControllerInterface, Game>();
         //following attributes for disconnection monitoring
         this.crashedPlayers= new ArrayList<Player>();
-        this.connectionController = new Heartbeats(this, 3000, 10000);
+        this.connectionController = new Heartbeats(this, 2000, 5000);
     }
 
 
@@ -66,8 +66,11 @@ public class GameManager implements Serializable{
                client.sendConnectionSignal(nickname);
                findPlayerByNickname(nickname).setClient(client);
                findPlayerByNickname(nickname).setCrashed(false);
-               Player p = new Player(nickname, client);
-               waitingPlayers.add(p);
+               System.out.println("Client " + nickname + " riconnesso");
+               crashedPlayers.remove(findPlayerByNickname(nickname));
+               if(findPlayerByNickname(nickname).getGameState().equals(Player.GameState.LOBBY)){
+                   waitingPlayers.add(findPlayerByNickname(nickname));
+               }
                throw new CrashedPlayerReturnException("You were in a Game and crashed");
            }
             Player p = new Player(nickname, client);
@@ -266,14 +269,16 @@ public class GameManager implements Serializable{
     }
 
     private void refreshLobby() throws RemoteException {
-      try{
+
           for (Player player: waitingPlayers){
+              try{
               player.getClient().drawLobby(this, 2);
+              }catch(RemoteException e){
+                  System.out.println("eccezione remota "+ player);
+                  // aggiungere gestione todo
+              }
           }
-      }catch(RemoteException e){
-          System.out.println("eccezione remota");
-          // aggiungere gestione todo
-      }
+
     }
 
 

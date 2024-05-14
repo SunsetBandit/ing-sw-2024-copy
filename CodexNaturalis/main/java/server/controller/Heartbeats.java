@@ -23,45 +23,76 @@ public class Heartbeats implements Serializable {
     }
 
     public void startHeartbeatMonitoring(String clientId) {
-        lastHeartbeatMap.put(clientId, System.currentTimeMillis());
-        scheduler.scheduleWithFixedDelay(() -> {
-            //System.out.println("Client " + clientId + " controllo");
-            long lastHeartbeatTime = lastHeartbeatMap.getOrDefault(clientId, 0L);
-            if (System.currentTimeMillis() - lastHeartbeatTime > timeout ) {
-                if (!gameManager.findPlayerByNickname(clientId).isCrashed()) {
-                    System.out.println("Client " + clientId + " disconnesso");
-                    gameManager.getCrashedPlayers().add(gameManager.findPlayerByNickname(clientId));
-                    gameManager.findPlayerByNickname(clientId).setCrashed(true);
+        try {
+            lastHeartbeatMap.put(clientId, System.currentTimeMillis());
+            scheduler.scheduleWithFixedDelay(() -> {
+                //System.out.println("Client " + clientId + " controllo");
+                long lastHeartbeatTime = lastHeartbeatMap.getOrDefault(clientId, 0L);
+                if (System.currentTimeMillis() - lastHeartbeatTime > timeout) {
+                    if (!gameManager.findPlayerByNickname(clientId).isCrashed()) {
+                        System.out.println("Client " + clientId + " disconnesso");
+                        gameManager.getCrashedPlayers().add(gameManager.findPlayerByNickname(clientId));
+                        gameManager.findPlayerByNickname(clientId).setCrashed(true);
 
-                    if (gameManager.findPlayerByNickname(clientId).getGameState() == Player.GameState.MIDTURN) {
-                        try {
+                        if (gameManager.findPlayerByNickname(clientId).getGameState() == Player.GameState.MIDTURN) {
+                            ExecutorService executor = Executors.newSingleThreadExecutor();
+                            executor.submit(() -> {
+                                try {
+                                    gameManager.getSelectedGame(gameManager.findPlayerByNickname(clientId)).getGameNotifier().Turn();
+                                } catch (InterruptedException e) {
+                                    e.printStackTrace();
+                                    throw new RuntimeException(e);
 
-                            gameManager.getSelectedGame(gameManager.findPlayerByNickname(clientId)).getGameNotifier().Turn();
+                                }
+                            });
+                            executor.shutdown(); // Assicurati di chiudere l'ExecutorService quando non è più necessario
+
                             gameManager.findPlayerByNickname(clientId).setGameState(Player.GameState.MAINGAME);
-                        } catch (InterruptedException e) {
-                            throw new RuntimeException(e);
+
                         }
-                    }
-                    if (gameManager.findPlayerByNickname(clientId).getGameState() == Player.GameState.LOBBY) {
-                        if (gameManager.getSelectedGame(gameManager.findPlayerByNickname(clientId)) != null) {
-                            try {
-                                gameManager.getWaitingPlayers().remove(gameManager.findPlayerByNickname(clientId));
-                                gameManager.exitGame(gameManager.getSelectedGame(gameManager.findPlayerByNickname(clientId)), gameManager.findPlayerByNickname(clientId));
-                            } catch (GameAlreadyStartedException e) {
-                                throw new RuntimeException(e);
-                            } catch (RemoteException e) {
-                                throw new RuntimeException(e);
+                        if (gameManager.findPlayerByNickname(clientId).getGameState() == Player.GameState.LOBBY) {
+                            if (gameManager.getSelectedGame(gameManager.findPlayerByNickname(clientId)) != null) {
+                                try {
+                                    gameManager.getWaitingPlayers().remove(gameManager.findPlayerByNickname(clientId));
+                                    gameManager.exitGame(gameManager.getSelectedGame(gameManager.findPlayerByNickname(clientId)), gameManager.findPlayerByNickname(clientId));
+                                } catch (GameAlreadyStartedException e) {
+                                    //if color was never choosen we assing one to avoid null pointer exception in the scoreboard
+                                    if(gameManager.findPlayerByNickname(clientId).getColor()==null)gameManager.findPlayerByNickname(clientId).setColor(gameManager.getSelectedGame(gameManager.findPlayerByNickname(clientId)).getAvailableColors().getFirst());
+                                    throw new RuntimeException(e);
+                                } catch (RemoteException e) {
+                                    throw new RuntimeException(e);
+                                }
+                            }
+                        }
+                        if (gameManager.findPlayerByNickname(clientId).getGameState() == Player.GameState.OBJECTIVE || gameManager.findPlayerByNickname(clientId).getGameState() == Player.GameState.STARTERCARD ) {
+                            if(gameManager.findPlayerByNickname(clientId).getColor()==null)gameManager.findPlayerByNickname(clientId).setColor(gameManager.getSelectedGame(gameManager.findPlayerByNickname(clientId)).getAvailableColors().getFirst());
+                            if (gameManager.getSelectedGame(gameManager.findPlayerByNickname(clientId)).getGameNotifier().checkReadyPlayers()) {
+
+                                    ExecutorService executor = Executors.newSingleThreadExecutor();
+                                    executor.submit(() -> {
+                                        try {
+
+                                            gameManager.getSelectedGame(gameManager.findPlayerByNickname(clientId)).getGameNotifier().Turn();
+                                            gameManager.getSelectedGame(gameManager.findPlayerByNickname(clientId)).getGameNotifier().setMaingame(true);
+
+                                        } catch (InterruptedException e) {
+                                            e.printStackTrace();
+                                            throw new RuntimeException(e);
+                                        }
+                                    });
                             }
                         }
                     }
-                }
 
-            } else if (gameManager.findPlayerByNickname(clientId).isCrashed()) {
-                System.out.println("Client " + clientId + " riconnesso");
-                gameManager.getCrashedPlayers().remove(gameManager.findPlayerByNickname(clientId));
-                gameManager.findPlayerByNickname(clientId).setCrashed(false);
-            }
-        }, heartbeatInterval, heartbeatInterval, TimeUnit.MILLISECONDS);
+                } else if (gameManager.findPlayerByNickname(clientId).isCrashed()) {
+                    System.out.println("Client " + clientId + " riconnesso");
+                    gameManager.getCrashedPlayers().remove(gameManager.findPlayerByNickname(clientId));
+                    gameManager.findPlayerByNickname(clientId).setCrashed(false);
+                }
+            }, heartbeatInterval, heartbeatInterval, TimeUnit.MILLISECONDS);
+        }catch(Exception e){
+            e.printStackTrace();
+        }
     }
 
     public void clientHeartbeat(String clientId) {

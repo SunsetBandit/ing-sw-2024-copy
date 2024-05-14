@@ -118,7 +118,6 @@ public class ClientMainRMI2 {
 
                         }
                         break;
-                        //todo gestione crashed
                     }
 
                 }
@@ -188,7 +187,7 @@ public class ClientMainRMI2 {
             private static void preGame() throws RemoteException, InterruptedException {
 
                 cicle:
-                while(!server.getGameManager().findGameById(id).isStarted()){//todo fix
+                while(!server.getGameManager().findGameById(id).isStarted()){//todo once it bugged, understand why
                     cli.clear();
                     client.drawLobby(server.getGameManager(), 2);
 
@@ -388,12 +387,14 @@ public class ClientMainRMI2 {
                                             try {
                                                // client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
                                                 System.out.print("Insert X coordinate: ");
-                                                X = s.nextInt();
+                                                X = Integer.parseInt(s.nextLine().trim()); //numberformatexception
                                                 System.out.print("Insert Y coordinate: ");
-                                                Y = s.nextInt();
+                                                Y = Integer.parseInt(s.nextLine().trim()); //numberformatexception
                                                 break coords;
                                             } catch (InputMismatchException e) {
                                                 System.out.println(e.getMessage());
+                                            }catch (NumberFormatException e){
+                                                System.out.println("input not valid");
                                             }
                                         }
 
@@ -532,6 +533,7 @@ public class ClientMainRMI2 {
                 System.out.println("Pick a color:");
                 System.out.println(server.showColors(id));
                 String color = s.nextLine().trim();
+                if (server.getGameManager().findPlayerByNickname(nickname).getGameState().equals(Player.GameState.OBJECTIVE))return;
                 if (color.equalsIgnoreCase("blue") || color.equalsIgnoreCase("red") || color.equalsIgnoreCase("yellow") || color.equalsIgnoreCase("green") || color.equalsIgnoreCase("black")) {
                     server.setColor(id, nickname, color);
                 } else {

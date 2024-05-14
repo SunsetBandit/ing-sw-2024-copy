@@ -13,7 +13,7 @@ import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.concurrent.TimeUnit;
 
-//todo aggiungere sistema di semafori per thread
+//todo aggiungere sistema di semafori per thread, serve?
 public class Skeleton extends UnicastRemoteObject implements SkeletonInterface  {
 
     private  class ConnectionSignal extends Thread {
@@ -32,7 +32,7 @@ public class Skeleton extends UnicastRemoteObject implements SkeletonInterface  
                    // System.out.println("Azione eseguita ogni dieci secondi");
 
                     // Attendi per dieci secondi
-                    Thread.sleep(3000); // 3 secondi in millisecondi
+                    Thread.sleep(2000); // 3 secondi in millisecondi
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 } catch (RemoteException e) {

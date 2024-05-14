@@ -117,7 +117,10 @@ public class GameController extends UnicastRemoteObject implements GameControlle
         player.getClient().send("STARTER CARD PLACED SUCCESFULLY");
         player.getClient().send("Waiting for the other players...");
 
-        if(game.getGameNotifier().checkReadyPlayers())game.getGameNotifier().Turn();
+        if(game.getGameNotifier().checkReadyPlayers() && !game.getGameNotifier().isMaingame()){
+            game.getGameNotifier().Turn();
+            game.getGameNotifier().setMaingame(true);
+        }
 
     }
 

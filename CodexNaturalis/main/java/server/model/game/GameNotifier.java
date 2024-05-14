@@ -18,6 +18,7 @@ public class GameNotifier implements Serializable {
     int readyPlayers = 0;
     boolean endgame = false;
     boolean lastturn= false;
+    boolean maingame= false;
 
     public GameNotifier(Game game) {
         this.game = game;
@@ -30,11 +31,13 @@ public class GameNotifier implements Serializable {
         while (playersIterator.hasNext()) {
             Player player = playersIterator.next();
             player.setGameState(Player.GameState.OBJECTIVE);
+            if(player.getColor()==null)player.setColor(game.getAvailableColors().getFirst());
         }
     }
 
-    public void Turn() throws InterruptedException {
+    public  void Turn() throws InterruptedException {
         try {
+            System.out.println("turno"+ System.currentTimeMillis());
             ArrayList<Player> players = game.getPlayers();
             if (currentPlayer == players.size()) {
                 currentPlayer = 0;
@@ -50,6 +53,7 @@ public class GameNotifier implements Serializable {
             //if current player is crashed skips turn.
             if (player.isCrashed()) {
                 currentPlayer++;
+                Thread.sleep(2000);
                 this.Turn();
                 return;
             }
@@ -71,17 +75,16 @@ public class GameNotifier implements Serializable {
             for (Player p : players) {
                 if (p != player) p.getClient().send("\nIT'S " + player.getNickname() + "'s TURN");
             }
+            currentPlayer++;
         }catch( Exception e){
             System.out.println(e.getMessage());
             e.printStackTrace();
             Turn();
-        } finally {
-            currentPlayer++;
         }
 
     }
 
-private boolean checkCrashedPlayers(Player p) throws RemoteException, InterruptedException {
+private  boolean checkCrashedPlayers(Player p) throws RemoteException, InterruptedException {
     ArrayList<Player> players = game.getPlayers();
     int crashedPlayers = 0;
     for (Player player : players) {
@@ -103,6 +106,7 @@ private boolean checkCrashedPlayers(Player p) throws RemoteException, Interrupte
                 p.getClient().send("\nTutto risolto");
                 return false;
             }
+            Thread.sleep(2000);
         }
         this.finalScreen();
         p.getClient().send("\nYOU WON a tavolino");
@@ -112,8 +116,18 @@ private boolean checkCrashedPlayers(Player p) throws RemoteException, Interrupte
 
 }
 
+public int numberOfCrashedPlayers(){
+    ArrayList<Player> players = game.getPlayers();
+    int crashedPlayers = 0;
+    for (Player player : players) {
+        if(player.isCrashed())crashedPlayers++;
+    }
+    return crashedPlayers;
+}
+
  public boolean checkReadyPlayers(){
-    return readyPlayers == game.getPlayers().size();
+    return
+            readyPlayers + numberOfCrashedPlayers()== game.getPlayers().size();
 }
 
 public void checkEndGame(Player player) throws RemoteException, InterruptedException {
@@ -152,11 +166,20 @@ public void endOfTheGame(String s) throws RemoteException, InterruptedException 
            Player player = playersIterator.next();
            player.getClient().freeze(4);
            player.getClient().drawFinalScreen(game);
+           //todo cancellare i giocatori, il gioco ed eventualmente tornare a lobby
        }
    }
 
     public boolean isLastturn() {
         return lastturn;
+    }
+
+    public boolean isMaingame() {
+        return maingame;
+    }
+
+    public void setMaingame(boolean maingame) {
+        this.maingame = maingame;
     }
 }
 
