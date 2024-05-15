@@ -1,3 +1,5 @@
+package src.test.Test;
+
 import main.java.Exceptions.GoldCostException;
 import main.java.server.model.card.GoldCard;
 import main.java.server.model.card.Item;

@@ -49,10 +49,10 @@ public class ClientMainRMI2_2 {
             cli.drawStartScreen(1);
 
             chooseNickname();
-        //    lobby();
-//            objective();
-//            startercard();
-//            mainGame();
+           lobby();
+            objective();
+            startercard();
+            mainGame();
 
         } catch(Exception e){
             System.out.println("[System] Server failed: " + e);

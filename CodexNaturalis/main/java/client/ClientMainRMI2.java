@@ -1,5 +1,6 @@
 package main.java.client;
 
+import javafx.application.Application;
 import main.java.Exceptions.*;
 import main.java.server.model.game.Game;
 import main.java.server.model.player.Player;
@@ -7,9 +8,11 @@ import main.java.server.remoteInterfaces.GameControllerInterface;
 import main.java.server.remoteInterfaces.GameManagerControllerInterface;
 import main.java.server.remoteInterfaces.SkeletonInterface;
 import main.java.view.CommandLineInterface;
+import main.java.view.GUI;
 
 import java.io.File;
 import java.io.IOException;
+import java.rmi.Naming;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
@@ -31,7 +34,7 @@ public class ClientMainRMI2 {
     }
 
     public static void main(String[] argv) {
-
+        //System.setProperty("java.rmi.server.hostname","127.0.0.1");
         try {
             s = new Scanner(System.in);
 
@@ -40,7 +43,7 @@ public class ClientMainRMI2 {
 
 
             //gets the server remote object
-            Registry registry = LocateRegistry.getRegistry();
+            Registry registry = LocateRegistry.getRegistry(1099);
             server = (GameManagerControllerInterface) registry.lookup("GameManager");
             client = new Skeleton(server);
 
@@ -48,11 +51,21 @@ public class ClientMainRMI2 {
             cli.clear();
             cli.drawStartScreen(1);
 
+            GUI gui = new GUI();
+            String[] args = new String[1];
+            args[0] = "";
+            Thread javafxThread = new Thread(() -> {
+                Application.launch(GUI.class, args);
+            });
+            javafxThread.start();
+
+
+
             chooseNickname();
-        //    lobby();
-//            objective();
-//            startercard();
-//            mainGame();
+            lobby();
+            objective();
+            startercard();
+            mainGame();
 
         } catch(Exception e){
             System.out.println("[System] Server failed: " + e);

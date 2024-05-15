@@ -133,7 +133,7 @@ public int numberOfCrashedPlayers(){
 }
 
 public void checkEndGame(Player player) throws RemoteException, InterruptedException {
-        if (player.getPlayerArea().getScore()>=15){ //todo >= 20
+        if (player.getPlayerArea().getScore()>=3){ //todo >= 20
             this.endOfTheGame("\n!!!ENDGAME!!!\n" + player.getNickname()+ " has reached 20 points, the game will end next turn");
 
         }

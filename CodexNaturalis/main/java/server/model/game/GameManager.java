@@ -282,6 +282,7 @@ public class GameManager implements Serializable{
 
     }
 
+    public void addGame(Game game){games.add(game);}
 
     public Heartbeats getConnectionController() {
         return connectionController;
@@ -290,50 +291,5 @@ public class GameManager implements Serializable{
     public ArrayList<Player> getCrashedPlayers() {
         return crashedPlayers;
     }
-
-    /** this method is going to be implemented in the server */
-
-   /*
-   public void chooseNickname(){
-        String s;
-        while (checkNickname(s) && s == NULL)  s = "input"; //chiede input nickname;
-        Player p = new Player(s);
-        waitingPlayers.add(p);
-
-    }
-/**Main gameplay loop: the player chooses which card to play and places it.
-     * Then, the player chooses which deck to draw from, and draws from it.
-     * Finally, the next player is set. When the last player in the list finishes the turn, the iterator is reset.
-    public void gameplayLoop(){
-        firstTurn();
-
-        while(!reached20) {
-            playerIterator = game.getWaitingPlayers();
-            while (playerIterator.hasNext()) {
-                Player player = playerIterator.next();
-                PlayableCard card = null;
-                player.place(card);
-                //updating score
-                player.getPlayerArea().setScore(player.getScore() + player.getPlayerArea().getGridOfCards().collectPointsOfACard(card.getCard()));
-
-            }
-        }
-    }
-
-     Each player selects the secret objective and places the starter card
-    private void firstTurn(){
-        ObjectiveCard secretObjective = null;
-        while(playerIterator.hasNext()){
-            Player player = playerIterator.next();
-            player.setSecretObjective(secretObjective);
-            player.placeStarterCard(player.getHand().next());
-        }
-
-    }
-
-
-
-    **/
-
 
 }

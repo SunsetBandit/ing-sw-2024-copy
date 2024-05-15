@@ -1,3 +1,5 @@
+package src.test.Test;
+
 import main.java.Exceptions.BlackColorException;
 import main.java.Exceptions.ColorAlreadyTakenException;
 import main.java.Exceptions.PlayerUndefinedException;

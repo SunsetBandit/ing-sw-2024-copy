@@ -1,4 +1,4 @@
-package src.test.Test;
+package src.test.Test.src.test.Test;
 
 import main.java.Exceptions.DeckIsFinishedException;
 import main.java.Exceptions.GoldCostException;
