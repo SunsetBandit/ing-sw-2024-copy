@@ -1203,7 +1203,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
         PlayableCard playableResource10 = new PlayableCard(plantResourceCard,resourcePlacement10);
         PlayableCard playableResource11 = new PlayableCard(mushroomResourceCard,resourcePlacement11);
         PlayableCard playableResource12 = new PlayableCard(mushroomResourceCard,resourcePlacement12);
-        /* Test lobby
+        /* main.java.Test.Test lobby
 
         gameManager.addWaitingPlayer(player1);
         gameManager.addWaitingPlayer(player2);

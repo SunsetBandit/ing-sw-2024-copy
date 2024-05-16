@@ -5,9 +5,9 @@ import main.java.server.model.card.PlayingCard;
 import java.io.Serializable;
 
 public class PlayableCard implements Serializable {
-    private PlayingCard card;
-    private PlacementCard placement;
-    private boolean objectiveChecked;
+    public PlayingCard card;
+    public PlacementCard placement;
+    public boolean objectiveChecked;
 
     public PlayableCard() {
     }

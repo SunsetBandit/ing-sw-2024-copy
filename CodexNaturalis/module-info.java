@@ -7,6 +7,9 @@ module PSP43 {
     requires javafx.graphics;
     requires jcommander;
     requires org.junit.jupiter.api;
+    requires javafx.fxml;
+    requires org.testng;
+    requires com.google.gson;
 
     exports main.java.view;
     exports main.java.server.model.card;
@@ -14,5 +17,8 @@ module PSP43 {
     exports main.java.server.model.game;
     exports main.java.server.controller;
     exports main.java.Exceptions;
+    exports main.java.server.model.player.playarea;
     opens main.java;
+    opens main.java.server.model.card;
+    opens main.java.server.model.player.playarea;
 }

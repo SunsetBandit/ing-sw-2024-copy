@@ -49,7 +49,7 @@ public class ClientMainRMI2_2 {
             cli.drawStartScreen(1);
 
             chooseNickname();
-           lobby();
+            lobby();
             objective();
             startercard();
             mainGame();
@@ -61,7 +61,6 @@ public class ClientMainRMI2_2 {
         //keep sending msgs
         System.out.println("fine demo");
     }
-
 
 
 

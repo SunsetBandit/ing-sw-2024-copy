@@ -104,13 +104,12 @@ public class GameManager implements Serializable{
                     throw new AlreadyJoinedException("You already joined this game.");
                 }
             }
-
             if (game.isFull()) {
                 throw new GameIsFullException("The selected game is full.");
             }
-            // selectedGame.get(player).addToAvailableColors(player.getColor());
-            //  selectedGame.get(player).removePlayer(player);
-            selectedGame.put(player, game);
+            //selectedGame.get(player).addToAvailableColors(player.getColor());
+            //selectedGame.get(player).removePlayer(player);
+            //selectedGame.put(player, game);
             game.addPlayer(player);
             refreshLobby();
         } catch (InterruptedException e){
