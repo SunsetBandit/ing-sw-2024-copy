@@ -8,7 +8,6 @@ import javafx.scene.Cursor;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.input.ClipboardContent;
-import javafx.scene.input.DataFormat;
 import javafx.scene.input.Dragboard;
 import javafx.scene.input.TransferMode;
 import javafx.scene.layout.Background;
@@ -34,17 +33,12 @@ import javafx.scene.paint.Paint;
 import javafx.scene.shape.Rectangle;
 import main.java.Exceptions.*;
 import main.java.client.Skeleton;
-import main.java.server.controller.GameController;
 import main.java.server.model.card.*;
 import main.java.server.model.game.Color;
-import main.java.server.model.game.CommonArea;
 import main.java.server.model.game.Game;
 import main.java.server.model.game.GameManager;
 import main.java.server.model.game.managecards.Deck;
-import main.java.server.model.game.managecards.DeckFromJSON;
-import main.java.server.model.player.Hand;
 import main.java.server.model.player.Player;
-import main.java.server.model.player.playarea.PlacementCard;
 import main.java.server.model.player.playarea.PlayableCard;
 import main.java.server.remoteInterfaces.GameControllerInterface;
 import main.java.server.remoteInterfaces.GameManagerControllerInterface;
@@ -57,10 +51,9 @@ import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 public class GUI extends Application {
         public GameManager gameManager;
@@ -385,6 +378,8 @@ public class GUI extends Application {
 
 
 
+
+
             playerHand.setAlignment(Pos.CENTER);
             grid.setAlignment(Pos.CENTER);
             playerHand.setSpacing(5);
@@ -399,7 +394,7 @@ public class GUI extends Application {
             for (int i = 0; i < GRID_SIZE; i++) {
                 for (int j = 0; j < GRID_SIZE; j++) {
                     Pane pane = new Pane();
-                    pane.setPrefSize(150, 75);
+                    pane.setPrefSize(152, 75);
                     pane.setStyle("-fx-background-color: grey;");
                     pane.setViewOrder(100);
 
@@ -419,7 +414,7 @@ public class GUI extends Application {
                         Dragboard db = event.getDragboard();
                         boolean success = false;
                         if (db.hasString()) {
-                            if ((finalI + finalJ) % 2 != 0 || finalI+finalJ == 0) {
+                            if ((finalI%2!=0 && finalJ%2!=0) || (finalI%2==0 && finalJ%2==0) || finalI+finalJ == 0) {
 
                                 PlayableCard droppedCard = new Gson().fromJson(db.getString(), PlayableCard.class);
                                 int cardId = droppedCard.getPlayingCard().getId();
@@ -466,10 +461,46 @@ public class GUI extends Application {
                 }
             }
 
+
+            AtomicReference<ImageView> topResource = new AtomicReference<>(getDeckTop("resource", nickname));
+            AtomicReference<ImageView> topGold = new AtomicReference<>(getDeckTop("gold", nickname));
+            HBox gold = new HBox(topGold.get(), goldLine);
+            HBox resource = new HBox(topResource.get(), resourceLine);
+            goldLine.setSpacing(50);
+            resourceLine.setSpacing(50);
+            gold.setSpacing(50);
+            resource.setSpacing(50);
+
+
+            topResource.get().setOnMouseClicked(mouseEvent->{
+                try {
+                    gameController.drawDeckCard("resource", nickname);
+                    topResource.set(getDeckTop("resource", nickname));
+                    resource.getChildren().clear();
+                    resource.getChildren().addAll(topResource.get(), resourceLine);
+
+                } catch (RemoteException | PlayerUndefinedException | InterruptedException | DeckIsFinishedException e) {
+                    throw new RuntimeException(e);
+                }
+            });
+
+            topGold.get().setOnMouseClicked(mouseEvent -> {
+                try {
+                    gameController.drawDeckCard("gold", nickname);
+                    topGold.set(getDeckTop("gold", nickname));
+                    gold.getChildren().clear();
+                    gold.getChildren().addAll(topGold.get(), goldLine);
+                } catch (RemoteException | PlayerUndefinedException | InterruptedException | DeckIsFinishedException e) {
+                    throw new RuntimeException(e);
+                }
+            });
+
+
             drawCommonCards(resourceLine, goldLine, nickname, playerHand);
 
             VBox playerArea = new VBox(grid, playerHand);
-            VBox commonArea = new VBox(resourceLine,goldLine);
+            VBox commonArea = new VBox(resource,gold);
+            commonArea.setSpacing(50);
             playerArea.setAlignment(Pos.CENTER);
             playerTab.setContent(playerArea);
             commonTab.setContent(commonArea);
@@ -512,6 +543,40 @@ public class GUI extends Application {
             pane.getChildren().add(cardView);
             pane.setViewOrder(-numCardPlaced[0]);
         }
+
+        public ImageView getDeckTop(String deckType, String nickname) throws RemoteException {
+            ImageView imageView;
+
+            Image image = null;
+            switch (deckType){
+                case "gold":
+                    Deck<GoldCard> goldDeck = server.getGameManager().findGameById(server.getGameIdFromNickname(nickname)).getCommonArea().getGoldDeck();
+                    GoldCard topGold = goldDeck.getCards().get(goldDeck.getIndexOfTheHeadCard());
+                    switch (topGold.getKingdom()){
+                        case MUSHROOM -> image = new Image("file:main/resources/Cards/Backs/041.png");
+                        case PLANT -> image = new Image("file:main/resources/Cards/Backs/051.png");
+                        case ANIMAL -> image = new Image("file:main/resources/Cards/Backs/066.png");
+                        case INSECT -> image = new Image("file:main/resources/Cards/Backs/073.png");
+                    }
+                    imageView = new ImageView();
+                    break;
+                case "resource":
+                    Deck<ResourceCard> resourceDeck = server.getGameManager().findGameById(server.getGameIdFromNickname(nickname)).getCommonArea().getResourceDeck();
+                    ResourceCard topRes = resourceDeck.getCards().get(resourceDeck.getIndexOfTheHeadCard());
+                    switch (topRes.getKingdom()){
+                        case MUSHROOM -> image = new Image("file:main/resources/Cards/Backs/001.png");
+                        case PLANT -> image = new Image("file:main/resources/Cards/Backs/011.png");
+                        case ANIMAL -> image = new Image("file:main/resources/Cards/Backs/021.png");
+                        case INSECT -> image = new Image("file:main/resources/Cards/Backs/031.png");
+                    }
+                    break;
+            }
+            imageView = new ImageView(image);
+            imageView.setFitWidth(200);
+            imageView.setFitHeight(133);
+            return imageView;
+        }
+
 
         public void drawCommonCards(HBox resourceLine, HBox goldLine, String nickname, HBox playerHand) throws RemoteException {
             ArrayList<GoldCard> commonGolds = server.getGameManager().findGameById(server.getGameIdFromNickname(nickname)).getCommonArea().getCommonGoldCardsAsList();
