@@ -182,6 +182,12 @@ public class CommonArea implements Serializable {
     public Iterator<GoldCard> getCommonGoldCards() {
         return commonGoldCards.iterator();
     }
+    public ArrayList<GoldCard> getCommonGoldCardsAsList(){
+        return commonGoldCards;
+    }
+    public  ArrayList<ResourceCard> getCommonResourceCardsAsList(){
+        return commonResourceCards;
+    }
     public Iterator<ObjectiveCard> getCommonObjectiveCards() {
         return commonObjectiveCards.iterator();
     }

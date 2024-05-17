@@ -97,6 +97,6 @@ public class GameManagerController extends UnicastRemoteObject implements GameMa
 
     public int getGameIdFromNickname(String nickname){
         return gameManager.getSelectedGame(gameManager.findPlayerByNickname(nickname)).getId();
-
     }
+
 }

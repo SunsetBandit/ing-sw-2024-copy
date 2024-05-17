@@ -60,7 +60,7 @@ public class Skeleton extends UnicastRemoteObject implements SkeletonInterface  
     public void freeze(int timeout) throws RemoteException, InterruptedException {
         TimeUnit.SECONDS.sleep(timeout);
     }
-    public void send(String s)throws RemoteException{
+    public void send(String s)throws RemoteException{//todo pensare comando per stampa gui
             System.out.println(s);
     }
 
