@@ -30,8 +30,8 @@ public class PlayerArea implements Serializable {
          * */
         int halfX = gridOfCards.getWidth() % 2 == 0 ? (gridOfCards.getWidth() / 2) - 1 : (gridOfCards.getWidth() / 2);
         int halfY = gridOfCards.getHeight() % 2 == 0 ? (gridOfCards.getHeight() / 2) - 1 : (gridOfCards.getHeight() / 2);
-        if (gridOfCards.getOrigin() != null)
-            throw new RuntimeException("StarterCard is already placed.");
+        //if (gridOfCards.getOrigin() != null)
+           // throw new RuntimeException("StarterCard is already placed.");
         starterCard.setPlacement(new PlacementCard(halfX, halfY));
         gridOfCards.setOrigin(starterCard);
     }
@@ -49,7 +49,7 @@ public class PlayerArea implements Serializable {
                 gridOfCards.putCard(cardToPlace);
                 if (!cardToPlace.getPlayingCard().isSide())
                     score += gridOfCards.collectPointsOfACard(cardToPlace.getPlayingCard());
-            } else {throw new RuntimeException("You can't place a card here. I'm not sure why atm");}
+            } else {throw new RuntimeException("You can't place a card in this position");}
     }
 
     /** Getters and setters: */

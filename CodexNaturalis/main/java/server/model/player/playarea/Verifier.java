@@ -7,6 +7,7 @@ import main.java.server.model.card.PlayingCard;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Map;
 
 public class Verifier implements Serializable {
@@ -100,7 +101,7 @@ public class Verifier implements Serializable {
      * @param card the gold card to place*/
     public boolean isSatisfiesTheCostOfTheGoldCard(PlayableGrid grid, GoldCard card) throws GoldCostException {
         boolean isEnable = true;
-        Map<Item, Integer> occurrences =  grid.getCounter();
+        HashMap<Item, Integer> occurrences =  new HashMap<>(grid.getCounter());  //todo check debug placing a forbidden gold
         ArrayList<Item> costList = card.getCost();
         for(Item item: costList){
             occurrences.replace(item, occurrences.get(item)-1);
@@ -112,7 +113,8 @@ public class Verifier implements Serializable {
             throw new GoldCostException("You can't place this gold card because " +
                     "the cost constraint is not respected");
             }
-        };
+        }
+
         for(Item item: costList){
             occurrences.replace(item, occurrences.get(item)+1);
         };

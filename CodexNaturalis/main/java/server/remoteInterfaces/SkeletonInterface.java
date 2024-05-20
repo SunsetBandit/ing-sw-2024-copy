@@ -43,6 +43,9 @@ public interface SkeletonInterface extends Remote{
 
     public void freeze(int timeout) throws RemoteException, InterruptedException;
 
+    public void messageToChat(String message)throws RemoteException, IOException;
+
+
    //public void clear() throws IOException, InterruptedException, RemoteException;
 
 

@@ -7,7 +7,9 @@ import main.java.server.remoteInterfaces.GameManagerControllerInterface;
 import main.java.server.remoteInterfaces.SkeletonInterface;
 import main.java.view.CommandLineInterface;
 
+import java.io.BufferedWriter;
 import java.io.File;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
@@ -47,9 +49,20 @@ public class Skeleton extends UnicastRemoteObject implements SkeletonInterface  
     private boolean turnFlag = false;
     private boolean drawFlag= false;
     private boolean placeFlag= false;
+    String CHAT_FILE = "main/resources/chat";
 
     public Skeleton(GameManagerControllerInterface server)throws RemoteException {
         this.server = server;
+    }
+
+    public void messageToChat(String message)throws RemoteException{
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(CHAT_FILE, true))) {
+            writer.write(message);
+            writer.newLine();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
     }
 
     public void sendConnectionSignal(String nickname){

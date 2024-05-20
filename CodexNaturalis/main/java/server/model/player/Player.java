@@ -23,6 +23,7 @@ public class Player implements Serializable {
     boolean crashed = false;
     GameState gameState = GameState.LOBBY;
 
+    private int placedcards=0;
 
 
     private SkeletonInterface client;
@@ -319,5 +320,14 @@ public class Player implements Serializable {
     public void setGameState(GameState gameState) {
         this.gameState = gameState;
     }
+
+    public int getPlacedcards() {
+        return placedcards;
+    }
+
+    public void setPlacedcards(int placedcards) {
+        this.placedcards = placedcards;
+    }
+
 }
 

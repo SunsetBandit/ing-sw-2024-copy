@@ -115,7 +115,7 @@ public class PlayableGrid implements Serializable {
                     this.findCard(card).getPlacement()
             );
             for (PlayableCard nearCard : nearCards) {
-                if (nearCard != null) points++;
+                if (nearCard != null) points+= 2;
             }
         } else {
             if (card.getReward() != Item.EMPTY)
@@ -169,7 +169,16 @@ public class PlayableGrid implements Serializable {
      * Gets the card in the specified position of the grid.
      */
     public PlayableCard getCard(PlacementCard placement) {
-        if (this.isPlacementValid(placement)) {
+        if (this.isPlacementValid(placement) && this.getOrigin()!=null) {
+            PlacementCard projection = this.projectsPlacement(placement);
+            return grid[projection.getpositionY()][projection.getpositionX()];
+        }
+        return null;
+    }
+
+    public PlayableCard getCardPorcodio(int x, int y) {
+        
+        if (this.isPlacementValid(placement) && this.getOrigin()!=null) {
             PlacementCard projection = this.projectsPlacement(placement);
             return grid[projection.getpositionY()][projection.getpositionX()];
         }

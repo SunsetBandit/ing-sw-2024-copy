@@ -8,6 +8,7 @@ public class PlayableCard implements Serializable {
     public PlayingCard card;
     public PlacementCard placement;
     public boolean objectiveChecked;
+    public int orderOfPlacing=0;
 
     public PlayableCard() {
     }
@@ -62,4 +63,14 @@ public class PlayableCard implements Serializable {
                 ", objectiveChecked=" + objectiveChecked +
                 '}';
     }
+
+    public int getOrderOfPlacing() {
+        return orderOfPlacing;
+    }
+
+    public void setOrderOfPlacing(int orderOfPlacing) {
+        this.orderOfPlacing = orderOfPlacing;
+    }
+
+
 }

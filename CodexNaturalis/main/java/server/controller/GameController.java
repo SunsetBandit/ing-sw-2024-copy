@@ -79,6 +79,9 @@ public class GameController extends UnicastRemoteObject implements GameControlle
                throw new NotPlaceableException("This card cannot be placed here");
                //this exception will, in fact, never be thrown because player.place throws more specific exeptions after update
            }
+           player.setPlacedcards(player.getPlacedcards()+1);
+           card.setOrderOfPlacing(player.getPlacedcards());
+
            player.getClient().drawPlayingScreen(player, game);
 
            if(!game.getGameNotifier().isLastturn())

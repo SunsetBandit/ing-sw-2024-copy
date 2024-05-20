@@ -135,7 +135,7 @@ public class CommonArea implements Serializable {
     }
     public GoldCard drawCommonGoldCard(Integer index) {
         GoldCard card = commonGoldCards.get(index);
-        commonResourceCards.remove(card);
+        commonGoldCards.remove(card);
         try {
             this.addGoldCardToCommonGoldCards(goldDeck.draw());
         } catch (DeckIsFinishedException e){
