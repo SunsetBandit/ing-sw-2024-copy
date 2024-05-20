@@ -1,5 +1,7 @@
 package main.java.server.model.game.managecards;
 
+import javafx.beans.property.IntegerProperty;
+import javafx.beans.property.SimpleIntegerProperty;
 import main.java.Exceptions.DeckIsFinishedException;
 
 import java.io.Serializable;
@@ -52,5 +54,6 @@ public abstract class Deck<T> implements Serializable {
     public Integer getNumOfCardsInTheDeck(){
         return this.cards.size() - indexOfTheHeadCard;
     }
+
 }
 

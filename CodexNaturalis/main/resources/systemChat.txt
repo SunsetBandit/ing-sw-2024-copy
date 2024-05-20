@@ -1,0 +1,10 @@
+[Server]: You already placed a card this turn.
+[Server]: You already placed a card this turn.
+[Server]: You already placed a card this turn.
+[Server]: You already placed a card this turn.
+[Server]: You already placed a card this turn.
+[Server]: You already placed a card this turn.
+[Server]: You already placed a card this turn.
+[Server]: It is not your turn.
+[Server]: It is not your turn.
+[Server]: Place a card before drawing

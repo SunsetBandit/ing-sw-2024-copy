@@ -176,10 +176,10 @@ public class PlayableGrid implements Serializable {
         return null;
     }
 
-    public PlayableCard getCardPorcodio(int x, int y) {
-        
-        if (this.isPlacementValid(placement) && this.getOrigin()!=null) {
-            PlacementCard projection = this.projectsPlacement(placement);
+    public PlayableCard getCardByCoords(int x, int y) {
+        PlacementCard placement = new PlacementCard(x, y);
+        if (this.isPlacementValid(placement)) {
+            PlacementCard projection = projectsPlacement(placement);
             return grid[projection.getpositionY()][projection.getpositionX()];
         }
         return null;
@@ -200,8 +200,8 @@ public class PlayableGrid implements Serializable {
     //** */
     private PlacementCard projectsPlacement(PlacementCard placement) {
         PlacementCard projection = new PlacementCard(
-                placement.getpositionX() + origin.getPlacement().getpositionX(),
-                placement.getpositionY() - origin.getPlacement().getpositionY());
+                placement.getpositionX() + 49/*origin.getPlacement().getpositionX()*/,
+                placement.getpositionY() - 49)/*origin.getPlacement().getpositionY())*/;
         if (projection.getpositionY() < 0)
             projection.setPositionY((-1) * projection.getpositionY());
         /*if (projection.getpositionX() < 0)
@@ -224,7 +224,7 @@ public class PlayableGrid implements Serializable {
      * Checks if the placement of a card is a valid position
      */
     private boolean isPlacementValid(PlacementCard placement) {
-        return (((placement.getpositionX() < (width / 2)) && (placement.getpositionY() < (height / 2))) ||
+        return (((placement.getpositionX() < (width / 2)) && (placement.getpositionY() < (height / 2))) &&
                 ((placement.getpositionX() > (-1) * (width / 2)) && (placement.getpositionY() > (-1) * (height / 2))));
     }
 

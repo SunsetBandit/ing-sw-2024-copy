@@ -75,6 +75,7 @@ public class Skeleton extends UnicastRemoteObject implements SkeletonInterface  
     }
     public void send(String s)throws RemoteException{//todo pensare comando per stampa gui
             System.out.println(s);
+            messageToChat(s);
     }
 
     public void drawStartScreen(int screen)throws RemoteException{
