@@ -58,6 +58,8 @@ import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -97,13 +99,13 @@ public class GUI extends Application {
         @Override
         public void start(Stage primaryStage) throws NoGamesException, InterruptedException, IOException, DeckIsFinishedException, PlayerUndefinedException, NotPlaceableException {
 
-                primaryStage.setFullScreen(true);
-                primaryStage.setTitle("Login");
-                LoginWindow loginWindow = new LoginWindow(primaryStage);
-                loginWindow.setFullScreen(true);
-                loginWindow.show();
 
 
+            primaryStage.setFullScreen(true);
+            primaryStage.setTitle("Login");
+            LoginWindow loginWindow = new LoginWindow(primaryStage);
+            loginWindow.setFullScreen(true);
+            loginWindow.show();
 
 
 
@@ -1242,6 +1244,95 @@ public class GUI extends Application {
             // Set the stage to full screen
 
         }
+    }
+
+    public class ResultsScreen extends Stage{
+        private static final double ASPECT_RATIO = 9.0 / 16.0;
+            public ResultsScreen(Stage stage) throws RemoteException {
+                Screen screen = Screen.getPrimary();
+                // Half of the screen width for the medals
+                double screenWidth = screen.getBounds().getWidth();  // Width of the scene
+                double screenHeight = screen.getBounds().getHeight();  // Height of the scene
+                double medalWidth = screenWidth / 5;  // Half the screen width divided by 4 medals
+                double medalHeight = medalWidth / ASPECT_RATIO;  // Maintain 9:16 aspect ratio
+
+                ArrayList<Player> playerList = server.getGameManager().getAllPlayers();
+                Collections.sort(playerList, new PlayerComparator());
+                ArrayList<String> nickPodium = new ArrayList<>();
+                for(int i=0;i<playerList.size();i++){
+                    nickPodium.add(playerList.get(i).getNickname());
+                }
+                for(int i=0;i<=4-playerList.size();i++){
+                    nickPodium.add("");
+                }
+
+                StackPane goldMedalPane = createMedalPane("goldMedal.png", nickPodium.get(0), medalWidth, medalHeight);
+                StackPane silverMedalPane = createMedalPane("silverMedal.png", nickPodium.get(1), medalWidth, medalHeight);
+                StackPane bronzeMedalPane = createMedalPane("bronzeMedal.png", nickPodium.get(2), medalWidth, medalHeight);
+                StackPane woodMedalPane = createMedalPane("ironMedal.png", nickPodium.get(3), medalWidth, medalHeight);
+
+                // Creating an HBox to hold the medal StackPanes horizontally
+                HBox hbox = new HBox(20);
+                hbox.getChildren().addAll(
+                        goldMedalPane,
+                        silverMedalPane,
+                        bronzeMedalPane,
+                        woodMedalPane
+                );
+                hbox.setPadding(new Insets(20));
+
+                // Creating a generic background
+                BackgroundImage backgroundImage = new BackgroundImage(
+                        new Image("tableTop.jpg", screenWidth, screenHeight, false, true),
+                        BackgroundRepeat.REPEAT, BackgroundRepeat.REPEAT,
+                        BackgroundPosition.DEFAULT, BackgroundSize.DEFAULT);
+                Background background = new Background(backgroundImage);
+                hbox.setBackground(background);
+                hbox.setAlignment(Pos.CENTER);
+                // Setting up the scene
+                Scene scene = new Scene(hbox, screenWidth, screenHeight);
+
+                // Setting up the stage
+                stage.setTitle("Results Screen");
+                stage.setScene(scene);
+                stage.setFullScreen(true);
+                stage.show();
+            }
+
+        private class PlayerComparator implements Comparator<Player> {
+            @Override
+            public int compare(Player p1, Player p2) {
+                return p2.getScore().compareTo(p1.getScore());
+            }
+        }
+
+        private StackPane createMedalPane(String imageName, String playerName, double width, double height) {
+            ImageView medalImage = new ImageView(new Image(imageName));
+            medalImage.setFitWidth(width);
+            medalImage.setFitHeight(height);
+
+            Label label = new Label(playerName);
+            label.setStyle("-fx-font-size: 25px; -fx-text-fill: black;");
+
+            // Calculate the percentage of image height corresponding to 50 pixels
+            double percentage = -(115 / height) * 100.0;
+            // Set translateY to a percentage of the image height
+            label.setTranslateY(-(percentage / 100.0) * height);
+
+            StackPane stackPane = new StackPane();
+            stackPane.getChildren().addAll(medalImage, label);
+
+            return stackPane;
+        }
+
+
+
+
+
+
+
+
+
     }
 
 
