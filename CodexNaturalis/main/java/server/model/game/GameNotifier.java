@@ -92,9 +92,9 @@ private  boolean checkCrashedPlayers(Player p) throws RemoteException, Interrupt
     for (Player player : players) {
         if(player.isCrashed())crashedPlayers++;
     }
-    if (crashedPlayers != players.size()-1 || crashedPlayers==0) return false;
+    if (crashedPlayers < players.size()-1 || crashedPlayers==0) return false;
 
-    else {
+    else if((crashedPlayers == players.size()-1)){
         p.getClient().send("\nYOU ARE THE LAST PLAYER CONNECTED, YOU WILL BE DECLARED WINNER IN A MINUTE");
         long startTime = System.currentTimeMillis();
 
@@ -114,9 +114,27 @@ private  boolean checkCrashedPlayers(Player p) throws RemoteException, Interrupt
         p.getClient().send("\nYOU WON a tavolino");
         return true;
 
-    }
+    }else if (crashedPlayers==players.size()){
 
+        long startTime = System.currentTimeMillis();
+        while(System.currentTimeMillis() - startTime < 15000){
+            crashedPlayers = 0;
+            ArrayList<Player> pp = game.getPlayers();
+            for (Player player : pp) {
+                if(player.isCrashed())crashedPlayers++;
+            }
+            if (crashedPlayers != pp.size() || crashedPlayers==0){
+                return false;
+            }
+            Thread.sleep(2000);
+        }
+        this.finalScreen();
+        return true;
+
+    }
+    return false;
 }
+
 
 public int numberOfCrashedPlayers(){
     ArrayList<Player> players = game.getPlayers();

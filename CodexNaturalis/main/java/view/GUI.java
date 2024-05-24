@@ -8,6 +8,7 @@ import javafx.geometry.Rectangle2D;
 import javafx.scene.Cursor;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.effect.DropShadow;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.Dragboard;
 import javafx.scene.input.TransferMode;
@@ -73,7 +74,7 @@ public class GUI extends Application {
         TextArea chatArea1 = new TextArea();
         TextArea sysChatArea = new TextArea();
         TextArea sysChatArea1 = new TextArea();
-        
+
 
 
     static {
@@ -196,9 +197,11 @@ public class GUI extends Application {
                 EventHandler<ActionEvent> startButtonHandler = event -> {
                     System.out.println("Button start clicked!");
                     try {
+                        startButton.setDisable(true);
                         server.startGame(nickname);
                     } catch (RemoteException | NotTheHostException | NotEnoughPlayersException |
                              NoPlayersInitializedException | NullPointerException e) {
+                        startButton.setDisable(false);
                         System.out.println(e.getMessage());
                         e.printStackTrace();
                     }
@@ -410,17 +413,20 @@ public class GUI extends Application {
             drawGridPane(grid,playerHand,nickname);
 
 
-            topResource = new AtomicReference<>(getDeckTop("resource", nickname));
-            topGold = new AtomicReference<>(getDeckTop("gold", nickname));
-            gold = new HBox(topGold.get(), goldLine);
-            resource = new HBox(topResource.get(), resourceLine);
+            topResource = new AtomicReference<>();
+            topGold = new AtomicReference<>();
+            gold = new HBox(goldLine);
+            resource = new HBox(resourceLine);
+
+            topResource.set(getDeckTop("resource", nickname, gold, resource, playerHand,resourceLine, goldLine));
+            topGold.set(getDeckTop("gold", nickname, gold, resource, playerHand,resourceLine, goldLine));
+            drawCommonCards(gold, resource, topGold, topResource, resourceLine, goldLine,nickname, playerHand);
             goldLine.setSpacing(50);
             resourceLine.setSpacing(50);
             gold.setSpacing(50);
             resource.setSpacing(50);
 
 
-            setTopBehav(gold, resource, topResource, topGold, playerHand, resourceLine, goldLine, nickname);
 
 
 
@@ -466,10 +472,10 @@ public class GUI extends Application {
             stage.show();
 
         }
-        
-        
-        
-        
+
+
+
+
         private void drawGridPane( GridPane grid, HBox playerHand, String nickname) throws RemoteException {
             grid.getChildren().clear();
             PlayableGrid playableGrid = server.getGameManager().findPlayerByNickname(nickname).getPlayerArea().getGridOfCards();
@@ -635,45 +641,12 @@ public class GUI extends Application {
 
 
 
-        public void setTopBehav(HBox gold,HBox resource,AtomicReference<ImageView> topResource, AtomicReference<ImageView> topGold, HBox playerHand, HBox resourceLine,HBox goldLine,String nickname){
-            topResource.get().setOnMouseClicked(mouseEvent->{
-                try {
-                    if (!client.isTurnFlag())  sendSystemMessage("It is not your turn.", sysChatArea, nickname);
-                    else if (!client.isDrawFlag()) sendSystemMessage("\"Place a card before drawing\"", sysChatArea, nickname);
-                    else {
-                        gameController.drawDeckCard("resource", nickname);
-                        topResource.set(getDeckTop("resource", nickname));
-                        playerHand.getChildren().clear();
-                        drawHand(playerHand, nickname);
-                        resource.getChildren().clear();
-                        resource.getChildren().addAll(topResource.get(), resourceLine);
-                    }
-                } catch (RemoteException | PlayerUndefinedException | InterruptedException | DeckIsFinishedException e) {
-                    throw new RuntimeException(e);
-                }
-            });
 
-            topGold.get().setOnMouseClicked(mouseEvent -> {
-                try {
-                    if (!client.isTurnFlag())sendSystemMessage("It is not your turn.", sysChatArea, nickname);
-                    else if (!client.isDrawFlag()) sendSystemMessage("Place a card before drawing", sysChatArea, nickname);
-                    else {
-                        gameController.drawDeckCard("gold", nickname);
-                        topGold.set(getDeckTop("gold", nickname));
-                        playerHand.getChildren().clear();
-                        drawHand(playerHand, nickname);
-                        gold.getChildren().clear();
-                        gold.getChildren().addAll(topGold.get(), goldLine);
-                    }
-                } catch (RemoteException | PlayerUndefinedException | InterruptedException | DeckIsFinishedException e) {
-                    throw new RuntimeException(e);
-                }
-            });
-        }
 
         public void addCardToPane(Pane pane, PlayableCard droppedCard) {
             int cardId = droppedCard.getPlayingCard().getId();
             int[] numCardPlaced = new int[]{droppedCard.getOrderOfPlacing()};
+
 
             String cardImagePath = "";
 
@@ -712,11 +685,7 @@ public class GUI extends Application {
             pane.setViewOrder(-numCardPlaced[0]);
         }
 
-
-
-
-
-        public ImageView getDeckTop(String deckType, String nickname) throws RemoteException {
+        public ImageView getDeckTop(String deckType, String nickname, HBox gold,HBox resource, HBox playerHand, HBox resourceLine,HBox goldLine) throws RemoteException {
             ImageView imageView;
 
             Image image = null;
@@ -746,17 +715,62 @@ public class GUI extends Application {
             imageView = new ImageView(image);
             imageView.setFitWidth(200);
             imageView.setFitHeight(133);
-            ImageView finalImageView = imageView;
-            finalImageView.setOnMouseEntered(mouseEvent -> {
-                finalImageView.setCursor(Cursor.HAND);
+            final ImageView[] finalImageView = {imageView};
+            finalImageView[0].setOnMouseEntered(mouseEvent -> {
+                finalImageView[0].setCursor(Cursor.HAND);
+
             });
-            return finalImageView;
+
+            DropShadow borderGlow = new DropShadow();
+            borderGlow.setColor(javafx.scene.paint.Color.WHITE);
+            borderGlow.setWidth(20);
+            borderGlow.setHeight(20);
+
+            // Change opacity and add border on mouse hover
+            finalImageView[0].setOnMouseEntered(event -> {
+                finalImageView[0].setCursor(Cursor.HAND);
+                finalImageView[0].setOpacity(0.8); // Set desired hover opacity
+                finalImageView[0].setEffect(borderGlow); // Apply white border
+            });
+
+            finalImageView[0].setOnMouseExited(event -> {
+                finalImageView[0].setOpacity(1.0); // Reset opacity
+                finalImageView[0].setEffect(null); // Remove border
+            });
+            finalImageView[0].setOnMouseClicked(mouseEvent->{
+                try {
+                    if (!client.isTurnFlag())  sendSystemMessage("It is not your turn.", sysChatArea, nickname);
+                    else if (!client.isDrawFlag()) sendSystemMessage("\"Place a card before drawing\"", sysChatArea, nickname);
+                    else {
+                        if(deckType=="resource"){
+                            gameController.drawDeckCard("resource", nickname);
+                            finalImageView[0] = getDeckTop("resource", nickname, gold, resource, playerHand, resourceLine, goldLine);
+                            playerHand.getChildren().clear();
+                            drawHand(playerHand, nickname);
+                            resource.getChildren().clear();
+                            resource.getChildren().addAll(finalImageView[0], resourceLine);
+                        }else{
+                            gameController.drawDeckCard("gold", nickname);
+                            finalImageView[0] = getDeckTop("gold", nickname, gold, resource, playerHand, resourceLine, goldLine);
+                            playerHand.getChildren().clear();
+                            drawHand(playerHand, nickname);
+                            gold.getChildren().clear();
+                            gold.getChildren().addAll(finalImageView[0], resourceLine);
+                        }
+                    }
+                } catch (RemoteException | PlayerUndefinedException | InterruptedException | DeckIsFinishedException e) {
+                    throw new RuntimeException(e);
+                }
+            });
+
+            return finalImageView[0];
         }
 
 
         public void drawCommonCards(HBox gold,HBox resource,AtomicReference<ImageView> topGold, AtomicReference<ImageView> topResource,HBox resourceLine, HBox goldLine, String nickname, HBox playerHand) throws RemoteException {
             ArrayList<GoldCard> commonGolds = server.getGameManager().findGameById(server.getGameIdFromNickname(nickname)).getCommonArea().getCommonGoldCardsAsList();
             ArrayList<ResourceCard> commonResources = server.getGameManager().findGameById(server.getGameIdFromNickname(nickname)).getCommonArea().getCommonResourceCardsAsList();
+
 
             for(GoldCard goldCard : commonGolds){
                 int cardId = goldCard.getId();
@@ -784,11 +798,13 @@ public class GUI extends Application {
                         if (!client.isTurnFlag()) sendSystemMessage("It is not your turn.", sysChatArea, nickname);
                         else if (!client.isDrawFlag()) sendSystemMessage("Place a card before drawing", sysChatArea, nickname);
                         else {
-                            gameController.drawCommonCard("Gold", commonGolds.indexOf(goldCard), nickname);
-                            goldLine.getChildren().remove(card);
+                            gameController.drawCommonCard("gold", commonGolds.indexOf(goldCard), nickname);
                             goldLine.getChildren().clear();
-                            topGold.set(getDeckTop("gold", nickname));
-                            setTopBehav(gold, resource, topResource, topGold, playerHand, resourceLine, goldLine, nickname);
+                            topGold.set(getDeckTop("gold", nickname, gold, resource, playerHand,resourceLine, goldLine));
+
+
+                            goldLine.getChildren().clear();
+
                             gold.getChildren().clear();
                             gold.getChildren().addAll(topGold.get(), goldLine);
 
@@ -830,13 +846,14 @@ public class GUI extends Application {
                         else if (!client.isDrawFlag()) sendSystemMessage("Place a card before drawing", sysChatArea, nickname);
                         else {
                             gameController.drawCommonCard("Resource", commonResources.indexOf(resourceCard), nickname);
-                            topResource.set(getDeckTop("resource", nickname));
-                            setTopBehav(gold, resource, topResource, topGold, playerHand, resourceLine, goldLine, nickname);
-                            resourceLine.getChildren().remove(card);
+                            topResource.set(getDeckTop("resource", nickname, gold, resource, playerHand,resourceLine, goldLine));
+
+
                             resourceLine.getChildren().clear();
+
                             resource.getChildren().clear();
                             resource.getChildren().addAll(topResource.get(),resourceLine);
-                            playerHand.getChildren().clear();
+
                             drawHand(playerHand, nickname);
                             drawCommonCards(gold,resource,topGold,topResource,resourceLine, goldLine, nickname, playerHand);
                         }
@@ -887,17 +904,28 @@ public class GUI extends Application {
         }
 
         public void drawHand(HBox playerHand, String nickname) throws RemoteException {
+            playerHand.getChildren().clear();
             ArrayList<Object> hand = server.getGameManager().findPlayerByNickname(nickname).getObjectHand().getCardsAsList();
             for(Object rc: hand){
                 // replace with your image file path
                 int cardId = ((PlayableCard)rc).getPlayingCard().getId();
                 String cardImagePath = "";
-                if(cardId<10){
-                    cardImagePath = "file:main/resources/Cards/Fronts/00"+cardId+".png";
-                }else if(cardId<100){
-                    cardImagePath = "file:main/resources/Cards/Fronts/0"+cardId+".png";
-                }else {
-                    cardImagePath = "file:main/resources/Cards/Fronts/"+cardId+".png";
+                if(!((PlayableCard) rc).getPlayingCard().isSide()){
+                    if(cardId<10){
+                        cardImagePath = "file:main/resources/Cards/Fronts/00"+cardId+".png";
+                    }else if(cardId<100){
+                        cardImagePath = "file:main/resources/Cards/Fronts/0"+cardId+".png";
+                    }else {
+                        cardImagePath = "file:main/resources/Cards/Fronts/"+cardId+".png";
+                    }
+                }else{
+                    if(cardId<10){
+                        cardImagePath = "file:main/resources/Cards/Backs/00"+cardId+".png";
+                    }else if(cardId<100){
+                        cardImagePath = "file:main/resources/Cards/Backs/0"+cardId+".png";
+                    }else {
+                        cardImagePath = "file:main/resources/Cards/Backs/"+cardId+".png";
+                    }
                 }
                 Image cardImage = new Image(cardImagePath,200,133,false,false);
                 CardView card = new CardView ((PlayableCard)rc, new ImageView(cardImage));
@@ -909,6 +937,15 @@ public class GUI extends Application {
                     card.setCursor(Cursor.HAND);
                 });
 
+
+                card.setOnMouseClicked(mouseEvent -> {
+                    try {
+                        ((PlayableCard) rc).getPlayingCard().setSide(!((PlayableCard) rc).getPlayingCard().isSide());
+                        drawHand(playerHand,nickname);
+                    } catch (RemoteException e) {
+                        throw new RuntimeException(e);
+                    }
+                });
 
                 card.setOnDragDetected(event -> {
                     String serializedCard = new Gson().toJson((PlayableCard)rc);
@@ -1066,7 +1103,7 @@ public class GUI extends Application {
                 String nickname = nameTextField.getText();
                 System.out.println("Logged in with nickname: " + nickname);
                 try {
-
+                    loginButton.setDisable(true);
                     Stage lobbyStage = new Stage();
                     lobbyStage.setTitle("Lobby");
                     Lobby lobby = new Lobby(lobbyStage, nickname);
