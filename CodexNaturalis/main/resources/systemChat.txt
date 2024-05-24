@@ -35,3 +35,65 @@
 [Server]: "Place a card before drawing"
 [Server]: Place a card before drawing
 [Server]: Place a card before drawing
+[Server]: Place a card before drawing
+[Server]: Place a card before drawing
+[Server]: Place a card before drawing
+[Server]: Place a card before drawing
+[Server]: "Place a card before drawing"
+[Server]: "Place a card before drawing"
+[Server]: "Place a card before drawing"
+[Server]: "Place a card before drawing"
+[Server]: "Place a card before drawing"
+[Server]: "Place a card before drawing"
+[Server]: It is not your turn.
+[Server]: "Place a card before drawing"
+[Server]: "Place a card before drawing"
+[Server]: You already placed a card this turn.
+[Server]: It is not your turn.
+[Server]: It is not your turn.
+[Server]: You already placed a card this turn.
+[Server]: You already placed a card this turn.
+[Server]: You already placed a card this turn.
+[Server]: You already placed a card this turn.
+[Server]: You already placed a card this turn.
+[Server]: It is not your turn.
+[Server]: It is not your turn.
+[Server]: It is not your turn.
+[Server]: It is not your turn.
+[Server]: It is not your turn.
+[Server]: It is not your turn.
+[Server]: It is not your turn.
+[Server]: You already placed a card this turn.
+[Server]: You already placed a card this turn.
+[Server]: You already placed a card this turn.
+[Server]: You already placed a card this turn.
+[Server]: "Place a card before drawing"
+[Server]: It is not your turn.
+[Server]: It is not your turn.
+[Server]: It is not your turn.
+[Server]: It is not your turn.
+[Server]: It is not your turn.
+[Server]: "Place a card before drawing"
+[Server]: You already placed a card this turn.
+[Server]: You already placed a card this turn.
+[Server]: You already placed a card this turn.
+[Server]: You already placed a card this turn.
+[Server]: You already placed a card this turn.
+[Server]: "Place a card before drawing"
+[Server]: "Place a card before drawing"
+[Server]: "Place a card before drawing"
+[Server]: "Place a card before drawing"
+[Server]: Place a card before drawing
+[Server]: It is not your turn.
+[Server]: You already placed a card this turn.
+[Server]: You already placed a card this turn.
+[Server]: Not enough resources to place gold card.
+[Server]: Not enough resources to place gold card.
+[Server]: Not enough resources to place gold card.
+[Server]: You already placed a card this turn.
+[Server]: You already placed a card this turn.
+[Server]: You already placed a card this turn.
+[Server]: Place a card before drawing
+[Server]: Place a card before drawing
+[Server]: You already placed a card this turn.
+[Server]: You already placed a card this turn.

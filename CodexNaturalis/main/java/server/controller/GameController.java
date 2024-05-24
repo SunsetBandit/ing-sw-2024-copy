@@ -146,7 +146,7 @@ public class GameController extends UnicastRemoteObject implements GameControlle
 
     }
 
-    public void addObjectivesPoints(Player player) throws RemoteException {
+    private void addObjectivesPoints(Player player) throws RemoteException {
         int points=0;
         points += player.verifyObjectiveCard(player.getSecretObjective());
         points +=  player.verifyObjectiveCard(player.getCommonArea().getCommonObjectiveCardsAsList().get(0));
@@ -154,6 +154,13 @@ public class GameController extends UnicastRemoteObject implements GameControlle
 
         player.getClient().send("You got "+ points +" points from objective cards");
 
+    }
+
+    public void flipCard(String nickname, int cardId) throws RemoteException, PlayerUndefinedException {
+        Player player = game.getPlayerByNickname(nickname);
+        for (PlayableCard c:  player.getHandAsArrayList()) {
+            if (c.getPlayingCard().getId() == cardId) c.getPlayingCard().setSide(!c.getPlayingCard().isSide());
+        }
     }
 
 }

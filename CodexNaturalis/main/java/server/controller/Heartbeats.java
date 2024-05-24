@@ -15,6 +15,7 @@ public class Heartbeats implements Serializable {
     private transient final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
     private final long heartbeatInterval; // Intervallo di heartbeat in millisecondi
     private final long timeout; // Timeout per considerare un client disconnesso
+    private transient final Map<String, ScheduledFuture<?>> heartbeatTasks = new ConcurrentHashMap<>();
 
     public Heartbeats(GameManager gameManager, long heartbeatInterval, long timeout) {
         this.gameManager = gameManager;
@@ -25,7 +26,7 @@ public class Heartbeats implements Serializable {
     public void startHeartbeatMonitoring(String clientId) {
         try {
             lastHeartbeatMap.put(clientId, System.currentTimeMillis());
-            scheduler.scheduleWithFixedDelay(() -> {
+            ScheduledFuture<?> task = scheduler.scheduleWithFixedDelay(() -> {
                 //System.out.println("Client " + clientId + " controllo");
                 long lastHeartbeatTime = lastHeartbeatMap.getOrDefault(clientId, 0L);
                 if (System.currentTimeMillis() - lastHeartbeatTime > timeout) {
@@ -89,7 +90,7 @@ public class Heartbeats implements Serializable {
                                     gameManager.getCrashedPlayers().remove(gameManager.findPlayerByNickname(clientId));
                                     gameManager.getAllPlayers().remove(gameManager.findPlayerByNickname(clientId));
 
-                                    scheduler.shutdown();
+                                    stopHeartbeatMonitoring(clientId);
                                 } catch (GameAlreadyStartedException e) {
                                     throw new RuntimeException(e);
                                 } catch (RemoteException e) {
@@ -104,7 +105,7 @@ public class Heartbeats implements Serializable {
                                 gameManager.exitGame(gameManager.getSelectedGame(gameManager.findPlayerByNickname(clientId)), gameManager.findPlayerByNickname(clientId));
                                 gameManager.getCrashedPlayers().remove(gameManager.findPlayerByNickname(clientId));
                                 gameManager.getAllPlayers().remove(gameManager.findPlayerByNickname(clientId));
-                                scheduler.shutdown();
+                                stopHeartbeatMonitoring(clientId);
                             } catch (GameAlreadyStartedException e) {
                                 throw new RuntimeException(e);
                             } catch (RemoteException e) {
@@ -120,6 +121,7 @@ public class Heartbeats implements Serializable {
                     gameManager.findPlayerByNickname(clientId).setCrashed(false);
                 }
             }, heartbeatInterval, heartbeatInterval, TimeUnit.MILLISECONDS);
+            heartbeatTasks.put(clientId, task);
         }catch(Exception e){
             e.printStackTrace();
         }
@@ -127,6 +129,14 @@ public class Heartbeats implements Serializable {
 
     public void clientHeartbeat(String clientId) {
         lastHeartbeatMap.put(clientId, System.currentTimeMillis());
+    }
+
+    public void stopHeartbeatMonitoring(String clientId) {
+        ScheduledFuture<?> task = heartbeatTasks.get(clientId);
+        if (task != null) {
+            task.cancel(true); // Set to true if you want to interrupt the running task
+            heartbeatTasks.remove(clientId);
+        }
     }
 
 
