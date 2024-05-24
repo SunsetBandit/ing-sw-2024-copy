@@ -53,13 +53,19 @@ public class GameNotifier implements Serializable {
             Player player = players.get(currentPlayer);
             //if current player is crashed skips turn.
             if (player.getGameState()== Player.GameState.ENDED)return;
+
+
+
             if (player.isCrashed()) {
                 currentPlayer++;
+                if (checkCrashedPlayers(player, true)) return;
                 Thread.sleep(2000);
                 this.Turn();
                 return;
             }
-            if (checkCrashedPlayers(player)) return;
+
+            if (checkCrashedPlayers(player, false)) return;
+
 
             player.getClient().drawPlayingScreen(player, game);
             if (player.getHandAsArrayList().size() < 3){
@@ -86,7 +92,7 @@ public class GameNotifier implements Serializable {
 
     }
 
-private  boolean checkCrashedPlayers(Player p) throws RemoteException, InterruptedException {
+private  boolean checkCrashedPlayers(Player p, boolean crashed ) throws RemoteException, InterruptedException {
     ArrayList<Player> players = game.getPlayers();
     int crashedPlayers = 0;
     for (Player player : players) {
@@ -94,7 +100,7 @@ private  boolean checkCrashedPlayers(Player p) throws RemoteException, Interrupt
     }
     if (crashedPlayers < players.size()-1 || crashedPlayers==0) return false;
 
-    else if((crashedPlayers == players.size()-1)){
+    else if((crashedPlayers == players.size()-1 && !crashed)){
         p.getClient().send("\nYOU ARE THE LAST PLAYER CONNECTED, YOU WILL BE DECLARED WINNER IN A MINUTE");
         long startTime = System.currentTimeMillis();
 
@@ -115,9 +121,11 @@ private  boolean checkCrashedPlayers(Player p) throws RemoteException, Interrupt
         return true;
 
     }else if (crashedPlayers==players.size()){
+        System.out.println("tutti i giocatori sono disconnessi, fra 15 chiudo il gioco"+ System.currentTimeMillis());
 
         long startTime = System.currentTimeMillis();
         while(System.currentTimeMillis() - startTime < 15000){
+
             crashedPlayers = 0;
             ArrayList<Player> pp = game.getPlayers();
             for (Player player : pp) {
@@ -181,6 +189,7 @@ public void endOfTheGame(String s) throws RemoteException, InterruptedException 
         }
 
    public void finalScreen()  {
+       System.out.println("chiudo il gioco"+ System.currentTimeMillis());
        ArrayList<Player> players = game.getPlayers();
        for (Player player: players) {
            try{
