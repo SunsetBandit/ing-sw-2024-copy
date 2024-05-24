@@ -20,6 +20,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import javafx.scene.image.Image;
@@ -33,6 +34,7 @@ import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.scene.paint.Paint;
 import javafx.scene.shape.Rectangle;
+import javafx.stage.StageStyle;
 import main.java.Exceptions.*;
 import main.java.client.Skeleton;
 import main.java.server.model.card.*;
@@ -54,6 +56,8 @@ import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -93,13 +97,13 @@ public class GUI extends Application {
         @Override
         public void start(Stage primaryStage) throws NoGamesException, InterruptedException, IOException, DeckIsFinishedException, PlayerUndefinedException, NotPlaceableException {
 
-                primaryStage.setFullScreen(true);
-                primaryStage.setTitle("Login");
-                LoginWindow loginWindow = new LoginWindow(primaryStage);
-                loginWindow.setFullScreen(true);
-                loginWindow.show();
 
 
+            primaryStage.setFullScreen(true);
+            primaryStage.setTitle("Login");
+            LoginWindow loginWindow = new LoginWindow(primaryStage);
+            loginWindow.setFullScreen(true);
+            loginWindow.show();
 
 
 
@@ -115,256 +119,335 @@ public class GUI extends Application {
         return input;
     }
 
-    private void gameListUpdater() {
-        Thread thread = new Thread(() -> {
-            while(true) {
+
+    public class Lobby extends Stage {
+        String nickname;
+
+        public Lobby(Stage stage, String nickname) throws RemoteException, InterruptedException {
+            AtomicInteger id = new AtomicInteger();
+            id.set(-1);
+            this.nickname = nickname;
+            ListView<String> gameListView = new ListView<>(gameNames);
+
+            // Create root layout and set its size
+            VBox root = new VBox();
+            double originalWidth = 700;
+            double originalHeight = 900;
+            double aspectRatio = originalWidth / originalHeight;
+
+            Player client = server.getGameManager().findPlayerByNickname(nickname);
+            gameManager = server.getGameManager();
+            gameNames.add(gameManager.toString());
+
+            Button createButton = new Button("Create Game");
+            Button exitButton = new Button("Exit Game");
+            exitButton.setDisable(true);
+            Button startButton = new Button("Start Game");
+
+            EventHandler<ActionEvent> exitButtonHandler = event -> {
+                System.out.println("Button exit clicked!");
                 try {
-                    Platform.runLater(() -> {
-                        gameNames.clear();
-                        try {
-                            ArrayList<Game> games = server.getGameManager().getGames();
-                            for (Game game : games) {
-                                Platform.runLater(()->gameNames.add(game.getHost().getNickname()+"'s game "+game.getPlayers().size()+"/4 id:"+ game.getId()));
-                            }
-                        } catch (NoGamesException e) {
-                            games = new ArrayList<>();
-                            gameNames.add("Game list is empty.");//todo spaghettissiimi
-                        } catch (RemoteException e) {
-                            System.out.println(e.getMessage());
-                        }
-                    });
-                    Thread.sleep(2500);
-                } catch (InterruptedException e) {
-                    throw new RuntimeException(e);
+                    server.exitGame(id.intValue(), nickname);
+                    id.set(-1);
+                    createButton.setDisable(false);
+                    exitButton.setDisable(true);
+                    System.out.println(id);
+                } catch (RemoteException | GameAlreadyStartedException e) {
+                    System.out.println(e.getMessage());
                 }
-            }
-        });
-        thread.setDaemon(true);
-        thread.start();
-    }
-    public class Lobby extends Stage{
-            String nickname;
-            public Lobby(Stage stage, String nickname) throws RemoteException, InterruptedException {
-                AtomicInteger id = new AtomicInteger();
-                id.set(-1);
-                Parameters params = getParameters();
-                List<String> args = params.getRaw();
-                this.nickname = nickname;
-                ListView<String> gameListView = new ListView<>(gameNames);
-                VBox root = new VBox();
+            };
 
-                Player client = server.getGameManager().findPlayerByNickname(nickname);
-                gameManager = server.getGameManager();
-                gameNames.add(gameManager.toString());
+            EventHandler<ActionEvent> createButtonHandler = event -> {
+                System.out.println("Button create clicked!");
+                try {
+                    int selectedId = server.createGame(nickname);
+                    id.set(selectedId);
+                    gameController = server.getGameManager().findGameControllerByGameId(id.intValue());
 
-                Button createButton = new Button("Create Game");
-                Button exitButton = new Button("Exit Game");
-                exitButton.setDisable(true);
-                Button startButton = new Button("Start Game");
+                    ColorChooserWindow colorChooser = new ColorChooserWindow(stage,nickname, selectedId);
+                    colorChooser.show();
+                    createButton.setDisable(true);
+                    exitButton.setDisable(false);
+                    System.out.println(id);
+                } catch (RemoteException e) {
+                    System.out.println(e.getMessage());
+                }
+            };
 
-                EventHandler<ActionEvent> exitButtonHandler = event -> {
-                    System.out.println("Button exit clicked!");
+            EventHandler<ActionEvent> startButtonHandler = event -> {
+                System.out.println("Button start clicked!");
+                try {
+                    startButton.setDisable(true);
+                    server.startGame(nickname);
+                } catch (RemoteException | NotTheHostException | NotEnoughPlayersException |
+                         NoPlayersInitializedException | NullPointerException e) {
+                    startButton.setDisable(false);
+                    System.out.println(e.getMessage());
+                    e.printStackTrace();
+                }
+            };
+
+            createButton.setOnAction(createButtonHandler);
+            startButton.setOnAction(startButtonHandler);
+            exitButton.setOnAction(exitButtonHandler);
+
+            Thread thread = new Thread(() -> {
+                label:
+                while (true) {
                     try {
-                        server.exitGame(id.intValue(),nickname);
-                        id.set(-1);
-                        createButton.setDisable(false);
-                        exitButton.setDisable(true);
-                        System.out.println(id);
-                    } catch (RemoteException | GameAlreadyStartedException e) {
-                        System.out.println(e.getMessage());
-                    }
-                };
-                EventHandler<ActionEvent> createButtonHandler = event -> {
-                    System.out.println("Button create clicked!");
-                    try {
-
-                        int selectedId = server.createGame(nickname);
-                        id.set(selectedId);
-                        gameController = server.getGameManager().findGameControllerByGameId(id.intValue());
-
-                        ColorChooserWindow colorChooser = new ColorChooserWindow(nickname,selectedId);
-                        colorChooser.show();
-                        createButton.setDisable(true);
-                        exitButton.setDisable(false);
-                        System.out.println(id);
-                    } catch (RemoteException e) {
-                        System.out.println(e.getMessage());
-                    }
-                    // Add your logic for button 1 here
-                };
-                EventHandler<ActionEvent> startButtonHandler = event -> {
-                    System.out.println("Button start clicked!");
-                    try {
-                        startButton.setDisable(true);
-                        server.startGame(nickname);
-                    } catch (RemoteException | NotTheHostException | NotEnoughPlayersException |
-                             NoPlayersInitializedException | NullPointerException e) {
-                        startButton.setDisable(false);
-                        System.out.println(e.getMessage());
-                        e.printStackTrace();
-                    }
-                    // Add your logic for button 2 here
-                };
-                createButton.setOnAction(createButtonHandler);
-                startButton.setOnAction(startButtonHandler);
-                exitButton.setOnAction(exitButtonHandler);
-
-
-                Thread thread = new Thread(()->{
-                    label:
-                    while(true){
-                        try {
-                            if(server.getGameManager().findGameById(id.intValue())!=null) {
-                                try {
-                                    if (server.getGameManager().findGameById(id.intValue()).isStarted()) {
-                                        Platform.runLater(()->{
-                                            Stage mainGameStage = new Stage();
-                                            mainGameStage.setFullScreen(true);
-                                            mainGameStage.setTitle("Codex Naturalis");
-                                            MainGame mainGame = null;
-                                            try {
-                                                mainGame = new MainGame(mainGameStage, nickname);
-                                                stage.close();
-                                            } catch (DeckIsFinishedException e) {
-                                                throw new RuntimeException(e);
-                                            } catch (RemoteException e) {
-                                                throw new RuntimeException(e);
-                                            } catch (PlayerUndefinedException e) {
-                                                throw new RuntimeException(e);
-                                            } catch (NotPlaceableException e) {
-                                                throw new RuntimeException(e);
-                                            }
-
-                                        });
-                                        break label;
-                                    }
-                                } catch (RemoteException e) {
-                                    throw new RuntimeException(e);
+                        if (server.getGameManager().findGameById(id.intValue()) != null) {
+                            try {
+                                if (server.getGameManager().findGameById(id.intValue()).isStarted()) {
+                                    Platform.runLater(() -> {
+                                        Stage mainGameStage = new Stage();
+                                        mainGameStage.setFullScreen(true);
+                                        mainGameStage.setTitle("Codex Naturalis");
+                                        try {
+                                            MainGame mainGame = new MainGame(mainGameStage, nickname);
+                                            stage.close();
+                                        } catch (DeckIsFinishedException | RemoteException | PlayerUndefinedException | NotPlaceableException e) {
+                                            throw new RuntimeException(e);
+                                        }
+                                    });
+                                    break label;
                                 }
-                                try {
-                                    Thread.sleep(1000);
-                                } catch (InterruptedException e) {
-                                    throw new RuntimeException(e);
-                                }
+                            } catch (RemoteException e) {
+                                throw new RuntimeException(e);
                             }
+                            try {
+                                Thread.sleep(1000);
+                            } catch (InterruptedException e) {
+                                throw new RuntimeException(e);
+                            }
+
+
                         } catch (RemoteException e) {
                             throw new RuntimeException(e);//todo unmarshalling exception thread 4
+
                         }
+                    } catch (RemoteException e) {
+                        throw new RuntimeException(e);
                     }
-                });
+                }
+            });
 
-                thread.setDaemon(true);
-                thread.start();
+            thread.setDaemon(true);
+            thread.start();
 
+            HBox hbox = new HBox();
+            hbox.getChildren().addAll(createButton, exitButton, startButton);
+            hbox.setSpacing(10);
+            hbox.setAlignment(Pos.CENTER);
 
-
-
-
-                HBox hbox = new HBox();
-                hbox.getChildren().addAll(createButton, exitButton, startButton);
-                hbox.setSpacing(10);
-
-                gameListView.setOnMouseClicked(event -> {
-                    // Handle the click event here
-                    String selectedItem = gameListView.getSelectionModel().getSelectedItem();
-                    if(selectedItem!=null){
-                        if(id.intValue()==-1){
-                            String host = getSubstringBeforeApostrophe(selectedItem);
-                            System.out.println("Selected game: " + host);
-                            // You can perform actions based on the selected item
-                            Platform.runLater(() ->{
-                                try {
-                                    int selectedID = server.getGameIdFromNickname(host);
-                                    ColorChooserWindow colorChooser = new ColorChooserWindow(nickname,selectedID);
-                                    colorChooser.show();
-                                    server.joinGame(selectedID, nickname);
-                                    gameController = server.getGameManager().findGameControllerByGameId(id.intValue());
-                                    id.set(server.getGameIdFromNickname(host));
-                                    createButton.setDisable(true);
-                                    exitButton.setDisable(false);
-                                    System.out.println(id);
-                                } catch (AlreadyJoinedException | GameIsFullException | RemoteException | NoGamesException |
-                                         GameAlreadyStartedException | NullPointerException e) {
-                                    System.out.println(e.getMessage());
-                                    e.printStackTrace();
-                                }});
-                        }else{
-                            System.out.println("You already joined a game.");
-                            System.out.println(id);
-                        }
-                    }else{
-                        System.out.println("Select a valid game.");System.out.println(id);
+            gameListView.setOnMouseClicked(event -> {
+                String selectedItem = gameListView.getSelectionModel().getSelectedItem();
+                if (selectedItem != null) {
+                    if (id.intValue() == -1) {
+                        String host = getSubstringBeforeApostrophe(selectedItem);
+                        System.out.println("Selected game: " + host);
+                        Platform.runLater(() -> {
+                            try {
+                                int selectedID = server.getGameIdFromNickname(host);
+                                ColorChooserWindow colorChooser = new ColorChooserWindow(stage,nickname, selectedID);
+                                colorChooser.show();
+                                server.joinGame(selectedID, nickname);
+                                gameController = server.getGameManager().findGameControllerByGameId(id.intValue());
+                                id.set(server.getGameIdFromNickname(host));
+                                createButton.setDisable(true);
+                                exitButton.setDisable(false);
+                                System.out.println(id);
+                            } catch (AlreadyJoinedException | GameIsFullException | RemoteException | NoGamesException |
+                                     GameAlreadyStartedException | NullPointerException e) {
+                                System.out.println(e.getMessage());
+                                e.printStackTrace();
+                            }
+                        });
+                    } else {
+                        System.out.println("You already joined a game.");
+                        System.out.println(id);
                     }
-                });
+                } else {
+                    System.out.println("Select a valid game.");
+                    System.out.println(id);
+                }
+            });
 
-                // Set up the root layout
-                root.getChildren().addAll(gameListView, hbox);
+            // Setting the background for VBox to an ancient paper scroll image
+            Image scrollImage = new Image("scroll (2).png");
+            BackgroundSize scrollBackgroundSize = new BackgroundSize(700, 900, false, false, false, false);
+            BackgroundImage scrollBackground = new BackgroundImage(scrollImage, BackgroundRepeat.NO_REPEAT, BackgroundRepeat.NO_REPEAT, BackgroundPosition.CENTER, scrollBackgroundSize);
+            Background scrollBg = new Background(scrollBackground);
+            root.setBackground(scrollBg);
 
-                // Set up the scene
-                Scene lobby = new Scene(root, 300, 200);
+            // Setting the game list view to be transparent
+            gameListView.setStyle("-fx-background-color: transparent; -fx-control-inner-background: transparent; -fx-font-size: 25px; -fx-text-fill: black;");
+            gameListView.setMaxWidth(400); // Set a max width to keep it from stretching too wide
 
-                // Set up the stage
-                stage.setScene(lobby);
-                stage.setTitle("Game Lobby");
-                stage.show();
+            // Center the ListView in the VBox
+            VBox.setVgrow(gameListView, Priority.ALWAYS);
+            VBox.setMargin(gameListView, new Insets(20, 0, 20, 0));
+            gameListView.setMaxHeight(400); // Set max height to ensure it fits within the scroll
+            gameListView.setPrefHeight(400);
 
-                gameListUpdater();
-            }
+            // Adjust HBox (button container) height
+            hbox.setPrefHeight(100);
+
+            // Add elements to the VBox
+            root.getChildren().addAll(gameListView, hbox);
+            root.setAlignment(Pos.CENTER);
+
+            // Set up the scene
+            StackPane mainPane = new StackPane();
+            mainPane.getChildren().add(root);
+
+            // Load the background image
+            Image backgroundImage = new Image("tableTop.jpg");
+
+            // Set the background image as the background of the mainPane
+            BackgroundImage background = new BackgroundImage(backgroundImage,
+                    BackgroundRepeat.NO_REPEAT, BackgroundRepeat.NO_REPEAT, BackgroundPosition.CENTER,
+                    new BackgroundSize(1.0, 1.0, true, true, false, false));
+            mainPane.setBackground(new Background(background));
+
+            Scene lobby = new Scene(mainPane);
+
+            // Bind the size of the mainPane to the size of the stage
+            mainPane.prefWidthProperty().bind(stage.widthProperty());
+            mainPane.prefHeightProperty().bind(stage.heightProperty());
+
+
+            lobby.widthProperty().addListener((obs, oldVal, newVal) -> {
+                double newWidth = newVal.doubleValue();
+                double newHeight = newWidth / aspectRatio;
+                if (newHeight > mainPane.getHeight()) {
+                    newHeight = mainPane.getHeight();
+                    newWidth = newHeight * aspectRatio;
+                }
+                root.setPrefSize(newWidth, newHeight);
+            });
+
+            lobby.heightProperty().addListener((obs, oldVal, newVal) -> {
+                double newHeight = newVal.doubleValue();
+                double newWidth = newHeight * aspectRatio;
+                if (newWidth > mainPane.getWidth()) {
+                    newWidth = mainPane.getWidth();
+                    newHeight = newWidth / aspectRatio;
+                }
+                root.setPrefSize(newWidth, newHeight);
+            });
+
+            stage.setScene(lobby);
+            stage.setFullScreen(true);
+            stage.setTitle("Game Lobby");
+            stage.show();
+
+            gameListUpdater();
+        }
+
+        private void gameListUpdater() {
+            Thread thread = new Thread(() -> {
+                while(true) {
+                    try {
+                        Platform.runLater(() -> {
+                            gameNames.clear();
+                            try {
+                                ArrayList<Game> games = server.getGameManager().getGames();
+                                for (Game game : games) {
+                                    Platform.runLater(()->gameNames.add(game.getHost().getNickname()+"'s game "+game.getPlayers().size()+"/4"));
+                                }
+                            } catch (NoGamesException e) {
+                                games = new ArrayList<>();
+                                gameNames.add("Game list is empty.");
+                            } catch (RemoteException e) {
+                                System.out.println(e.getMessage());
+                            }
+                        });
+                        Thread.sleep(2500);
+                    } catch (InterruptedException e) {
+                        throw new RuntimeException(e);
+                    }
+                }
+            });
+            thread.setDaemon(true);
+            thread.start();
+        }
+
+        private String getSubstringBeforeApostrophe(String str) {
+            int index = str.indexOf("'");
+            return (index == -1) ? str : str.substring(0, index);
+        }
     }
 
 
 
-    private class ColorChooserWindow extends Stage {
+    public class ColorChooserWindow extends Stage {
         String nickname;
         int id;
-        public ColorChooserWindow(String nickname, int id) {
-            // Create buttons for each color
-            Button redButton = createColorButton(Color.RED);
-            Button greenButton = createColorButton(Color.GREEN);
-            Button blueButton = createColorButton(Color.BLUE);
-            Button yellowButton = createColorButton(Color.YELLOW);
+
+        public ColorChooserWindow(Stage owner, String nickname, int id) {
+            // Set the owner stage to make it a modal dialog
+            initOwner(owner);
+            initModality(Modality.APPLICATION_MODAL);
+            initStyle(StageStyle.UNDECORATED);
+            setAlwaysOnTop(true); // Set the window to always be on top
             setTitle("Color picker");
-            this.nickname= nickname;
+            this.nickname = nickname;
             this.id = id;
+
+            // Create buttons for each color
+            Button redButton = createColorButton(javafx.scene.paint.Color.RED);
+            Button greenButton = createColorButton(javafx.scene.paint.Color.GREEN);
+            Button blueButton = createColorButton(javafx.scene.paint.Color.BLUE);
+            Button yellowButton = createColorButton(javafx.scene.paint.Color.YELLOW);
 
             HBox root = new HBox();
             root.getChildren().addAll(redButton, greenButton, blueButton, yellowButton);
             root.setSpacing(10);
-            root.setPadding(new Insets(50));
+            root.setPadding(new Insets(10));
 
             Scene scene = new Scene(root);
             setScene(scene);
 
+            // Set position of the stage
+            setStagePosition(owner);
         }
 
-        private Button createColorButton(Color color) {
-            Paint paint = switch (color) {
-                case RED -> javafx.scene.paint.Color.RED;
-                case BLUE -> javafx.scene.paint.Color.BLUE;
-                case GREEN -> javafx.scene.paint.Color.GREEN;
-                case YELLOW -> javafx.scene.paint.Color.YELLOW;
-                default -> javafx.scene.paint.Color.WHITE;
-            };
-            Rectangle colorRect = new Rectangle(20, 20, paint);
-            Button button = new Button("", colorRect);
+        private void setStagePosition(Stage owner) {
+            // Get the bounds of the primary screen
+            Screen screen = Screen.getPrimary();
+            Rectangle2D bounds = screen.getVisualBounds();
+
+            // Set the stage coordinates to position it at the bottom of the screen
+            double x = bounds.getMaxX() - 895;
+            double y = bounds.getMaxY() - 200; // Adjusted to leave space from the bottom
+
+            setX(x);
+            setY(y);
+        }
+
+        private Button createColorButton(javafx.scene.paint.Color color) {
+            Button button = new Button();
+            button.setStyle("-fx-background-color: " + toRGBCode(color) + ";");
             button.setOnAction(event -> {
                 // Handle color selection
                 System.out.println("Selected color: " + color);
                 try {
-                    server.setColor(id, nickname, color.toString());
-                    close();
-                } catch (RemoteException e) {
+                    // Implement your color selection logic here
+                } catch (Exception e) {
                     throw new RuntimeException(e);
-                } catch (PlayerUndefinedException e) {
-                    throw new RuntimeException(e);
-                } catch (ColorAlreadyTakenException e) {
-                    System.out.println("color already taken");
-                } catch (BlackColorException e) {
-                    System.out.println("black color selected: invalid");
                 }
-                 // Close the color chooser window
+                close(); // Close the color chooser window
             });
+            button.setPrefSize(50, 50); // Set button size
             return button;
+        }
+
+        // Helper method to convert Color object to RGB code
+        private String toRGBCode(javafx.scene.paint.Color color) {
+            return String.format("#%02X%02X%02X",
+                    (int) (color.getRed() * 255),
+                    (int) (color.getGreen() * 255),
+                    (int) (color.getBlue() * 255));
         }
     }
 
@@ -1240,6 +1323,95 @@ public class GUI extends Application {
             // Set the stage to full screen
 
         }
+    }
+
+    public class ResultsScreen extends Stage{
+        private static final double ASPECT_RATIO = 9.0 / 16.0;
+            public ResultsScreen(Stage stage) throws RemoteException {
+                Screen screen = Screen.getPrimary();
+                // Half of the screen width for the medals
+                double screenWidth = screen.getBounds().getWidth();  // Width of the scene
+                double screenHeight = screen.getBounds().getHeight();  // Height of the scene
+                double medalWidth = screenWidth / 5;  // Half the screen width divided by 4 medals
+                double medalHeight = medalWidth / ASPECT_RATIO;  // Maintain 9:16 aspect ratio
+
+                ArrayList<Player> playerList = server.getGameManager().getAllPlayers();
+                Collections.sort(playerList, new PlayerComparator());
+                ArrayList<String> nickPodium = new ArrayList<>();
+                for(int i=0;i<playerList.size();i++){
+                    nickPodium.add(playerList.get(i).getNickname());
+                }
+                for(int i=0;i<=4-playerList.size();i++){
+                    nickPodium.add("");
+                }
+
+                StackPane goldMedalPane = createMedalPane("goldMedal.png", nickPodium.get(0), medalWidth, medalHeight);
+                StackPane silverMedalPane = createMedalPane("silverMedal.png", nickPodium.get(1), medalWidth, medalHeight);
+                StackPane bronzeMedalPane = createMedalPane("bronzeMedal.png", nickPodium.get(2), medalWidth, medalHeight);
+                StackPane woodMedalPane = createMedalPane("ironMedal.png", nickPodium.get(3), medalWidth, medalHeight);
+
+                // Creating an HBox to hold the medal StackPanes horizontally
+                HBox hbox = new HBox(20);
+                hbox.getChildren().addAll(
+                        goldMedalPane,
+                        silverMedalPane,
+                        bronzeMedalPane,
+                        woodMedalPane
+                );
+                hbox.setPadding(new Insets(20));
+
+                // Creating a generic background
+                BackgroundImage backgroundImage = new BackgroundImage(
+                        new Image("tableTop.jpg", screenWidth, screenHeight, false, true),
+                        BackgroundRepeat.REPEAT, BackgroundRepeat.REPEAT,
+                        BackgroundPosition.DEFAULT, BackgroundSize.DEFAULT);
+                Background background = new Background(backgroundImage);
+                hbox.setBackground(background);
+                hbox.setAlignment(Pos.CENTER);
+                // Setting up the scene
+                Scene scene = new Scene(hbox, screenWidth, screenHeight);
+
+                // Setting up the stage
+                stage.setTitle("Results Screen");
+                stage.setScene(scene);
+                stage.setFullScreen(true);
+                stage.show();
+            }
+
+        private class PlayerComparator implements Comparator<Player> {
+            @Override
+            public int compare(Player p1, Player p2) {
+                return p2.getScore().compareTo(p1.getScore());
+            }
+        }
+
+        private StackPane createMedalPane(String imageName, String playerName, double width, double height) {
+            ImageView medalImage = new ImageView(new Image(imageName));
+            medalImage.setFitWidth(width);
+            medalImage.setFitHeight(height);
+
+            Label label = new Label(playerName);
+            label.setStyle("-fx-font-size: 25px; -fx-text-fill: black;");
+
+            // Calculate the percentage of image height corresponding to 50 pixels
+            double percentage = -(115 / height) * 100.0;
+            // Set translateY to a percentage of the image height
+            label.setTranslateY(-(percentage / 100.0) * height);
+
+            StackPane stackPane = new StackPane();
+            stackPane.getChildren().addAll(medalImage, label);
+
+            return stackPane;
+        }
+
+
+
+
+
+
+
+
+
     }
 
 
