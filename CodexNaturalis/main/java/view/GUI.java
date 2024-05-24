@@ -248,7 +248,7 @@ public class GUI extends Application {
                                 }
                             }
                         } catch (RemoteException e) {
-                            throw new RuntimeException(e);
+                            throw new RuntimeException(e);//todo unmarshalling exception thread 4
                         }
                     }
                 });
@@ -395,14 +395,14 @@ public class GUI extends Application {
             TextField inputField, inputField1;
             Button sendButton, sendButton1;
 
-
-
-            playerHand.setAlignment(Pos.CENTER);
-            grid.setAlignment(Pos.CENTER);
-
             playerHand.setSpacing(5);
             grid.setHgap(5); // Horizontal padding
             grid.setVgap(5); // Vertical padding
+
+
+            playerHand.setAlignment(Pos.CENTER);
+            grid.setAlignment(Pos.TOP_CENTER);
+
 
             // Create 3 cards in player hand
             //drawHand(playerHand,nickname);
@@ -451,10 +451,16 @@ public class GUI extends Application {
 
 
             drawCommonCards(gold,resource,topGold,topResource,resourceLine, goldLine, nickname, playerHand);
+
+            grid.setPadding(new Insets(80));
             ScrollPane scrollGrid = new ScrollPane(grid);
             scrollGrid.setFitToHeight(true);
             scrollGrid.setFitToWidth(true);
             scrollGrid.setPrefHeight(0.7*screenY);
+            grid.setAlignment(Pos.TOP_CENTER);
+            //scrollGrid.setStyle("-fx-background-color: transparent; -fx-padding: 0;");
+
+
             VBox playerArea = new VBox(scrollGrid, hand, chatbox);
             VBox commonArea = new VBox(resource,gold, chatbox1);
             commonArea.setSpacing(50);
@@ -513,6 +519,7 @@ public class GUI extends Application {
                 for (int j=maxY+1;j>=minY-1;j--) {
                     Pane pane = new Pane();
                     pane.setPrefSize(152, 75);
+                    pane.setMinSize(152, 75);
                     pane.setStyle("-fx-background-color: grey;");
                     pane.setViewOrder(100);
 
@@ -565,7 +572,7 @@ public class GUI extends Application {
                                 if (droppedCard.getPlayingCard().getId() > 80 && droppedCard.getPlayingCard().getId() < 87) {
                                     if ((finalI == 0) && (finalJ == 0)) {
                                         try {
-                                            gameController.placeStarterCard(0, nickname, false);
+                                            gameController.placeStarterCard(0, nickname, droppedCard.getPlayingCard().isSide());
                                             gameController.drawStartingHand(nickname);
                                             drawHand(playerHand, nickname);
                                             drawGridPane(grid, playerHand, nickname);
@@ -587,7 +594,7 @@ public class GUI extends Application {
                                         } else if (client.isDrawFlag()) {
                                             sendSystemMessage("You are a card short, draw one", chatArea, nickname);
                                         } else {
-                                            gameController.placeCard(selectedCard, nickname, false, finalI, finalJ);
+                                            gameController.placeCard(selectedCard, nickname, droppedCard.getPlayingCard().isSide(), finalI, finalJ);
                                             drawGridPane(grid, playerHand, nickname);
                                             success = true;
                                         }
@@ -649,14 +656,42 @@ public class GUI extends Application {
 
 
             String cardImagePath = "";
+            if(!droppedCard.getPlayingCard().isSide()){
+                if (cardId < 10) {
+                    cardImagePath = "file:main/resources/Cards/Fronts/00" + cardId + ".png";
+                } else if (cardId < 100) {
+                    cardImagePath = "file:main/resources/Cards/Fronts/0" + cardId + ".png";
+                } else {
+                    cardImagePath = "file:main/resources/Cards/Fronts/" + cardId + ".png";
+                }
+            }else {
 
-            if (cardId < 10) {
-                cardImagePath = "file:main/resources/Cards/Fronts/00" + cardId + ".png";
-            } else if (cardId < 100) {
-                cardImagePath = "file:main/resources/Cards/Fronts/0" + cardId + ".png";
-            } else {
-                cardImagePath = "file:main/resources/Cards/Fronts/" + cardId + ".png";
-            }
+                if(cardId<11){
+                    cardImagePath = "file:main/resources/Cards/Backs/001.png";
+                }else if(cardId<21){
+                    cardImagePath = "file:main/resources/Cards/Backs/011.png";
+                }else if(cardId<31){
+                    cardImagePath = "file:main/resources/Cards/Backs/021.png";
+                }else if(cardId<41){
+                    cardImagePath = "file:main/resources/Cards/Backs/031.png";
+                }else if(cardId<51){
+                    cardImagePath = "file:main/resources/Cards/Backs/041.png";
+                }else if(cardId<61){
+                    cardImagePath = "file:main/resources/Cards/Backs/051.png";
+                }else if(cardId<71){
+                    cardImagePath = "file:main/resources/Cards/Backs/061.png";
+                }else if(cardId<81){
+                    cardImagePath = "file:main/resources/Cards/Backs/071.png";
+                }else if(cardId<87){
+                    cardImagePath = "file:main/resources/Cards/Backs/0"+ cardId+".png";
+                }else if(cardId<102){
+                    cardImagePath = "file:main/resources/Cards/Backs/087.png";
+                }else {
+                    cardImagePath = "file:main/resources/Cards/Backs/"+cardId+".png";
+                }
+        }
+
+
 
             ImageView imageView = new ImageView(new Image(cardImagePath, 200, 133, false, false));
             imageView.setFitWidth(200);
@@ -696,8 +731,8 @@ public class GUI extends Application {
                     switch (topGold.getKingdom()){
                         case MUSHROOM -> image = new Image("file:main/resources/Cards/Backs/041.png");
                         case PLANT -> image = new Image("file:main/resources/Cards/Backs/051.png");
-                        case ANIMAL -> image = new Image("file:main/resources/Cards/Backs/066.png");
-                        case INSECT -> image = new Image("file:main/resources/Cards/Backs/073.png");
+                        case ANIMAL -> image = new Image("file:main/resources/Cards/Backs/061.png");
+                        case INSECT -> image = new Image("file:main/resources/Cards/Backs/071.png");
                     }
                     imageView = new ImageView();
                     break;
@@ -775,8 +810,9 @@ public class GUI extends Application {
                             playerHand.getChildren().clear();
                             drawHand(playerHand, nickname);
                             gold.getChildren().clear();
-                            gold.getChildren().addAll(newDeckTop, resourceLine);
+                            gold.getChildren().addAll(newDeckTop, goldLine);
                         }
+                        //drawCommonCards(gold, resource, topGold, topResource, resourceLine, goldLine, nickname, playerHand);
                     }
                 } catch (RemoteException | PlayerUndefinedException | InterruptedException | DeckIsFinishedException e) {
                     throw new RuntimeException(e);
@@ -939,10 +975,26 @@ public class GUI extends Application {
                         cardImagePath = "file:main/resources/Cards/Fronts/"+cardId+".png";
                     }
                 }else{
-                    if(cardId<10){
-                        cardImagePath = "file:main/resources/Cards/Backs/00"+cardId+".png";
-                    }else if(cardId<100){
-                        cardImagePath = "file:main/resources/Cards/Backs/0"+cardId+".png";
+                    if(cardId<11){
+                        cardImagePath = "file:main/resources/Cards/Backs/001.png";
+                    }else if(cardId<21){
+                        cardImagePath = "file:main/resources/Cards/Backs/011.png";
+                    }else if(cardId<31){
+                        cardImagePath = "file:main/resources/Cards/Backs/021.png";
+                    }else if(cardId<41){
+                        cardImagePath = "file:main/resources/Cards/Backs/031.png";
+                    }else if(cardId<51){
+                        cardImagePath = "file:main/resources/Cards/Backs/041.png";
+                    }else if(cardId<61){
+                        cardImagePath = "file:main/resources/Cards/Backs/051.png";
+                    }else if(cardId<71){
+                        cardImagePath = "file:main/resources/Cards/Backs/061.png";
+                    }else if(cardId<81){
+                        cardImagePath = "file:main/resources/Cards/Backs/071.png";
+                    }else if(cardId<87){
+                        cardImagePath = "file:main/resources/Cards/Backs/0"+ cardId+".png";
+                    }else if(cardId<102){
+                        cardImagePath = "file:main/resources/Cards/Backs/087.png";
                     }else {
                         cardImagePath = "file:main/resources/Cards/Backs/"+cardId+".png";
                     }
@@ -960,9 +1012,11 @@ public class GUI extends Application {
 
                 card.setOnMouseClicked(mouseEvent -> {
                     try {
-                        ((PlayableCard) rc).getPlayingCard().setSide(!((PlayableCard) rc).getPlayingCard().isSide());
+                       gameController.flipCard(nickname, card.getAssociatedObject().getPlayingCard().getId());//todo check
                         drawHand(playerHand,nickname);
                     } catch (RemoteException e) {
+                        throw new RuntimeException(e);
+                    } catch (PlayerUndefinedException e) {
                         throw new RuntimeException(e);
                     }
                 });
