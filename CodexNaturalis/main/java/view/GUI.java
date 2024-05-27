@@ -19,6 +19,8 @@ import javafx.scene.layout.BackgroundSize;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Circle;
 import javafx.scene.text.Text;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -32,13 +34,11 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
-import javafx.scene.paint.Paint;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.StageStyle;
 import main.java.Exceptions.*;
 import main.java.client.Skeleton;
 import main.java.server.model.card.*;
-import main.java.server.model.game.Color;
 import main.java.server.model.game.Game;
 import main.java.server.model.game.GameManager;
 import main.java.server.model.game.managecards.Deck;
@@ -55,10 +55,7 @@ import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
@@ -76,6 +73,12 @@ public class GUI extends Application {
         TextArea chatArea1 = new TextArea();
         TextArea sysChatArea = new TextArea();
         TextArea sysChatArea1 = new TextArea();
+
+    Circle tokenRed = new Circle(30, Color.RED);
+    Circle tokenBlue = new Circle(30, Color.BLUE);
+    Circle tokenGreen = new Circle(30, Color.GREEN);
+    Circle tokenYellow = new Circle(30, Color.YELLOW);
+    Pane scoreBoardPane = new Pane();
 
 
 
@@ -205,7 +208,8 @@ public class GUI extends Application {
                                         try {
                                             MainGame mainGame = new MainGame(mainGameStage, nickname);
                                             stage.close();
-                                        } catch (DeckIsFinishedException | RemoteException | PlayerUndefinedException | NotPlaceableException e) {
+                                        } catch (DeckIsFinishedException | RemoteException | PlayerUndefinedException |
+                                                 NotPlaceableException e) {
                                             throw new RuntimeException(e);
                                         }
                                     });
@@ -219,11 +223,6 @@ public class GUI extends Application {
                             } catch (InterruptedException e) {
                                 throw new RuntimeException(e);
                             }
-
-
-                        } catch (RemoteException e) {
-                            throw new RuntimeException(e);//todo unmarshalling exception thread 4
-
                         }
                     } catch (RemoteException e) {
                         throw new RuntimeException(e);
@@ -384,7 +383,7 @@ public class GUI extends Application {
         String nickname;
         int id;
 
-        public ColorChooserWindow(Stage owner, String nickname, int id) {
+        public ColorChooserWindow(Stage owner, String nickname, int id) throws RemoteException {
             // Set the owner stage to make it a modal dialog
             initOwner(owner);
             initModality(Modality.APPLICATION_MODAL);
@@ -393,15 +392,21 @@ public class GUI extends Application {
             setTitle("Color picker");
             this.nickname = nickname;
             this.id = id;
-
+            ArrayList<Button> buttons = new ArrayList<>();
             // Create buttons for each color
-            Button redButton = createColorButton(javafx.scene.paint.Color.RED);
-            Button greenButton = createColorButton(javafx.scene.paint.Color.GREEN);
-            Button blueButton = createColorButton(javafx.scene.paint.Color.BLUE);
-            Button yellowButton = createColorButton(javafx.scene.paint.Color.YELLOW);
+            for(main.java.server.model.game.Color c: server.getGameManager().findGameById(id).getAvailableColors()){
+                switch (c){
+                    case RED -> buttons.add(createColorButton(Color.RED, nickname, owner, id));
+                    case BLUE -> buttons.add(createColorButton(Color.BLUE, nickname, owner, id));
+                    case YELLOW -> buttons.add(createColorButton(Color.YELLOW, nickname, owner, id));
+                    case GREEN -> buttons.add(createColorButton(Color.GREEN, nickname, owner, id));
+                }
+            }
 
             HBox root = new HBox();
-            root.getChildren().addAll(redButton, greenButton, blueButton, yellowButton);
+            for(Button b: buttons){
+                root.getChildren().add(b);
+            }
             root.setSpacing(10);
             root.setPadding(new Insets(10));
 
@@ -419,31 +424,55 @@ public class GUI extends Application {
 
             // Set the stage coordinates to position it at the bottom of the screen
             double x = bounds.getMaxX() - 895;
-            double y = bounds.getMaxY() - 200; // Adjusted to leave space from the bottom
+            double y = bounds.getMaxY() - 150; // Adjusted to leave space from the bottom
 
             setX(x);
             setY(y);
         }
 
-        private Button createColorButton(javafx.scene.paint.Color color) {
+        private Button createColorButton(Color color, String nickname, Stage stage, int id) {
             Button button = new Button();
+            final main.java.server.model.game.Color[] playerColor = new main.java.server.model.game.Color[1];
             button.setStyle("-fx-background-color: " + toRGBCode(color) + ";");
             button.setOnAction(event -> {
                 // Handle color selection
                 System.out.println("Selected color: " + color);
+                if(color.getRed()==1){
+                    playerColor[0] = main.java.server.model.game.Color.RED;
+                } else if (color.getBlue()==1) {
+                    playerColor[0] = main.java.server.model.game.Color.BLUE;
+                }else if (color.getGreen()==0.5019608){
+                    playerColor[0] = main.java.server.model.game.Color.GREEN;
+                }else{
+                    playerColor[0] = main.java.server.model.game.Color.YELLOW;
+                }
                 try {
-                    // Implement your color selection logic here
-                } catch (Exception e) {
+                    server.setColor(id, nickname, playerColor[0].getAbbreviation());
+                    close();
+                } catch (RemoteException e) {
+                    throw new RuntimeException(e);
+                } catch (PlayerUndefinedException e) {
+                    throw new RuntimeException(e);
+                } catch (ColorAlreadyTakenException e) {
+                    try {
+                        ColorChooserWindow colorChooserWindow = new ColorChooserWindow(stage, nickname, id);
+                        colorChooserWindow.show();
+                        close();
+                    } catch (RemoteException ex) {
+                        throw new RuntimeException(ex);
+                    }
+                    close();
+                } catch (BlackColorException e) {
                     throw new RuntimeException(e);
                 }
-                close(); // Close the color chooser window
+
             });
-            button.setPrefSize(50, 50); // Set button size
+            button.setPrefSize(50, 50);
             return button;
         }
 
         // Helper method to convert Color object to RGB code
-        private String toRGBCode(javafx.scene.paint.Color color) {
+        private String toRGBCode(Color color) {
             return String.format("#%02X%02X%02X",
                     (int) (color.getRed() * 255),
                     (int) (color.getGreen() * 255),
@@ -466,8 +495,19 @@ public class GUI extends Application {
             final int GRID_SIZE = 6;
 
 
+
+
+
+
+
+
+
+
+
+
             GridPane grid = new GridPane();
             TabPane tabPane = new TabPane();
+            tabPane.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
             Tab playerTab = new Tab("Player Area");
             Tab commonTab = new Tab("Common Area");
             playerHand = new HBox();
@@ -485,12 +525,6 @@ public class GUI extends Application {
 
             playerHand.setAlignment(Pos.CENTER);
             grid.setAlignment(Pos.TOP_CENTER);
-
-
-            // Create 3 cards in player hand
-            //drawHand(playerHand,nickname);
-
-
 
             // Create a GridPane
             drawGridPane(grid,playerHand,nickname);
@@ -510,7 +544,25 @@ public class GUI extends Application {
             resource.setSpacing(50);
 
 
+            ImageView scoreBoardView = new ImageView(new Image("scoreboard.jpg"));
+            scoreBoardView.setViewOrder(10);
 
+            scoreBoardView.fitHeightProperty().bind(scoreBoardPane.heightProperty());
+            scoreBoardView.setPreserveRatio(true);
+            scoreBoardPane.getChildren().add(scoreBoardView);
+
+
+            tokenRed.setViewOrder(-1);
+            tokenBlue.setViewOrder(-2);
+            tokenGreen.setViewOrder(-3);
+            tokenYellow.setViewOrder(-4);
+
+
+            tokenRed.translateXProperty().bind(scoreBoardPane.widthProperty().multiply(0.27)); tokenRed.translateYProperty().bind(scoreBoardPane.heightProperty().multiply(0.925));
+            tokenBlue.translateXProperty().bind(scoreBoardPane.widthProperty().multiply(0.27));tokenBlue.translateYProperty().bind(scoreBoardPane.heightProperty().multiply(0.92));
+            tokenGreen.translateXProperty().bind(scoreBoardPane.widthProperty().multiply(0.27));tokenGreen.translateYProperty().bind(scoreBoardPane.heightProperty().multiply(0.915));
+            tokenYellow.translateXProperty().bind(scoreBoardPane.widthProperty().multiply(0.27));tokenYellow.translateYProperty().bind(scoreBoardPane.heightProperty().multiply(0.91));
+            scoreBoardPane.getChildren().addAll(tokenRed, tokenBlue, tokenGreen, tokenYellow);
 
 
 
@@ -543,9 +595,9 @@ public class GUI extends Application {
             grid.setAlignment(Pos.TOP_CENTER);
             //scrollGrid.setStyle("-fx-background-color: transparent; -fx-padding: 0;");
 
-
+            VBox commonCards = new VBox(resource, gold, chatbox1);
             VBox playerArea = new VBox(scrollGrid, hand, chatbox);
-            VBox commonArea = new VBox(resource,gold, chatbox1);
+            HBox commonArea = new HBox(commonCards, scoreBoardPane);
             commonArea.setSpacing(50);
             playerArea.setAlignment(Pos.CENTER);
             playerArea.setFillWidth(true);
@@ -560,6 +612,79 @@ public class GUI extends Application {
             stage.setScene(scene);
             stage.show();
 
+            Thread checkEndGame = new Thread(()->{
+                while (true){
+                    try {
+                        Thread.sleep(5000);
+                    } catch (InterruptedException e) {
+                        throw new RuntimeException(e);
+                    }
+                    try {
+                        if(server.getGameNotifier(nickname).isFinalScreen()){
+                            Platform.runLater(()->{
+                                Stage resultsStage = new Stage();
+                                try {
+                                    ResultsScreen resultsScreen = new ResultsScreen(resultsStage, nickname);
+                                    stage.close();
+                                    close();
+                                } catch (RemoteException e) {
+                                    throw new RuntimeException(e);
+                                }
+                            });
+                        }
+                    } catch (RemoteException e) {
+                        throw new RuntimeException(e);
+                    }
+
+                }
+            });
+            checkEndGame.setDaemon(true);
+            checkEndGame.start();
+        }
+
+        private void updateTokenPosition(String nickname) throws RemoteException {
+            double[][] coords = {{0.265, 0.925},{0.5,0.925},{0.72,0.925},
+                                {0.835,0.825},{0.62,0.825},{0.38,0.825},{0.15,0.825},
+                                {0.15, 0.725},{0.38, 0.725},{0.62, 0.725},{0.835, 0.725},
+                                {0.835,0.6},{0.62,0.6},{0.38,0.6},{0.15,0.6},
+                                {0.15, 0.5},{0.38, 0.5},{0.62, 0.5},{0.835, 0.5},
+                                {0.835,0.39},{0.5,0.34},{0.15,0.39},{0.15,0.28},{0.15,0.175},
+                                {0.28, 0.09},{0.5, 0.07},{0.72,0.09},
+                                {0.835, 0.175},{0.835,0.28},{0.5,0.2}};
+
+            Random random = new Random();
+            double lowerBound = -0.008;
+            double upperBound = +0.008;
+
+
+            ArrayList<Player> players = server.getGameManager().findGameById(server.getGameIdFromNickname(nickname)).getPlayers();
+            tokenRed.translateXProperty().unbind(); tokenRed.translateYProperty().unbind();
+            tokenBlue.translateXProperty().unbind(); tokenBlue.translateYProperty().unbind();
+            tokenGreen.translateXProperty().unbind(); tokenGreen.translateYProperty().unbind();
+            tokenYellow.translateXProperty().unbind(); tokenYellow.translateYProperty().unbind();
+            for(Player p : players) {
+                double deltaX = lowerBound + (upperBound - lowerBound) * random.nextDouble();
+                double deltaY = lowerBound + (upperBound - lowerBound) * random.nextDouble();
+                int score = p.getScore();
+                switch (p.getColor()){
+                    case RED:
+                        tokenRed.translateXProperty().bind(scoreBoardPane.widthProperty().multiply((coords[score][0]+deltaX)));
+                        tokenRed.translateYProperty().bind(scoreBoardPane.heightProperty().multiply((coords[score][1]+deltaY)));
+                        break;
+                    case BLUE:
+                        tokenBlue.translateXProperty().bind(scoreBoardPane.widthProperty().multiply((coords[score][0]+deltaX)));
+                        tokenBlue.translateYProperty().bind(scoreBoardPane.heightProperty().multiply((coords[score][1]+(deltaY))));
+                        break;
+                    case YELLOW:
+                        tokenYellow.translateXProperty().bind(scoreBoardPane.widthProperty().multiply((coords[score][0]+deltaX)));
+                        tokenYellow.translateYProperty().bind(scoreBoardPane.heightProperty().multiply((coords[score][1]+deltaY)));
+                        break;
+                    case GREEN:
+                        tokenGreen.translateXProperty().bind(scoreBoardPane.widthProperty().multiply((coords[score][0]+deltaX)));
+                        tokenGreen.translateYProperty().bind(scoreBoardPane.heightProperty().multiply((coords[score][1]+deltaY)));
+                        break;
+                }
+            }
         }
 
 
@@ -679,6 +804,7 @@ public class GUI extends Application {
                                         } else {
                                             gameController.placeCard(selectedCard, nickname, droppedCard.getPlayingCard().isSide(), finalI, finalJ);
                                             drawGridPane(grid, playerHand, nickname);
+                                            updateTokenPosition(nickname);
                                             success = true;
                                         }
                                     } catch (NotPlaceableException e) {
@@ -839,8 +965,8 @@ public class GUI extends Application {
 
             });
 
-            Rectangle rightBorder = new Rectangle(10, 133, javafx.scene.paint.Color.BROWN);
-            Rectangle bottomBorder = new Rectangle(205, 10, javafx.scene.paint.Color.BROWN);
+            Rectangle rightBorder = new Rectangle(10, 133, Color.BROWN);
+            Rectangle bottomBorder = new Rectangle(205, 10, Color.BROWN);
 
             // StackPane to hold the image and the borders
             StackPane stackPane = new StackPane();
@@ -860,7 +986,7 @@ public class GUI extends Application {
 
 
             DropShadow borderGlow = new DropShadow();
-            borderGlow.setColor(javafx.scene.paint.Color.YELLOW);
+            borderGlow.setColor(Color.YELLOW);
             borderGlow.setWidth(20);
             borderGlow.setHeight(20);
 
@@ -1019,16 +1145,17 @@ public class GUI extends Application {
                 ImageView card = new ImageView(cardImage);
                 objectiveHand.getChildren().add(card);
 
-                card.setOnMouseEntered(mouseEvent -> {
-                    card.setCursor(Cursor.HAND);
-                });
+                if(hand.size()>1){
+                    card.setOnMouseEntered(mouseEvent -> {
+                        card.setCursor(Cursor.HAND);
+                    });
+                }
 
                 card.setOnMouseClicked(mouseEvent -> {
                     if(hand.size()>1){
                         try {
                             gameController.chooseObjective(hand.indexOf(oc),nickname);
                             objectiveHand.getChildren().clear();
-
                             drawHand(playerHand, nickname);
                             drawObjectiveHand(objectiveHand, playerHand, nickname);
                         } catch (RemoteException | PlayerUndefinedException e) {
@@ -1177,6 +1304,7 @@ public class GUI extends Application {
                 Platform.runLater(() -> {
                     chatArea.clear();
                     lines.forEach(line -> chatArea.appendText(line+ "\n"));
+                    chatArea.setScrollTop(Double.MAX_VALUE); // Scroll to the bottom
                 });
             } catch (IOException e) {
                 e.printStackTrace();
@@ -1232,7 +1360,7 @@ public class GUI extends Application {
             BackgroundSize backgroundSize = new BackgroundSize(BackgroundSize.AUTO, BackgroundSize.AUTO, false, false, false, true);
             BackgroundImage backgroundImg = new BackgroundImage(backgroundImage, BackgroundRepeat.NO_REPEAT, BackgroundRepeat.NO_REPEAT, BackgroundPosition.CENTER, backgroundSize);
             Background background = new Background(backgroundImg);
-            Background transparentBackground = new Background(new BackgroundFill(javafx.scene.paint.Color.TRANSPARENT, CornerRadii.EMPTY, Insets.EMPTY));
+            Background transparentBackground = new Background(new BackgroundFill(Color.TRANSPARENT, CornerRadii.EMPTY, Insets.EMPTY));
 
 
             // Create a background with the image
@@ -1327,7 +1455,7 @@ public class GUI extends Application {
 
     public class ResultsScreen extends Stage{
         private static final double ASPECT_RATIO = 9.0 / 16.0;
-            public ResultsScreen(Stage stage) throws RemoteException {
+            public ResultsScreen(Stage stage, String nickname) throws RemoteException {
                 Screen screen = Screen.getPrimary();
                 // Half of the screen width for the medals
                 double screenWidth = screen.getBounds().getWidth();  // Width of the scene
@@ -1335,7 +1463,7 @@ public class GUI extends Application {
                 double medalWidth = screenWidth / 5;  // Half the screen width divided by 4 medals
                 double medalHeight = medalWidth / ASPECT_RATIO;  // Maintain 9:16 aspect ratio
 
-                ArrayList<Player> playerList = server.getGameManager().getAllPlayers();
+                ArrayList<Player> playerList = server.getGameManager().findGameById(server.getGameIdFromNickname(nickname)).getPlayers();
                 Collections.sort(playerList, new PlayerComparator());
                 ArrayList<String> nickPodium = new ArrayList<>();
                 for(int i=0;i<playerList.size();i++){

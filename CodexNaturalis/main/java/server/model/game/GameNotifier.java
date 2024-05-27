@@ -20,11 +20,19 @@ public class GameNotifier implements Serializable {
     boolean endgame = false;
     boolean lastturn= false;
     boolean maingame= false;
+    boolean finalScreen = false;
 
     public GameNotifier(Game game) {
         this.game = game;
     }
 
+    public boolean isEndgame() {
+        return endgame;
+    }
+    public boolean isLastTurn(){
+        return lastturn;
+    }
+    public boolean isFinalScreen() {return finalScreen;}
     void StartOfTheGame() throws RemoteException, InterruptedException {
         Iterator<Player> playersIterator = game.getPlayers().iterator();
         notifyAll("\nTHE GAME IS STARTING", 1);
@@ -159,7 +167,7 @@ public int numberOfCrashedPlayers(){
 }
 
 public void checkEndGame(Player player) throws RemoteException, InterruptedException {
-        if (player.getPlayerArea().getScore()>=3){ //todo >= 20
+        if (player.getPlayerArea().getScore()>=1){ //todo >= 20
             this.endOfTheGame("\n!!!ENDGAME!!!\n" + player.getNickname()+ " has reached 20 points, the game will end next turn");
 
         }
@@ -189,6 +197,7 @@ public void endOfTheGame(String s) throws RemoteException, InterruptedException 
         }
 
    public void finalScreen()  {
+        finalScreen = true;
        System.out.println("chiudo il gioco"+ System.currentTimeMillis());
        ArrayList<Player> players = game.getPlayers();
        for (Player player: players) {

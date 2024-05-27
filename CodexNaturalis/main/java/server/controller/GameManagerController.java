@@ -7,6 +7,7 @@ import main.java.server.model.game.GameManager;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 
+import main.java.server.model.game.GameNotifier;
 import main.java.server.remoteInterfaces.*;
 
 
@@ -99,4 +100,7 @@ public class GameManagerController extends UnicastRemoteObject implements GameMa
         return gameManager.getSelectedGame(gameManager.findPlayerByNickname(nickname)).getId();
     }
 
+    public GameNotifier getGameNotifier(String nickname){
+        return gameManager.findGameById(getGameIdFromNickname(nickname)).getGameNotifier();
+    }
 }
