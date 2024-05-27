@@ -1,4 +1,4 @@
-package main.java.client;
+package main.java.client.TCP;
 
 import main.java.server.model.game.Game;
 import main.java.server.model.game.GameManager;
@@ -7,16 +7,13 @@ import main.java.server.remoteInterfaces.GameManagerControllerInterface;
 import main.java.server.remoteInterfaces.SkeletonInterface;
 import main.java.view.CommandLineInterface;
 
-import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileWriter;
-import java.io.IOException;
+import java.io.*;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.concurrent.TimeUnit;
 
 //todo aggiungere sistema di semafori per thread, serve?
-public class Skeleton extends UnicastRemoteObject implements SkeletonInterface  {
+public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterface, Serializable {
 
     private  class ConnectionSignal extends Thread {
 
@@ -51,7 +48,7 @@ public class Skeleton extends UnicastRemoteObject implements SkeletonInterface  
     private boolean placeFlag= false;
     String CHAT_FILE = "main/resources/chat";
 
-    public Skeleton(GameManagerControllerInterface server)throws RemoteException {
+    public SkeletonTCP()throws RemoteException {
         this.server = server;
     }
 

@@ -32,13 +32,11 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
-import javafx.scene.paint.Paint;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.StageStyle;
 import main.java.Exceptions.*;
-import main.java.client.Skeleton;
+import main.java.client.RMI.Skeleton;
 import main.java.server.model.card.*;
-import main.java.server.model.game.Color;
 import main.java.server.model.game.Game;
 import main.java.server.model.game.GameManager;
 import main.java.server.model.game.managecards.Deck;
@@ -220,9 +218,6 @@ public class GUI extends Application {
                                 throw new RuntimeException(e);
                             }
 
-
-                        } catch (RemoteException e) {
-                            throw new RuntimeException(e);//todo unmarshalling exception thread 4
 
                         }
                     } catch (RemoteException e) {

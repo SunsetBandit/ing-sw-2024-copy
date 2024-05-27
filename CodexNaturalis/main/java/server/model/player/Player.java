@@ -20,13 +20,14 @@ public class Player implements Serializable {
    int maxNumOfPlayableCards = 50;
     int maxNumOfObjectives = 50;
 
+
     boolean crashed = false;
     GameState gameState = GameState.LOBBY;
 
     private int placedcards=0;
 
 
-    private SkeletonInterface client;
+    private SkeletonInterface client = null;
 
     /**
      * Identifies the player in the game.

@@ -1,4 +1,4 @@
-package main.java.client;
+package main.java.client.RMI;
 
 import main.java.Exceptions.*;
 import main.java.server.model.player.Player;

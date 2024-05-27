@@ -1,4 +1,4 @@
-package main.java.server.controller;
+package main.java.server.controller.TCP;
 
 import main.java.Exceptions.DeckIsFinishedException;
 import main.java.Exceptions.GoldCostException;
@@ -10,14 +10,15 @@ import main.java.server.model.player.playarea.PlacementCard;
 import main.java.server.model.player.playarea.PlayableCard;
 import main.java.server.remoteInterfaces.GameControllerInterface;
 
+import java.io.Serializable;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 
-public class GameController extends UnicastRemoteObject implements GameControllerInterface {
+public class GameControllerTCP extends UnicastRemoteObject implements GameControllerInterface, Serializable {
 
     private Game game;
 
-    public GameController(Game game)throws RemoteException {
+    public GameControllerTCP(Game game)throws RemoteException {
         this.game = game;
     }
     public void drawCommonCard(String type,int choice, String nickname) throws RemoteException, PlayerUndefinedException, InterruptedException {

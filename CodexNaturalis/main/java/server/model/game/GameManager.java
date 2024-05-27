@@ -2,7 +2,7 @@ package main.java.server.model.game;
 import java.io.Serializable;
 
 import main.java.Exceptions.*;
-import main.java.server.controller.GameController;
+import main.java.server.controller.RMI.GameController;
 import main.java.server.controller.Heartbeats;
 import main.java.server.model.player.Player;
 import main.java.server.remoteInterfaces.GameControllerInterface;
@@ -63,8 +63,14 @@ public class GameManager implements Serializable{
            try {
                checkNickname(nickname);
            } catch(CrashedPlayerReturnException e){
-               client.sendConnectionSignal(nickname);
-               findPlayerByNickname(nickname).setClient(client);
+              if (client!=null) {
+                  client.sendConnectionSignal(nickname);
+                  findPlayerByNickname(nickname).setClient(client);
+               }else{
+                  //todo chiamatona socket allo skeleton
+
+               }
+
                findPlayerByNickname(nickname).setCrashed(false);
                System.out.println("Client " + nickname + " riconnesso");
                crashedPlayers.remove(findPlayerByNickname(nickname));
@@ -77,7 +83,13 @@ public class GameManager implements Serializable{
             waitingPlayers.add(p);
             allPlayers.add(p);
             connectionController.startHeartbeatMonitoring(nickname);
-            client.sendConnectionSignal(nickname);
+
+            if (client!=null) {
+                client.sendConnectionSignal(nickname);
+            }else{
+            //todo chiamatona socket allo skeleton
+        }
+
         } catch (NicknameAlreadyTakenException e) {
             throw new NicknameAlreadyTakenException("Username already taken.");
         } catch (RemoteException e) {

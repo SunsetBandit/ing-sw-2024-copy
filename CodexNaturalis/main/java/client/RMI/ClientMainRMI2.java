@@ -1,10 +1,13 @@
-package main.java.client;
+package main.java.client.RMI;
 
+import javafx.application.Application;
 import main.java.Exceptions.*;
+import main.java.server.model.player.Player;
 import main.java.server.remoteInterfaces.GameControllerInterface;
 import main.java.server.remoteInterfaces.GameManagerControllerInterface;
 import main.java.server.remoteInterfaces.SkeletonInterface;
 import main.java.view.CommandLineInterface;
+import main.java.view.GUI;
 
 import java.io.File;
 import java.io.IOException;
@@ -15,7 +18,9 @@ import java.util.InputMismatchException;
 import java.util.Scanner;
 import java.util.concurrent.TimeUnit;
 
-public class ClientMainRMI3 {
+//FUNCTIONING CLASS CLIENT MAIN RMI non toccare NON Toccare
+public class ClientMainRMI2 {
+
     private static CommandLineInterface cli = new CommandLineInterface();
     private static String nickname;  // identificatore univoco del giocatore
     private static int id = 0;// identificatore univoco della partita
@@ -24,7 +29,10 @@ public class ClientMainRMI3 {
     private static SkeletonInterface client ;
     private static GameManagerControllerInterface server;
 
-    public void start() {
+    public ClientMainRMI2() throws RemoteException {
+    }
+
+    public static void main(String[] argv) {
 
         try {
             s = new Scanner(System.in);
@@ -37,14 +45,27 @@ public class ClientMainRMI3 {
             Registry registry = LocateRegistry.getRegistry();
             server = (GameManagerControllerInterface) registry.lookup("GameManager");
             client = new Skeleton(server);
+
             TimeUnit.SECONDS.sleep(1);
             cli.clear();
             cli.drawStartScreen(1);
 
+
+
+            String[] args = new String[1];
+            args[0]=nickname;
+            Thread javafxThread = new Thread(()->{
+                Application.launch(GUI.class, args);
+            });
+            javafxThread.start();
             chooseNickname();
-            lobby();
-            firstTurn();
-            mainGame();
+
+
+
+            //lobby();
+            //objective();
+            //startercard();
+            //mainGame();
 
         } catch(Exception e){
             System.out.println("[System] Server failed: " + e);
@@ -59,7 +80,7 @@ public class ClientMainRMI3 {
 
 
     /** Choosing a nickname: */
-    private static void chooseNickname() throws RemoteException {
+    private static void chooseNickname() throws RemoteException, InterruptedException {
         while (true) {
             try {
                 System.out.println("Enter Your name and press Enter:");
@@ -71,21 +92,63 @@ public class ClientMainRMI3 {
                 cli.drawStartScreen(1);
                 System.out.println(e.getMessage());
             } catch (CrashedPlayerReturnException e) {
-                throw new RuntimeException(e);
+                System.out.println("Bentornato");
+                switch (server.getGameManager().findPlayerByNickname(nickname).getGameState()){
+                    case Player.GameState.LOBBY:
+                        lobby();
+                        return;
+
+                    case Player.GameState.STARTERCARD:
+                        id = server.getGameIdFromNickname(nickname);
+                        gameController= server.getGameManager().findGameControllerByGameId(id);
+                        startercard();
+                        return;
+                    case Player.GameState.OBJECTIVE:
+                        id = server.getGameIdFromNickname(nickname);
+                        gameController= server.getGameManager().findGameControllerByGameId(id);
+                        objective();
+                        return;
+                    case Player.GameState.MAINGAME:
+                        id = server.getGameIdFromNickname(nickname);
+                        gameController= server.getGameManager().findGameControllerByGameId(id);
+                        try {
+                            cli.clear();
+                            client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
+                        } catch (RemoteException a) {
+                            throw new RuntimeException(a);
+                        }
+                        mainGame();
+                        return;
+                    case Player.GameState.MIDTURN:
+                        id = server.getGameIdFromNickname(nickname);
+                        gameController= server.getGameManager().findGameControllerByGameId(id);
+                        mainGame();
+                        return;
+                    case Player.GameState.ENDED:
+                        lobby();
+                        return;
+
+                }
+                break;
             }
+
         }
 
         //messaggio stampato sul server
         String msg = nickname + " got connected";
         server.send(msg);
+        lobby();
+
     }
 
     /** Lobby loop: */
     private static void lobby() throws RemoteException, InterruptedException {
+
         label:
         while (true) {
             cli.clear();
             client.drawLobby(server.getGameManager(), 2);
+
             System.out.println("!join or !create:");
             String input = s.nextLine().trim();
 
@@ -114,11 +177,15 @@ public class ClientMainRMI3 {
                     break;
 
                 case "!create":
-                    id = server.createGame(nickname);
-                    cli.clear();
-                    client.drawLobby(server.getGameManager(), 2);
-                    System.out.println("You created a new game. Your game id is: " + id);
-                    selectColor(cli, client, nickname, id, s, server);
+                    try {
+                        id = server.createGame(nickname);
+                        cli.clear();
+                        client.drawLobby(server.getGameManager(), 2);
+                        System.out.println("You created a new game. Your game id is: " + id);
+                        selectColor(cli, client, nickname, id, s, server);
+                    }catch (RemoteException e){
+
+                    }
 
                     break label;
 
@@ -134,7 +201,7 @@ public class ClientMainRMI3 {
     private static void preGame() throws RemoteException, InterruptedException {
 
         cicle:
-        while(!server.getGameManager().findGameById(id).isStarted()){
+        while(!server.getGameManager().findGameById(id).isStarted()){//todo once it bugged, understand why
             cli.clear();
             client.drawLobby(server.getGameManager(), 2);
 
@@ -173,11 +240,12 @@ public class ClientMainRMI3 {
                     System.out.println("Invalid command.");
             }
         }
+        objective();
     }
 
 
     /** First turn: */
-    private static void firstTurn() {
+    private static void objective() throws RemoteException {
         label:
         while (true) {
             try {
@@ -203,7 +271,17 @@ public class ClientMainRMI3 {
                 e.printStackTrace();
             }
         }
+        startercard();
+    }
 
+
+    private static void startercard() throws RemoteException {
+        try {
+            cli.clear();
+            client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
+        } catch (RemoteException e) {
+            throw new RuntimeException(e);
+        }
 
         label:
         while (true) {
@@ -232,16 +310,19 @@ public class ClientMainRMI3 {
                 e.printStackTrace();
             }
         }
+        mainGame();
 
     }
 
 
     /** Main game loop:*/
 
-    private static void mainGame(){
-        while (true) {
+    private static void mainGame() throws RemoteException {
+
+
+        while (server.getGameManager().findPlayerByNickname(nickname).getGameState()!= Player.GameState.ENDED) {
             try {
-                //  System.out.println("insert a command");
+                System.out.println("insert a command");
                 String action = s.nextLine().trim();
 
                 switch (action) {
@@ -265,6 +346,9 @@ public class ClientMainRMI3 {
                         if (!client.isTurnFlag()) System.out.println("It is not your turn.");
                         else if (!client.isPlaceFlag())
                             System.out.println("You already placed a card this turn.");
+                        else if (client.isDrawFlag())
+                            System.out.println("You are a card short, draw one");
+
                         else {
                             int index;
                             boolean side;
@@ -317,12 +401,14 @@ public class ClientMainRMI3 {
                                         try {
                                             // client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
                                             System.out.print("Insert X coordinate: ");
-                                            X = s.nextInt();
+                                            X = Integer.parseInt(s.nextLine().trim()); //numberformatexception
                                             System.out.print("Insert Y coordinate: ");
-                                            Y = s.nextInt();
+                                            Y = Integer.parseInt(s.nextLine().trim()); //numberformatexception
                                             break coords;
                                         } catch (InputMismatchException e) {
                                             System.out.println(e.getMessage());
+                                        }catch (NumberFormatException e){
+                                            System.out.println("input not valid");
                                         }
                                     }
 
@@ -444,9 +530,19 @@ public class ClientMainRMI3 {
                         break;
                 }
             } catch (Exception e) {
-
+                e.printStackTrace();
             }
         }
+        try {
+            System.out.println("gioco finito");
+            String color = s.nextLine().trim();
+            server.exitGame(id, nickname);  //todo questo esplode, risolvere
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException(e);
+        }
+
+
     } //fine main game loop
 
 
@@ -461,6 +557,7 @@ public class ClientMainRMI3 {
                 System.out.println("Pick a color:");
                 System.out.println(server.showColors(id));
                 String color = s.nextLine().trim();
+                if (server.getGameManager().findPlayerByNickname(nickname).getGameState().equals(Player.GameState.OBJECTIVE))return;
                 if (color.equalsIgnoreCase("blue") || color.equalsIgnoreCase("red") || color.equalsIgnoreCase("yellow") || color.equalsIgnoreCase("green") || color.equalsIgnoreCase("black")) {
                     server.setColor(id, nickname, color);
                 } else {
@@ -481,4 +578,7 @@ public class ClientMainRMI3 {
 
 
 
+
 }
+
+

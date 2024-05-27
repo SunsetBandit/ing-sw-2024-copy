@@ -1,58 +1,77 @@
-package main.java.client;
+package main.java.client.TCP;
 
 import main.java.Exceptions.*;
-import main.java.server.model.game.Game;
+import main.java.client.RMI.Skeleton;
 import main.java.server.model.player.Player;
 import main.java.server.remoteInterfaces.GameControllerInterface;
 import main.java.server.remoteInterfaces.GameManagerControllerInterface;
 import main.java.server.remoteInterfaces.SkeletonInterface;
 import main.java.view.CommandLineInterface;
-import main.java.view.GUI;
 
-import java.io.File;
-import java.io.IOException;
-import java.rmi.Naming;
+import java.io.*;
+import java.net.Socket;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.util.InputMismatchException;
 import java.util.Scanner;
 import java.util.concurrent.TimeUnit;
+
 //FUNCTIONING CLASS CLIENT MAIN RMI non toccare NON Toccare
-public class ClientMainRMI {
-
+public class ClientMainSocket {
+    private static boolean TCPconnection=true;
     private static CommandLineInterface cli = new CommandLineInterface();
-
     private static String nickname;  // identificatore univoco del giocatore
     private static int id = 0;// identificatore univoco della partita
     private static GameControllerInterface gameController;
     private static Scanner s ;
-    private static SkeletonInterface client ;
+    private static SkeletonTCP client ;
     private static GameManagerControllerInterface server;
+    private static ObjectOutputStream outputStream ;
+    private static ObjectInputStream inputStream ;
+    private static BufferedReader in;
+    private static PrintWriter out;
+    private static String response;
 
-    public ClientMainRMI() throws RemoteException {
+ public ClientMainSocket() throws RemoteException {
     }
 
     public static void main(String[] argv) {
-        //System.setProperty("java.rmi.server.hostname","127.0.0.1");
-        try {
-            s = new Scanner(System.in);
 
+        try (Socket socket=new Socket("127.0.0.1",5090)){
+                s = new Scanner(System.in);
+//            client = new SkeletonTCP();
+//
+//            outputStream = new ObjectOutputStream(socket.getOutputStream());
+//            inputStream = new ObjectInputStream(socket.getInputStream());
+//            in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+//            out = new PrintWriter(socket.getOutputStream(), true);
+//
+//            cli.drawStartScreen(0);
+//
+//            //gets the server remote object
+//
+//            SkeletonTCP client = new SkeletonTCP();
+//
+//            TimeUnit.SECONDS.sleep(1);
+//            cli.clear();
+//            cli.drawStartScreen(1);
 
-            cli.drawStartScreen(0);
+            InputStream input = socket.getInputStream();
+            BufferedReader reader = new BufferedReader(new InputStreamReader(input));
 
+            System.out.println("Client: start receiving");
 
-            //gets the server remote object
-            Registry registry = LocateRegistry.getRegistry(1099);
-            server = (GameManagerControllerInterface) registry.lookup("GameManager");
-            client = new Skeleton(server);
+            String line = reader.readLine();    // reads a line of text
 
-            TimeUnit.SECONDS.sleep(1);
-            cli.clear();
-            cli.drawStartScreen(1);
+            System.out.println(line);
 
-            chooseNickname();
-            //    lobby();
+            OutputStream outputStream1= socket.getOutputStream();
+            PrintWriter printWriter=new PrintWriter(outputStream1);
+            printWriter.println("ok ava");
+
+//            chooseNickname();
+//            lobby();
 //            objective();
 //            startercard();
 //            mainGame();
@@ -68,68 +87,98 @@ public class ClientMainRMI {
 
 
 
-
     /** Choosing a nickname: */
-    private static void chooseNickname() throws RemoteException, InterruptedException {
+    private static void chooseNickname() throws IOException, InterruptedException {
         while (true) {
             try {
                 System.out.println("Enter Your name and press Enter:");
                 nickname = s.nextLine().trim();
-                server.setNickname(nickname, client);
-                break;
-            } catch (NicknameAlreadyTakenException e) {
+
+
+                out.print("setNickname");
+                out.print(nickname);
+                response = in.readLine();
+                if(handleResponse(response))break;
+
+               /*  DA INSERIRE NELLA ECCEZZIONE DEL NOME GIA PRESO
                 cli.clear();
-                cli.drawStartScreen(1);
-                System.out.println(e.getMessage());
-            } catch (CrashedPlayerReturnException e) {
-                System.out.println("Bentornato");
-                switch (server.getGameManager().findPlayerByNickname(nickname).getGameState()){
-                    case Player.GameState.LOBBY:
-                        lobby();
-                        return;
+                cli.drawStartScreen(1);*/
 
-                    case Player.GameState.STARTERCARD:
-                        id = server.getGameIdFromNickname(nickname);
-                        gameController= server.getGameManager().findGameControllerByGameId(id);
-                        startercard();
-                        return;
-                    case Player.GameState.OBJECTIVE:
-                        id = server.getGameIdFromNickname(nickname);
-                        gameController= server.getGameManager().findGameControllerByGameId(id);
-                        objective();
-                        return;
-                    case Player.GameState.MAINGAME:
-                        id = server.getGameIdFromNickname(nickname);
-                        gameController= server.getGameManager().findGameControllerByGameId(id);
-                        try {
-                            cli.clear();
-                            client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
-                        } catch (RemoteException a) {
-                            throw new RuntimeException(a);
-                        }
-                        mainGame();
-                        return;
-                    case Player.GameState.MIDTURN:
-                        id = server.getGameIdFromNickname(nickname);
-                        gameController= server.getGameManager().findGameControllerByGameId(id);
-                        mainGame();
-                        return;
-                    case Player.GameState.ENDED:
-                        id = server.getGameIdFromNickname(nickname);
-                        gameController= server.getGameManager().findGameControllerByGameId(id);
-                        return;
+                switch (response){
 
-                }
-                break;
+                case "EXCEPTION: AlreadyJoinedException" :
+                    Exception e = new AlreadyJoinedException();
+                    System.out.println( e.getMessage());
+                    break;
+//todo finire questa merda
+
+                case "EXCEPTION: CrashedPlayerReturnException":
+
+                    System.out.println("Bentornato");
+
+                    out.print("getGameState");
+                    out.print(nickname);
+                    try{
+                        Player.GameState gamestate = (Player.GameState) inputStream.readObject();
+
+                    response = in.readLine();
+
+                    switch (gamestate){
+                        case Player.GameState.LOBBY:
+                            lobby();
+                            return;
+
+                        case Player.GameState.STARTERCARD:
+                            id = server.getGameIdFromNickname(nickname);
+                            gameController= server.getGameManager().findGameControllerByGameId(id);
+                            startercard();
+                            return;
+                        case Player.GameState.OBJECTIVE:
+                            id = server.getGameIdFromNickname(nickname);
+                            gameController= server.getGameManager().findGameControllerByGameId(id);
+                            objective();
+                            return;
+                        case Player.GameState.MAINGAME:
+                            id = server.getGameIdFromNickname(nickname);
+                            gameController= server.getGameManager().findGameControllerByGameId(id);
+                            try {
+                                cli.clear();
+                                client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
+                            } catch (RemoteException a) {
+                                throw new RuntimeException(a);
+                            }
+                            mainGame();
+                            return;
+                        case Player.GameState.MIDTURN:
+                            id = server.getGameIdFromNickname(nickname);
+                            gameController= server.getGameManager().findGameControllerByGameId(id);
+                            mainGame();
+                            return;
+                        case Player.GameState.ENDED:
+                            lobby();
+                            return;
+
+                    }
+                    }  catch (IOException |ClassNotFoundException ex){
+
+                    }
+                    break;
+
+            }
+
+            } catch (Exception e){
+                e.printStackTrace();
+
             }
 
         }
 
         //messaggio stampato sul server
         String msg = nickname + " got connected";
+        out.print("send");
+        out.print(nickname);
         server.send(msg);
         lobby();
-
     }
 
     /** Lobby loop: */
@@ -234,7 +283,7 @@ public class ClientMainRMI {
 
 
     /** First turn: */
-    private static void objective() {
+    private static void objective() throws RemoteException {
         label:
         while (true) {
             try {
@@ -264,7 +313,7 @@ public class ClientMainRMI {
     }
 
 
-    private static void startercard()  {
+    private static void startercard() throws RemoteException {
         try {
             cli.clear();
             client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
@@ -306,10 +355,10 @@ public class ClientMainRMI {
 
     /** Main game loop:*/
 
-    private static void mainGame(){
+    private static void mainGame() throws RemoteException {
 
 
-        while (true) {
+        while (server.getGameManager().findPlayerByNickname(nickname).getGameState()!= Player.GameState.ENDED) {
             try {
                 System.out.println("insert a command");
                 String action = s.nextLine().trim();
@@ -519,9 +568,21 @@ public class ClientMainRMI {
                         break;
                 }
             } catch (Exception e) {
-
+                e.printStackTrace();
             }
         }
+        try {
+            System.out.println("gioco finito");
+            String color = s.nextLine().trim();
+            server.exitGame(id, nickname);  //todo questo esplode, risolvere
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException(e);
+        }
+
+
+
+
     } //fine main game loop
 
 
@@ -554,6 +615,18 @@ public class ClientMainRMI {
 
 
     }
+
+    private static boolean handleResponse(String response) {
+        if (response.startsWith("EXCEPTION: ")) {
+            //System.out.println("Server threw an exception: ");
+           // System.out.println(response.substring(11));
+            return false; // Stampa il messaggio dell'eccezione
+        } else {
+            return true;
+            //System.out.println("Response: " + response);
+        }
+    }
+
 
 
 

@@ -1,22 +1,27 @@
-package main.java.server.controller;
+package main.java.server.controller.TCP;
 
 import main.java.Exceptions.*;
+import main.java.client.RMI.Skeleton;
 import main.java.server.model.game.Color;
 import main.java.server.model.game.GameManager;
+import main.java.server.remoteInterfaces.GameManagerControllerInterface;
+import main.java.server.remoteInterfaces.SkeletonInterface;
 
+import java.io.Serializable;
+import java.net.Socket;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 
-import main.java.server.remoteInterfaces.*;
 
-
-public class GameManagerController extends UnicastRemoteObject implements GameManagerControllerInterface {
+public class GameManagerControllerTCP extends UnicastRemoteObject implements GameManagerControllerInterface, Serializable {
 
 
     public  GameManager gameManager;
+
+
     //
 
-    public GameManagerController()throws RemoteException{
+    public GameManagerControllerTCP()throws RemoteException{
         this.gameManager= new GameManager();
     }
 
@@ -99,4 +104,7 @@ public class GameManagerController extends UnicastRemoteObject implements GameMa
         return gameManager.getSelectedGame(gameManager.findPlayerByNickname(nickname)).getId();
     }
 
+
 }
+
+

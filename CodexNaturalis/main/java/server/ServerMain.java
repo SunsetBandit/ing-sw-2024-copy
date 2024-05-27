@@ -1,14 +1,13 @@
 package main.java.server;
 
 import main.java.Exceptions.NoGamesException;
-import main.java.server.controller.GameManagerController;
+import main.java.server.controller.RMI.GameManagerController;
 import main.java.server.model.player.Player;
 import main.java.server.remoteInterfaces.GameManagerControllerInterface;
 
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.util.Scanner;

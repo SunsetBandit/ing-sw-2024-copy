@@ -1,6 +1,6 @@
 package main.java.server;
 
-import main.java.server.controller.GameManagerController;
+import main.java.server.controller.RMI.GameManagerController;
 import main.java.server.model.player.Player;
 import main.java.server.remoteInterfaces.GameManagerControllerInterface;
 
