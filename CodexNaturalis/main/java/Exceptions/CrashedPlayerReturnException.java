@@ -4,7 +4,7 @@ import java.security.PrivateKey;
 
 public class CrashedPlayerReturnException extends Exception {
 
-    private static final String DEFAULT_ERROR_MESSAGE = "User has already joined.";
+    private static final String DEFAULT_ERROR_MESSAGE = "A player crashed";
 
     public CrashedPlayerReturnException() {
         super(DEFAULT_ERROR_MESSAGE);
