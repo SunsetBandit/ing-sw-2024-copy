@@ -112,6 +112,12 @@ public  class TCPhandler extends Thread {
                             out.flush();
 
                             break;
+
+                        case "isStarted":
+                            out.writeObject(server.getGameManager().findGameById((int)in.readObject()).isStarted());
+                            out.flush();
+
+                            break;
                         case "getGameState":
                             out.writeObject(server.getGameManager().findPlayerByNickname((String) in.readObject()).getGameState());
                             out.flush();

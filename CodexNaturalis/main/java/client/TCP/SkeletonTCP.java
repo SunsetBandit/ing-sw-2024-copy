@@ -33,7 +33,7 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
                 try (ObjectOutputStream out = new ObjectOutputStream(heartbeatSocket.getOutputStream());
                      ObjectInputStream in = new ObjectInputStream(heartbeatSocket.getInputStream())) {
                     while (!Thread.currentThread().isInterrupted()) {
-                        System.out.println("messaggio inviato");
+                        //System.out.println("messaggio inviato");
                         out.writeObject(nickname);
                         out.flush();
                         Thread.sleep(3000); // 3 secondi in millisecondi

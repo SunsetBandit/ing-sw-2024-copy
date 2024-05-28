@@ -227,7 +227,6 @@ public class ClientMainSocket {
                         outputStream.writeObject(nickname);
                         outputStream.flush();
 
-                        handleResponse(inputStream.readObject());
 
                         id = (int) handleResponse(inputStream.readObject());
                         drawLobby();
@@ -248,12 +247,19 @@ public class ClientMainSocket {
         preGame();
     }
 
-    private static void preGame() throws RemoteException, InterruptedException {
+    private static void preGame() throws Exception {
 
+
+
+        outputStream.writeObject("isStarted");//nogames, alreadyjoined, gameisfull
+        outputStream.flush();
+        outputStream.writeObject(id);
+        outputStream.flush();
+        boolean isStarted = (boolean)handleResponse(inputStream.readObject());
         cicle:
-        while(!server.getGameManager().findGameById(id).isStarted()){//todo once it bugged, understand why
-            cli.clear();
-            client.drawLobby(server.getGameManager(), 2);
+        while(!isStarted){//todo once it bugged, understand why
+            drawLobby();
+
 
             if(server.isHost(id, nickname)){
                 System.out.println("!start the game when you are ready");
@@ -291,6 +297,11 @@ public class ClientMainSocket {
                 default:
                     System.out.println("Invalid command.");
             }
+            outputStream.writeObject("isStarted");//nogames, alreadyjoined, gameisfull
+            outputStream.flush();
+            outputStream.writeObject(id);
+            outputStream.flush();
+             isStarted = (boolean)handleResponse(inputStream.readObject());
         }
         objective();
     }
@@ -631,7 +642,6 @@ public class ClientMainSocket {
                     outputStream.flush();
                     handleResponse(inputStream.readObject());
 
-                    server.setColor(id, nickname, color);
                 } else {
                     throw new InvalidColorException("Invalid color.");
                 }

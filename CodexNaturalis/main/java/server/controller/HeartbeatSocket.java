@@ -23,7 +23,7 @@ public class HeartbeatSocket implements Runnable {
             while (true) {
                 message = (String)in.readObject();
                     server.sendConnectionSignal(message);
-                    System.out.println("Heartbeat received and responded");
+                    //System.out.println("Heartbeat received and responded");
 
             }
 

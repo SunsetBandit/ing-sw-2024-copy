@@ -98,6 +98,19 @@
 [Server]: You already placed a card this turn.
 [Server]: You already placed a card this turn.
 [Server]: You already placed a card this turn.
+[Server]: "Place a card before drawing"
+[Server]: "Place a card before drawing"
+[Server]: "Place a card before drawing"
+[Server]: "Place a card before drawing"
+[Server]: Place a card before drawing
+[Server]: Place a card before drawing
+[Server]: "Place a card before drawing"
+[Server]: You already placed a card this turn.
+[Server]: You already placed a card this turn.
+[Server]: Place a card before drawing
+[Server]: "Place a card before drawing"
+[Server]: "Place a card before drawing"
+[Server]: You already placed a card this turn.
 [Server]: Place a card before drawing
 [Server]: Place a card before drawing
 [Server]: Place a card before drawing

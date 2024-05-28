@@ -285,7 +285,10 @@ public class GameManager implements Serializable{
 
           for (Player player: waitingPlayers){
               try{
-              player.getClient().drawLobby(this, 2);
+
+                  if(player.getClient()!=null)player.getClient().drawLobby(this, 2);
+
+
               }catch(RemoteException e){
                   System.out.println("eccezione remota "+ player);
                   // aggiungere gestione todo
