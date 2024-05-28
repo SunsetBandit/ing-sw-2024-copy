@@ -8,59 +8,77 @@ import main.java.server.remoteInterfaces.SkeletonInterface;
 import java.io.*;
 import java.net.Socket;
 import java.rmi.RemoteException;
+import java.util.Date;
 
 
 public  class TCPhandler extends Thread {
 
-        private final Socket socket;
-        private final ObjectInputStream inputStream;
-        private final ObjectOutputStream outputStream;
-        private final BufferedReader in;
-        private final PrintWriter out;
-        private GameManagerControllerTCP server;
+    private Socket connection;
+    private GameManagerControllerInterface server;
 
-        public TCPhandler(Socket connection,GameManagerControllerTCP server){
-            this.socket= connection;
-            try {
-                this.outputStream = new ObjectOutputStream(socket.getOutputStream());
-                this.inputStream = new ObjectInputStream(socket.getInputStream());
-                this.in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-                this.out = new PrintWriter(socket.getOutputStream(), true);
-                this.server=server;
+    public TCPhandler(Socket connection, GameManagerControllerInterface server) {
+        this.connection = connection;
+        this.server = server;
 
-            } catch (IOException e) {
-                throw new RuntimeException("Connection with client failed over TCP");
-            }
-        }
-        @Override
-        public void run() {
+    }
+
+    @Override
+
+    public  void  run() {
+
+        try (ObjectOutputStream out = new ObjectOutputStream(connection.getOutputStream());
+             ObjectInputStream in = new ObjectInputStream(connection.getInputStream())) {
+
+            // Send current date and time to the client
+            out.writeObject(new Date());
+            out.flush();
+            System.out.println("Data sent to client");
+
+
+            // Read a line of input from the client
+            String clientMessage = (String) in.readObject();
+            System.out.println("Received from client: " + clientMessage);
+
             while (!Thread.currentThread().isInterrupted()) {
-                System.out.println("TAPPO");
                 try {
-                   String s = in.readLine();
-                    System.out.println(s);
-                    switch(s) {
+                    out.flush();
+                     clientMessage = (String) in.readObject();
+                    System.out.println("Received from client: " + clientMessage);
+
+                    //IMPORTANT
+                    //to manage exception is necessary to ALWAYS outputstream an object, if the method normally doesn't return anything
+                    //is necessary to make it return a token "ok".
+
+                    switch(clientMessage) {
                         case "setNickname":
-                            System.out.println("TAPPO22");
-                            server.setNickname(in.readLine(), null);
+                            System.out.println("dentro set nickname");
+                            server.setNickname((String) in.readObject(), null);
+
+                            out.writeObject("ok");
+
                             break;
                         case "joinGame":
-                            server.joinGame(Integer.parseInt(in.readLine()),in.readLine());
+                            server.joinGame((int) in.readObject(),(String) in.readObject());
+                            out.writeObject("ok");
+
                             break;
                         case "createGame":
-                            server.createGame(in.readLine());
+                           out.writeObject(server.createGame((String) in.readObject()));
                             break;
                         case "getGameManager":
                             server.getGameManager();
                             break;
                         case "showGames":
                             server.showGames();
+                            out.writeObject("ok");
+
                             break;
                         case "showColors":
-                            server.showColors(Integer.parseInt((in.readLine())));
+                            out.writeObject(server.showColors((int) in.readObject()));
                             break;
                         case "setColor":
-                            server.setColor(Integer.parseInt(in.readLine()),in.readLine(),in.readLine());
+                            server.setColor((int) in.readObject(),(String) in.readObject(),(String) in.readObject());
+                            out.writeObject("ok");
                             break;
                         case "startGame":
                             server.startGame(in.readLine());
@@ -75,16 +93,40 @@ public  class TCPhandler extends Thread {
                             server.sendConnectionSignal(in.readLine());
                             break;
                         case "getGameIdFromNickname":
-                            server.getGameIdFromNickname(in.readLine());
+                            out.writeObject(server.getGameIdFromNickname((String)in.readObject()));
+                            out.flush();
+                            break;
+
+                        case "findGameControllerByGameId":
+                            out.writeObject(server.getGameManager().findGameControllerByGameId((int)in.readObject()));
+                            out.flush();
+                            break;
+
+                        case "findPlayerByNickname":
+                            out.writeObject(server.getGameManager().findPlayerByNickname(((String)in.readObject())));
+                            out.flush();
+
+                            break;
+                        case "findGameById":
+                            out.writeObject(server.getGameManager().findGameById((int)in.readObject()));
+                            out.flush();
+
                             break;
                         case "getGameState":
-                            outputStream.writeObject(server.getGameManager().findPlayerByNickname(in.readLine()).getGameState());
+                            out.writeObject(server.getGameManager().findPlayerByNickname((String) in.readObject()).getGameState());
+                            out.flush();
                             break;
                         case "send":
-                            server.send(in.readLine());
+                            server.send((String) in.readObject());
+                            break;
+                        case "drawLobby":
+                            System.out.println("dentro drawLobby");
+                            out.writeObject(server.getGameManager());
+                            out.flush();
                             break;
                         default:
-                            System.out.println("non valido il comando porcavacca: "+ s);
+                            System.out.println("non valido il comando porcavacca: "+ clientMessage);
+
 
                     }
                 } catch (RuntimeException | IOException | CrashedPlayerReturnException | AlreadyJoinedException |
@@ -92,9 +134,27 @@ public  class TCPhandler extends Thread {
                          PlayerUndefinedException | ColorAlreadyTakenException | BlackColorException |
                          NotTheHostException | NicknameAlreadyTakenException | NotEnoughPlayersException |
                          NoPlayersInitializedException e) {
-                    out.println("EXCEPTION: " + e.getClass().getName());
+                    System.out.println("sent exception to client: "+ e.getMessage());
+                    out.writeObject(e);
+                    out.flush();
                 }
-                out.println("ok");
+            }
+
+
+        } catch (IOException e) {
+            System.err.println("I/O error: " + e.getMessage());
+        } catch (ClassNotFoundException e) {
+            throw new RuntimeException(e);
+        } finally {
+            try {
+                connection.close();
+            } catch (IOException e) {
+                System.err.println("Failed to close connection: " + e.getMessage());
             }
         }
     }
+}
+
+
+//        }
+//    }

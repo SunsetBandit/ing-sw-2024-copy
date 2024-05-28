@@ -67,6 +67,7 @@ public class GameManager implements Serializable{
                   client.sendConnectionSignal(nickname);
                   findPlayerByNickname(nickname).setClient(client);
                }else{
+
                   //todo chiamatona socket allo skeleton
 
                }

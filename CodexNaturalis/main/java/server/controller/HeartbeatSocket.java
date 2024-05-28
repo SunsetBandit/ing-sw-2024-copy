@@ -1,0 +1,42 @@
+package main.java.server.controller;
+
+import main.java.server.remoteInterfaces.GameManagerControllerInterface;
+
+import java.io.*;
+import java.net.Socket;
+
+public class HeartbeatSocket implements Runnable {
+    private Socket heartbeatSocket;
+    private GameManagerControllerInterface server;
+
+    public HeartbeatSocket(Socket heartbeatSocket, GameManagerControllerInterface server ) {
+        this.heartbeatSocket = heartbeatSocket;
+        this.server = server;
+    }
+
+    @Override
+    public void run() {
+        try (ObjectOutputStream out = new ObjectOutputStream(heartbeatSocket.getOutputStream());
+             ObjectInputStream in = new ObjectInputStream(heartbeatSocket.getInputStream())) {
+
+            String message;
+            while (true) {
+                message = (String)in.readObject();
+                    server.sendConnectionSignal(message);
+                    System.out.println("Heartbeat received and responded");
+
+            }
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        } catch (ClassNotFoundException e) {
+            throw new RuntimeException(e);
+        } finally {
+            try {
+                heartbeatSocket.close();
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+}

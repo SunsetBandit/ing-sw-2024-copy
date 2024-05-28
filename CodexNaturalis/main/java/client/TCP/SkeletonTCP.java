@@ -8,6 +8,7 @@ import main.java.server.remoteInterfaces.SkeletonInterface;
 import main.java.view.CommandLineInterface;
 
 import java.io.*;
+import java.net.Socket;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.concurrent.TimeUnit;
@@ -18,29 +19,38 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
     private  class ConnectionSignal extends Thread {
 
         private String nickname;
+        private Socket heartbeatSocket;
 
 
-        public ConnectionSignal(String nickname){
+
+        public ConnectionSignal(String nickname, Socket heartbeatSocket){
             this.nickname= nickname;
+            this.heartbeatSocket= heartbeatSocket;
         }
         @Override
         public void run() {
-            while (!Thread.currentThread().isInterrupted()) {
-                try {
-                    server.sendConnectionSignal(nickname);
-                   // System.out.println("Azione eseguita ogni dieci secondi");
 
-                    // Attendi per dieci secondi
-                    Thread.sleep(2000); // 3 secondi in millisecondi
-                } catch (InterruptedException e) {
+                try (ObjectOutputStream out = new ObjectOutputStream(heartbeatSocket.getOutputStream());
+                     ObjectInputStream in = new ObjectInputStream(heartbeatSocket.getInputStream())) {
+                    while (!Thread.currentThread().isInterrupted()) {
+                        System.out.println("messaggio inviato");
+                        out.writeObject(nickname);
+                        out.flush();
+                        Thread.sleep(3000); // 3 secondi in millisecondi
+
+                    }
+                }catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 } catch (RemoteException e) {
+                    throw new RuntimeException(e);
+                } catch (IOException e) {
                     throw new RuntimeException(e);
                 }
             }
         }
-    }
 
+
+    private Socket heartbeatSocket;
     GameManagerControllerInterface server;
     CommandLineInterface commandLineInterface = new CommandLineInterface();
     private boolean turnFlag = false;
@@ -48,8 +58,8 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
     private boolean placeFlag= false;
     String CHAT_FILE = "main/resources/chat";
 
-    public SkeletonTCP()throws RemoteException {
-        this.server = server;
+    public SkeletonTCP(Socket heartbeatSocket)throws RemoteException {
+        this.heartbeatSocket = heartbeatSocket;
     }
 
     public void messageToChat(String message)throws RemoteException{
@@ -63,7 +73,7 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
     }
 
     public void sendConnectionSignal(String nickname){
-        ConnectionSignal task = new ConnectionSignal(nickname);
+        ConnectionSignal task = new ConnectionSignal(nickname, heartbeatSocket);
         task.start();
     }
 
