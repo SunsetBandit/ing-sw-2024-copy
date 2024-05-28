@@ -19,24 +19,24 @@ import java.util.concurrent.TimeUnit;
 
 //FUNCTIONING CLASS CLIENT MAIN RMI non toccare NON Toccare
 public class ClientMainSocket {
-    private static boolean TCPconnection=true;
+    private static boolean TCPconnection = true;
     private static CommandLineInterface cli = new CommandLineInterface();
     private static String nickname;  // identificatore univoco del giocatore
     private static int id = 0;// identificatore univoco della partita
     private static GameControllerInterface gameController;
-    private static Scanner s ;
-    private static SkeletonInterface client ;
+    private static Scanner s;
+    private static SkeletonInterface client;
     private static GameManagerControllerInterface server;
-    private static ObjectOutputStream outputStream ;
-    private static ObjectInputStream inputStream ;
+    private static ObjectOutputStream outputStream;
+    private static ObjectInputStream inputStream;
     private static Object response;
 
- public ClientMainSocket() throws RemoteException {
+    public ClientMainSocket() throws RemoteException {
     }
 
     public static void main(String[] argv) {
         try (Socket socket = new Socket("127.0.0.1", 5090);
-        Socket heartbeatSocket = new Socket("127.0.0.1", 5091)) {
+             Socket heartbeatSocket = new Socket("127.0.0.1", 5091)) {
 
             //initialization of variables
             s = new Scanner(System.in);
@@ -79,10 +79,9 @@ public class ClientMainSocket {
     }
 
 
-
-
-
-    /** Choosing a nickname: */
+    /**
+     * Choosing a nickname:
+     */
     private static void chooseNickname() throws Exception {
         while (true) {
             try {
@@ -108,7 +107,7 @@ public class ClientMainSocket {
                 Player.GameState gameState = getGameState();
                 client.sendConnectionSignal(nickname);
 
-                switch (gameState){
+                switch (gameState) {
                     case Player.GameState.LOBBY:
                         lobby();
                         return;
@@ -117,7 +116,6 @@ public class ClientMainSocket {
 
                         setId();
                         setGameController();
-
 
 
                         startercard();
@@ -159,7 +157,7 @@ public class ClientMainSocket {
 
         }
 
-       // message print on the server
+        // message print on the server
         String msg = nickname + " got connected";
         outputStream.writeObject("send");
         outputStream.flush();
@@ -167,13 +165,12 @@ public class ClientMainSocket {
         outputStream.flush();
 
 
-
-
-
         lobby();
     }
 
-    /** Lobby loop: */
+    /**
+     * Lobby loop:
+     */
     private static void lobby() throws Exception {
         label:
         while (true) {
@@ -227,12 +224,13 @@ public class ClientMainSocket {
                         outputStream.writeObject(nickname);
                         outputStream.flush();
 
+                        handleResponse(inputStream.readObject());
 
                         id = (int) handleResponse(inputStream.readObject());
                         drawLobby();
                         System.out.println("You created a new game. Your game id is: " + id);
                         selectColor(cli, client, nickname, id, s, server);
-                    }catch (RemoteException e){
+                    } catch (RemoteException e) {
 
                     }
 
@@ -249,21 +247,30 @@ public class ClientMainSocket {
 
     private static void preGame() throws Exception {
 
+        cicle:
 
-
-        outputStream.writeObject("isStarted");//nogames, alreadyjoined, gameisfull
+        outputStream.writeObject("isStarted");
         outputStream.flush();
         outputStream.writeObject(id);
         outputStream.flush();
-        boolean isStarted = (boolean)handleResponse(inputStream.readObject());
-        cicle:
-        while(!isStarted){//todo once it bugged, understand why
+
+        boolean isStarted = (boolean) handleResponse(inputStream.readObject());
+
+        while (!isStarted) {//todo once it bugged, understand why
             drawLobby();
 
+            outputStream.writeObject("isHost");
+            outputStream.flush();
+            outputStream.writeObject(id);
+            outputStream.flush();
+            outputStream.writeObject(nickname);
+            outputStream.flush();
 
-            if(server.isHost(id, nickname)){
+            boolean isHost = (boolean) handleResponse(inputStream.readObject());
+
+            if (isHost) {
                 System.out.println("!start the game when you are ready");
-            } else{
+            } else {
                 System.out.println("Waiting for the host to start the game");
             }
             System.out.println("!exit to leave the current game");
@@ -273,18 +280,35 @@ public class ClientMainSocket {
             switch (action) {
                 case "!start":
                     /** start game */
+
                     try {
-                        server.startGame(nickname);
-                        break cicle ;
-                    } catch (RemoteException | NotTheHostException |NotEnoughPlayersException | NoPlayersInitializedException e) {
+                        outputStream.writeObject("startGame");
+                        outputStream.flush();
+                        outputStream.writeObject(nickname);
+                        outputStream.flush();
+
+                        handleResponse(inputStream.readObject());
+
+                        break;
+                    } catch (RemoteException | NotTheHostException | NotEnoughPlayersException |
+                             NoPlayersInitializedException e) {
                         System.out.println(e.getMessage());
                         TimeUnit.SECONDS.sleep(3);
                     }
                     break;
 
                 case "!exit":
-                    try{
-                        server.exitGame(id, nickname);
+                    try {
+
+                        outputStream.writeObject("exitGame");
+                        outputStream.flush();
+                        outputStream.writeObject(id);
+                        outputStream.flush();
+                        outputStream.writeObject(nickname);
+                        outputStream.flush();
+
+                        handleResponse(inputStream.readObject());
+
                         lobby();
                         return;
                     } catch (GameAlreadyStartedException e) {
@@ -297,23 +321,27 @@ public class ClientMainSocket {
                 default:
                     System.out.println("Invalid command.");
             }
-            outputStream.writeObject("isStarted");//nogames, alreadyjoined, gameisfull
+
+            outputStream.writeObject("isStarted");
             outputStream.flush();
             outputStream.writeObject(id);
             outputStream.flush();
-             isStarted = (boolean)handleResponse(inputStream.readObject());
+
+            isStarted = (boolean) handleResponse(inputStream.readObject());
+
         }
         objective();
     }
 
 
-    /** First turn: */
-    private static void objective() throws RemoteException {
+    /**
+     * First turn:
+     */
+    private static void objective() throws Exception {
         label:
         while (true) {
             try {
-                cli.clear();
-                cli.drawObjectiveHand(server.getGameManager().findPlayerByNickname(nickname));
+                drawObjectiveHand();
                 System.out.println("pick an objective card : !0 or !1");
                 String action = s.nextLine().trim();
 
@@ -338,11 +366,12 @@ public class ClientMainSocket {
     }
 
 
-    private static void startercard() throws RemoteException {
+    private static void startercard() throws Exception {
         try {
-            cli.clear();
-            client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
+            drawPlayingScreen();
         } catch (RemoteException e) {
+            throw new RuntimeException(e);
+        } catch (Exception e) {
             throw new RuntimeException(e);
         }
 
@@ -378,26 +407,32 @@ public class ClientMainSocket {
     }
 
 
-    /** Main game loop:*/
+    /**
+     * Main game loop:
+     */
 
-    private static void mainGame() throws RemoteException {
+    private static void mainGame() throws Exception {
 
+        Player.GameState gameState = getGameState();
 
-        while (server.getGameManager().findPlayerByNickname(nickname).getGameState()!= Player.GameState.ENDED) {
+        while (gameState != Player.GameState.ENDED) {
             try {
                 System.out.println("insert a command");
                 String action = s.nextLine().trim();
 
                 switch (action) {
                     case "!commonarea":
-                        client.drawCommonArea(server.getGameManager().findGameById(id), server.getGameManager().findPlayerByNickname(nickname));
+                        drawCommonArea();
                         break;
                     case "!playingarea":
-                        client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
+                        drawPlayingScreen();
                         break;
                     case "!chat":
                         try {
                             File chat = new File("main/resources/chat");
+
+                            //todo MI SONO FERMATO QUA
+
                             client.drawChat(chat);
                         } catch (IOException e) {
                             throw new IOException("Cannot open chat file.");
@@ -470,7 +505,7 @@ public class ClientMainSocket {
                                             break coords;
                                         } catch (InputMismatchException e) {
                                             System.out.println(e.getMessage());
-                                        }catch (NumberFormatException e){
+                                        } catch (NumberFormatException e) {
                                             System.out.println("input not valid");
                                         }
                                     }
@@ -521,7 +556,7 @@ public class ClientMainSocket {
                                                 }
                                             }
 
-                                        }catch(IndexOutOfBoundsException e){
+                                        } catch (IndexOutOfBoundsException e) {
                                             System.out.println("There is no card to draw in that position");
 
                                         }
@@ -545,7 +580,7 @@ public class ClientMainSocket {
                                                         break;
                                                 }
                                             }
-                                        }catch(DeckIsFinishedException e){
+                                        } catch (DeckIsFinishedException e) {
                                             System.out.println(e.getMessage());
                                         }
                                         break;
@@ -564,13 +599,14 @@ public class ClientMainSocket {
                         cli.clear();
                         cli.drawCommands(6);
                         help:
-                        while (true){
+                        while (true) {
                             String input = s.nextLine().trim();
-                            switch (input){
+                            switch (input) {
                                 case "!back":
                                     client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
                                     break help;
-                                default: System.out.println("Invalid command.");
+                                default:
+                                    System.out.println("Invalid command.");
                             }
                         }
                         break;
@@ -579,13 +615,14 @@ public class ClientMainSocket {
                         cli.clear();
                         cli.drawCommands(7);
                         rules:
-                        while (true){
+                        while (true) {
                             String input = s.nextLine().trim();
-                            switch (input){
+                            switch (input) {
                                 case "!back":
                                     client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
                                     break rules;
-                                default: System.out.println("Invalid command.");
+                                default:
+                                    System.out.println("Invalid command.");
                             }
                         }
                         break;
@@ -595,6 +632,14 @@ public class ClientMainSocket {
             } catch (Exception e) {
                 e.printStackTrace();
             }
+
+            outputStream.writeObject("getGameState");
+            outputStream.flush();
+            outputStream.writeObject(nickname);
+            outputStream.flush();
+
+            gameState = (Player.GameState) handleResponse(inputStream.readObject());
+
         }
         try {
             System.out.println("gioco finito");
@@ -606,14 +651,7 @@ public class ClientMainSocket {
         }
 
 
-
-
     } //fine main game loop
-
-
-
-
-
 
 
     private static void selectColor(CommandLineInterface cli, SkeletonInterface client, String nickname, int id, Scanner s, GameManagerControllerInterface server) throws Exception {
@@ -625,11 +663,11 @@ public class ClientMainSocket {
                 outputStream.flush();
                 outputStream.writeObject(id);
                 outputStream.flush();
-                System.out.println((String)handleResponse(inputStream.readObject()));
+                System.out.println((String) handleResponse(inputStream.readObject()));
 
                 String color = s.nextLine().trim();
 
-                if (getGameState().equals(Player.GameState.OBJECTIVE))return;
+                if (getGameState().equals(Player.GameState.OBJECTIVE)) return;
 
                 if (color.equalsIgnoreCase("blue") || color.equalsIgnoreCase("red") || color.equalsIgnoreCase("yellow") || color.equalsIgnoreCase("green") || color.equalsIgnoreCase("black")) {
                     outputStream.writeObject("setColor");
@@ -642,6 +680,7 @@ public class ClientMainSocket {
                     outputStream.flush();
                     handleResponse(inputStream.readObject());
 
+                    server.setColor(id, nickname, color);
                 } else {
                     throw new InvalidColorException("Invalid color.");
                 }
@@ -669,11 +708,11 @@ public class ClientMainSocket {
             // Create a new instance of the received exception class and with the same message
 
             Exception rethrownException;
-            if(receivedException.getMessage()!=null) {
-                 rethrownException = exceptionClass.getDeclaredConstructor(String.class)
+            if (receivedException.getMessage() != null) {
+                rethrownException = exceptionClass.getDeclaredConstructor(String.class)
                         .newInstance(receivedException.getMessage());
             } else {
-                 rethrownException = exceptionClass.getDeclaredConstructor(String.class)
+                rethrownException = exceptionClass.getDeclaredConstructor(String.class)
                         .newInstance("null");
             }
 
@@ -681,10 +720,10 @@ public class ClientMainSocket {
             rethrownException.initCause(receivedException);
             throw rethrownException;
 
-    } else {
-        //received object is not an exception, so we return it
+        } else {
+            //received object is not an exception, so we return it
             return response;
-    }
+        }
     }
 
     private static void setId() throws Exception {
@@ -692,25 +731,25 @@ public class ClientMainSocket {
         outputStream.flush();
         outputStream.writeObject(nickname);
         outputStream.flush();
-        id = (int)handleResponse(inputStream.readObject());
+        id = (int) handleResponse(inputStream.readObject());
 
     }
 
-    private static void setGameController()throws Exception{
+    private static void setGameController() throws Exception {
         outputStream.writeObject("findGameControllerByGameId");
         outputStream.flush();
         outputStream.writeObject(id);
         outputStream.flush();
-        gameController= (GameControllerInterface) handleResponse(inputStream.readObject());
+        gameController = (GameControllerInterface) handleResponse(inputStream.readObject());
 
     }
 
-    private static Player.GameState getGameState()throws Exception{
+    private static Player.GameState getGameState() throws Exception {
         outputStream.writeObject("getGameState");
         outputStream.flush();
         outputStream.writeObject(nickname);
         outputStream.flush();
-        return (Player.GameState)handleResponse(inputStream.readObject());
+        return (Player.GameState) handleResponse(inputStream.readObject());
 
     }
 
@@ -720,21 +759,20 @@ public class ClientMainSocket {
         outputStream.flush();
         outputStream.writeObject(nickname);
         outputStream.flush();
-        Player player= (Player)handleResponse(inputStream.readObject());
+        Player player = (Player) handleResponse(inputStream.readObject());
 
         outputStream.writeObject("findGameById");
         outputStream.flush();
         outputStream.writeObject(id);
         outputStream.flush();
-        Game game= (Game)handleResponse(inputStream.readObject());
-
+        Game game = (Game) handleResponse(inputStream.readObject());
 
 
         client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
 
     }
 
-    private static void drawLobby()throws Exception{
+    private static void drawLobby() throws Exception {
         cli.clear();
         outputStream.writeObject("drawLobby");
         outputStream.flush();
@@ -742,11 +780,40 @@ public class ClientMainSocket {
 
     }
 
+    private static void drawObjectiveHand() throws Exception {
+        cli.clear();
+        outputStream.writeObject("findPlayerByNickname");
+        outputStream.flush();
+        outputStream.writeObject(nickname);
+        outputStream.flush();
+        Player player = (Player) handleResponse(inputStream.readObject());
+
+        cli.drawObjectiveHand(server.getGameManager().findPlayerByNickname(nickname));
+    }
+
+    private static void drawCommonArea() throws Exception {
+
+        cli.clear();
+
+        outputStream.writeObject("findGameById");
+        outputStream.flush();
+        outputStream.writeObject(id);
+        outputStream.flush();
+        Game game = (Game) handleResponse(inputStream.readObject());
+
+        outputStream.writeObject("findPlayerByNickname");
+        outputStream.flush();
+        outputStream.writeObject(nickname);
+        outputStream.flush();
+        Player player = (Player) handleResponse(inputStream.readObject());
+
+        client.drawCommonArea(server.getGameManager().findGameById(id), server.getGameManager().findPlayerByNickname(nickname));
+    }
 
 
+    private static void drawchat() throws Exception{
 
-
-
+    }
 
 }
 

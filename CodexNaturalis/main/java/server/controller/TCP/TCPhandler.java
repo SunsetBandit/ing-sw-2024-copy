@@ -81,16 +81,18 @@ public  class TCPhandler extends Thread {
                             out.writeObject("ok");
                             break;
                         case "startGame":
-                            server.startGame(in.readLine());
+                            server.startGame((String) in.readObject());
+                            out.writeObject("ok");
                             break;
                         case "exitGame":
-                            server.exitGame(Integer.parseInt(in.readLine()),in.readLine());
+                            server.exitGame((int)in.readObject(),(String) in.readObject());
                             break;
                         case "isHost":
-                            server.isHost(Integer.parseInt(in.readLine()),in.readLine());
+                            server.isHost((int) in.readObject(),(String)in.readObject());
+                            out.writeObject("ok");
                             break;
                         case "sendConnectionSignal":
-                            server.sendConnectionSignal(in.readLine());
+                            server.sendConnectionSignal((String)in.readObject());
                             break;
                         case "getGameIdFromNickname":
                             out.writeObject(server.getGameIdFromNickname((String)in.readObject()));
