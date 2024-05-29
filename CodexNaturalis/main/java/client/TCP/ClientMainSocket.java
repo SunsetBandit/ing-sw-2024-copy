@@ -429,18 +429,17 @@ public class ClientMainSocket {
                         break;
                     case "!chat":
                         try {
+                            //TODO: Capire come passare la chat.
                             File chat = new File("main/resources/chat");
-
-                            //todo MI SONO FERMATO QUA
-
                             client.drawChat(chat);
+
                         } catch (IOException e) {
                             throw new IOException("Cannot open chat file.");
                         }
                         break;
 
                     case "!placecard":
-                        client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
+                        drawPlayingScreen();
                         if (!client.isTurnFlag()) System.out.println("It is not your turn.");
                         else if (!client.isPlaceFlag())
                             System.out.println("You already placed a card this turn.");
@@ -469,7 +468,7 @@ public class ClientMainSocket {
                                             index = 2;
                                             break cardpicking;
                                         default:
-                                            client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
+                                            drawPlayingScreen();
                                             System.out.println("Index not valid.");
                                             break;
                                     }
@@ -487,7 +486,7 @@ public class ClientMainSocket {
                                             side = true;
                                             break side;
                                         default:
-                                            client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
+                                            drawPlayingScreen();
                                             System.out.println("Invalid command");
                                             break;
                                     }
@@ -520,14 +519,13 @@ public class ClientMainSocket {
                                         break placing;
                                     }
                                 }
-                                client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
-
+                                drawPlayingScreen();
                             }
                         }
                         break;
 
                     case "!draw":
-                        client.drawCommonArea(server.getGameManager().findGameById(id), server.getGameManager().findPlayerByNickname(nickname));
+                        drawCommonArea();
                         if (!client.isTurnFlag()) System.out.println("It is not your turn.");
                         else if (!client.isDrawFlag()) System.out.println("Place a card before drawing");
                         else {
@@ -603,7 +601,7 @@ public class ClientMainSocket {
                             String input = s.nextLine().trim();
                             switch (input) {
                                 case "!back":
-                                    client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
+                                    drawPlayingScreen();
                                     break help;
                                 default:
                                     System.out.println("Invalid command.");
@@ -619,7 +617,7 @@ public class ClientMainSocket {
                             String input = s.nextLine().trim();
                             switch (input) {
                                 case "!back":
-                                    client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
+                                    drawPlayingScreen();
                                     break rules;
                                 default:
                                     System.out.println("Invalid command.");
@@ -633,12 +631,7 @@ public class ClientMainSocket {
                 e.printStackTrace();
             }
 
-            outputStream.writeObject("getGameState");
-            outputStream.flush();
-            outputStream.writeObject(nickname);
-            outputStream.flush();
-
-            gameState = (Player.GameState) handleResponse(inputStream.readObject());
+            gameState = getGameState();
 
         }
         try {
