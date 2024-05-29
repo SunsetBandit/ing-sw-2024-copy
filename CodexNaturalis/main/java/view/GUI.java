@@ -7,6 +7,7 @@ import javafx.geometry.Rectangle2D;
 import javafx.scene.Cursor;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.control.cell.TextFieldListCell;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.Dragboard;
@@ -22,7 +23,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
-import javafx.scene.text.Text;
+import javafx.scene.text.Font;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.animation.FadeTransition;
@@ -56,6 +57,7 @@ import main.java.server.remoteInterfaces.GameManagerControllerInterface;
 import main.java.server.remoteInterfaces.SkeletonInterface;
 
 import java.io.*;
+import java.net.URL;
 import java.nio.file.*;
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
@@ -76,7 +78,7 @@ public class GUI extends Application {
         final String CHAT_FILE = "main/resources/chat";
         TextArea chatArea = new TextArea();
         TextArea chatArea1 = new TextArea();
-
+    ScrollPane scrollGrid = new ScrollPane();
     Circle tokenRed = new Circle(30, Color.RED);
     Circle tokenBlue = new Circle(30, Color.BLUE);
     Circle tokenGreen = new Circle(30, Color.GREEN);
@@ -132,16 +134,13 @@ public class GUI extends Application {
         public Lobby(Stage stage, String nickname) throws RemoteException, InterruptedException {
             AtomicInteger id = new AtomicInteger();
             id.set(-1);
+
             this.nickname = nickname;
             ListView<String> gameListView = new ListView<>(gameNames);
-            gameListView.setStyle("-fx-text-fill: black;");
-            gameListView.setCellFactory(list -> new ListCell<String>() {
-                @Override
-                protected void updateItem(String item, boolean empty) {
-                    super.updateItem(item, empty);
-                        setText(item);
-                        setTextFill(Color.BLACK); // Set text color to black
-                }
+            gameListView.setCellFactory(param -> {
+                TextFieldListCell<String> cell = new TextFieldListCell<>();
+                cell.setStyle("-fx-text-fill: black; -fx-alignment: center;");
+                return cell;
             });
 
 
@@ -151,9 +150,8 @@ public class GUI extends Application {
             double originalHeight = 900;
             double aspectRatio = originalWidth / originalHeight;
 
-            Player client = server.getGameManager().findPlayerByNickname(nickname);
             gameManager = server.getGameManager();
-            gameNames.add(gameManager.toString());
+            //gameNames.add(gameManager.toString());
 
             Button createButton = new Button("Create Game");
             Button exitButton = new Button("Exit Game");
@@ -310,7 +308,7 @@ public class GUI extends Application {
             // Setting the game list view to be transparent
             gameListView.setStyle("-fx-background-color: transparent; -fx-control-inner-background: transparent; -fx-font-size: 25px; -fx-text-fill: black;");
             gameListView.setMaxWidth(400); // Set a max width to keep it from stretching too wide
-
+            gameListView.setTranslateY(50);
             // Center the ListView in the VBox
             VBox.setVgrow(gameListView, Priority.ALWAYS);
             VBox.setMargin(gameListView, new Insets(20, 0, 20, 0));
@@ -338,7 +336,6 @@ public class GUI extends Application {
             mainPane.setBackground(new Background(background));
 
             Scene lobby = new Scene(mainPane);
-
             // Bind the size of the mainPane to the size of the stage
             mainPane.prefWidthProperty().bind(stage.widthProperty());
             mainPane.prefHeightProperty().bind(stage.heightProperty());
@@ -363,6 +360,8 @@ public class GUI extends Application {
                 }
                 root.setPrefSize(newWidth, newHeight);
             });
+
+
 
             stage.setScene(lobby);
             stage.setFullScreen(true);
@@ -473,7 +472,7 @@ public class GUI extends Application {
 
             // Add an event handler to update the x-coordinate after the stage is shown
             setOnShowing(event -> {
-                double updatedX = bounds.getMaxX() - bounds.getWidth() * 0.565;
+                double updatedX = bounds.getMaxX() - bounds.getWidth()*0.5 - (root.getChildren().size()*60 + 20)*0.5;
                 setX(updatedX);
             });
         }
@@ -530,6 +529,7 @@ public class GUI extends Application {
 
     private class MainGame extends Stage {
         int selectedCard;
+        double cardX, cardY, paneX, paneY;
         public MainGame(Stage stage, String nickname) throws DeckIsFinishedException, RemoteException, PlayerUndefinedException, NotPlaceableException {
             HBox gold, resource, resourceLine, goldLine, playerHand;
 
@@ -539,7 +539,28 @@ public class GUI extends Application {
             final int[] numCardPlaced = {0};
             double screenX = Screen.getPrimary().getBounds().getWidth();
             double screenY = Screen.getPrimary().getBounds().getHeight();
+            // Original dimensions and screen size
+            double originalCardWidth = 200;
+            double originalCardHeight = 133;
+            double originalPaneWidth = 152;
+            double originalPaneHeight = 75;
+            double originalScreenWidth = 1920; // Full HD width
+            double originalScreenHeight = 1080; // Full HD height
 
+            // Get current screen dimensions
+            Rectangle2D screenBounds = Screen.getPrimary().getBounds();
+            double currentScreenWidth = screenBounds.getWidth();
+            double currentScreenHeight = screenBounds.getHeight();
+
+            // Calculate scaling factors
+            double widthScalingFactor = currentScreenWidth / originalScreenWidth;
+            double heightScalingFactor = currentScreenHeight / originalScreenHeight;
+
+            // Apply the scaling factors to original card dimensions
+            cardX = originalCardWidth / widthScalingFactor;
+            cardY = originalCardHeight / heightScalingFactor;
+            paneX = originalPaneWidth / widthScalingFactor;
+            paneY = originalPaneHeight / heightScalingFactor;
             final int GRID_SIZE = 6;
 
             GridPane grid = new GridPane();
@@ -562,7 +583,7 @@ public class GUI extends Application {
             playerHand.setSpacing(5);
             grid.setHgap(5); // Horizontal padding
             grid.setVgap(5); // Vertical padding
-            grid.setTranslateX(-screenX/20);
+            grid.setTranslateX(-screenX/19);
 
             playerHand.setAlignment(Pos.CENTER);
             grid.setAlignment(Pos.CENTER);
@@ -621,7 +642,8 @@ public class GUI extends Application {
             drawCommonCards(gold,resource,topGold,topResource,resourceLine, goldLine, nickname, playerHand, stage);
 
             grid.setPadding(new Insets(80));
-            ScrollPane scrollGrid = new ScrollPane(grid);
+            scrollGrid.setContent(grid);
+            scrollGrid.setVvalue(1);
             scrollGrid.setStyle("-fx-background-color: transparent; -fx-background: none; -fx-background-image: url('oak-plank.png'); -fx-background-repeat: repeat;");
 
             scrollGrid.setFitToHeight(true);
@@ -629,11 +651,15 @@ public class GUI extends Application {
             scrollGrid.setPrefHeight(0.7*screenY);
             grid.setAlignment(Pos.TOP_CENTER);
             HBox chatHand = new HBox(chat, hand);
-            chatHand.setSpacing(screenX/10);
+            chatHand.setSpacing(screenX/18);
+
             VBox commonCards = new VBox(resource, gold, chat1);
+            commonCards.setSpacing(50);
+            commonCards.setAlignment(Pos.CENTER);
             VBox playerArea = new VBox(scrollGrid, chatHand);
             playerArea.setStyle("-fx-background-color: transparent; -fx-background: none; -fx-background-image: url('spruce-plank.png'); -fx-background-repeat: repeat;");
-            HBox commonArea = new HBox(commonCards, scoreBoardPane);
+
+            HBox commonArea = new HBox(scoreBoardPane, commonCards);
             commonArea.setSpacing(50);
             playerArea.setAlignment(Pos.CENTER);
             playerArea.setFillWidth(true);
@@ -747,7 +773,7 @@ public class GUI extends Application {
                         }
                     }
                 });
-                playerTab.setStyle("-fx-background-color: transparent; -fx-background: none; -fx-background-image: url('birch-plank.png'); -fx-background-repeat: repeat;");
+                playerTab.setStyle("-fx-text-color: white ;-fx-background-color: transparent; -fx-background: none; -fx-background-image: url('birch-plank.png'); -fx-background-repeat: repeat;");
                 tabPane.getTabs().add(playerTab);
             }
         }
@@ -799,6 +825,7 @@ public class GUI extends Application {
 
         private void drawOthersGrid(GridPane grid, String nickname) throws RemoteException {
             grid.getChildren().clear();
+            scrollGrid.setVvalue(1);
             PlayableGrid playableGrid = server.getGameManager().findPlayerByNickname(nickname).getPlayerArea().getGridOfCards();
             int maxX=0, maxY=0, minX=playableGrid.getWidth(),minY= playableGrid.getHeight();
 
@@ -833,8 +860,8 @@ public class GUI extends Application {
             for (int i = maxX+1;i>=minX-1; i--) {
                 for (int j=maxY+1;j>=minY-1;j--) {
                     Pane pane = new Pane();
-                    pane.setPrefSize(152, 75);
-                    pane.setMinSize(152, 75);
+                    pane.setPrefSize(paneX, paneY);
+                    pane.setMinSize(paneX, paneY);
                     pane.setStyle("-fx-background-color: transparent;");
                     pane.setViewOrder(100);
 
@@ -854,6 +881,7 @@ public class GUI extends Application {
 
         private void drawGridPane(GridPane grid, HBox playerHand, String nickname, Stage stage) throws RemoteException {
             grid.getChildren().clear();
+            scrollGrid.setVvalue(1);
             PlayableGrid playableGrid = server.getGameManager().findPlayerByNickname(nickname).getPlayerArea().getGridOfCards();
             int maxX=0, maxY=0, minX=playableGrid.getWidth(),minY= playableGrid.getHeight();
 
@@ -886,8 +914,8 @@ public class GUI extends Application {
             for (int i = maxX+1;i>=minX-1; i--) {
                 for (int j=maxY+1;j>=minY-1;j--) {
                     Pane pane = new Pane();
-                    pane.setPrefSize(152, 75);
-                    pane.setMinSize(152, 75);
+                    pane.setPrefSize(paneX, paneY);
+                    pane.setMinSize(paneX, paneY);
                     pane.setStyle("-fx-background-color: rgba(255, 255, 255, 0.5);"); // Sets background color to grey with 50% opacity
                     pane.setViewOrder(100);
 
@@ -1057,9 +1085,9 @@ public class GUI extends Application {
 
 
 
-            ImageView imageView = new ImageView(new Image(cardImagePath, 200, 133, false, false));
-            imageView.setFitWidth(200);
-            imageView.setFitHeight(133);
+            ImageView imageView = new ImageView(new Image(cardImagePath, cardX, cardY, false, false));
+            imageView.setFitWidth(cardX);
+            imageView.setFitHeight(cardY);
             imageView.setPreserveRatio(true);
 
             // Create CardView containing the ImageView
@@ -1112,24 +1140,24 @@ public class GUI extends Application {
                     break;
             }
             imageView = new ImageView(image);
-            imageView.setFitWidth(200);
-            imageView.setFitHeight(133);
+            imageView.setFitWidth(cardX);
+            imageView.setFitHeight(cardY);
             final ImageView[] finalImageView = {imageView};
             finalImageView[0].setOnMouseEntered(mouseEvent -> {
                 finalImageView[0].setCursor(Cursor.HAND);
 
             });
 
-            Rectangle rightBorder = new Rectangle(10, 133, Color.BROWN);
-            Rectangle bottomBorder = new Rectangle(205, 10, Color.BROWN);
+            Rectangle rightBorder = new Rectangle(10, cardY, Color.DARKGREEN);
+            Rectangle bottomBorder = new Rectangle(cardX+10, 10, Color.DARKGREEN);
 
             // StackPane to hold the image and the borders
             StackPane stackPane = new StackPane();
             stackPane.getChildren().addAll( rightBorder, bottomBorder, imageView);
 
             // Adjust border positions
-            StackPane.setMargin(rightBorder, new Insets(0, 0, 0, 210-5));
-            StackPane.setMargin(bottomBorder, new Insets(133-3, 0, 0, 0));
+            StackPane.setMargin(rightBorder, new Insets(0, 0, 0, cardX-15));
+            StackPane.setMargin(bottomBorder, new Insets(cardY-3, 0, 0, 0));
 
             // Adjust alignment of borders
             StackPane.setAlignment(rightBorder, Pos.BOTTOM_RIGHT); // Adjust alignment as needed
@@ -1201,11 +1229,11 @@ public class GUI extends Application {
                 } else {
                     cardImagePath = "file:main/resources/Cards/Fronts/" + cardId + ".png";
                 }
-                Image cardImage = new Image(cardImagePath, 200, 133, false, false);
+                Image cardImage = new Image(cardImagePath, cardX, cardY, false, false);
                 PlayableCard playableCard = new PlayableCard(goldCard);
                 CardView card = new CardView(playableCard, new ImageView(cardImage));
-                card.getImageView().setFitWidth(200);
-                card.getImageView().setFitHeight(133);
+                card.getImageView().setFitWidth(cardX);
+                card.getImageView().setFitHeight(cardY);
                 goldLine.getChildren().add(card);
 
                 card.setOnMouseEntered(mouseEvent -> {
@@ -1244,11 +1272,11 @@ public class GUI extends Application {
                 } else {
                     cardImagePath = "file:main/resources/Cards/Fronts/" + cardId + ".png";
                 }
-                Image cardImage = new Image(cardImagePath, 200, 133, false, false);
+                Image cardImage = new Image(cardImagePath, cardX, cardY, false, false);
                 PlayableCard playableCard = new PlayableCard(resourceCard);
                 CardView card = new CardView(playableCard, new ImageView(cardImage));
-                card.getImageView().setFitWidth(200);
-                card.getImageView().setFitHeight(133);
+                card.getImageView().setFitWidth(cardX);
+                card.getImageView().setFitHeight(cardY);
                 resourceLine.getChildren().add(card);
 
                 card.setOnMouseEntered(mouseEvent -> {
@@ -1290,7 +1318,7 @@ public class GUI extends Application {
                 }else {
                     cardImagePath = "file:main/resources/Cards/Fronts/"+cardId+".png";
                 }
-                Image cardImage = new Image(cardImagePath,200,133,false,false);
+                Image cardImage = new Image(cardImagePath,cardX,cardY,false,false);
                 ImageView card = new ImageView(cardImage);
                 objectiveHand.getChildren().add(card);
 
@@ -1358,10 +1386,10 @@ public class GUI extends Application {
                         cardImagePath = "file:main/resources/Cards/Backs/"+cardId+".png";
                     }
                 }
-                Image cardImage = new Image(cardImagePath,200,133,false,false);
+                Image cardImage = new Image(cardImagePath,cardX,cardY,false,false);
                 CardView card = new CardView ((PlayableCard)rc, new ImageView(cardImage));
-                card.getImageView().setFitWidth(200);
-                card.getImageView().setFitHeight(133);
+                card.getImageView().setFitWidth(cardX);
+                card.getImageView().setFitHeight(cardY);
                 playerHand.getChildren().add(card);
 
                 card.setOnMouseEntered(mouseEvent -> {
