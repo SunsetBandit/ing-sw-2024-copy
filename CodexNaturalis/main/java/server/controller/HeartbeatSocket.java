@@ -18,8 +18,13 @@ public class HeartbeatSocket implements Runnable {
     public void run() {
         try (ObjectOutputStream out = new ObjectOutputStream(heartbeatSocket.getOutputStream());
              ObjectInputStream in = new ObjectInputStream(heartbeatSocket.getInputStream())) {
-
             String message;
+
+            //first time it gets a ping from the client it saves the socket where to send system messages
+            message = (String)in.readObject();
+            server.setClientSocket(heartbeatSocket, message);
+            //player col socket saved
+
             while (true) {
                 message = (String)in.readObject();
                     server.sendConnectionSignal(message);

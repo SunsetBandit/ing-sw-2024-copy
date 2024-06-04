@@ -1,4 +1,6 @@
 package main.java.server.model.game;
+import java.io.IOException;
+import java.io.ObjectOutputStream;
 import java.io.Serializable;
 
 import main.java.Exceptions.*;
@@ -68,7 +70,7 @@ public class GameManager implements Serializable{
                   findPlayerByNickname(nickname).setClient(client);
                }else{
 
-                  //todo chiamatona socket allo skeleton
+                  //send connection signal viene chiamato nella classe ClientMainSocket
 
                }
 
@@ -88,7 +90,7 @@ public class GameManager implements Serializable{
             if (client!=null) {
                 client.sendConnectionSignal(nickname);
             }else{
-            //todo chiamatona socket allo skeleton
+            //send connection signal viene chiamato nella classe ClientMainSocket
         }
 
         } catch (NicknameAlreadyTakenException e) {
@@ -287,11 +289,17 @@ public class GameManager implements Serializable{
               try{
 
                   if(player.getClient()!=null)player.getClient().drawLobby(this, 2);
+                  else if (player.getHeartbeatSocket()!= null){
+                      ObjectOutputStream out = new ObjectOutputStream(player.getHeartbeatSocket().getOutputStream());
+                      out.writeObject("drawlobby");
+                  }
 
 
               }catch(RemoteException e){
                   System.out.println("eccezione remota "+ player);
                   // aggiungere gestione todo
+              } catch (IOException e) {
+                  throw new RuntimeException(e);
               }
           }
 

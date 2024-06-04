@@ -2,6 +2,7 @@ package main.java.server.remoteInterfaces;
 import main.java.Exceptions.*;
 import main.java.server.model.game.GameManager;
 
+import java.net.Socket;
 import java.rmi.*;
 
 
@@ -21,6 +22,7 @@ public interface GameManagerControllerInterface extends Remote {
     public boolean isHost(int id, String nickname) throws RemoteException;
     public void sendConnectionSignal(String nickname)throws RemoteException;
     public int getGameIdFromNickname(String nickname)throws RemoteException;
+    public void setClientSocket(Socket heartbeatSocket, String nickname) throws RemoteException;
 
 }
 

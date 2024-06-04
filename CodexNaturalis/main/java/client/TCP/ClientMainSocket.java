@@ -765,7 +765,7 @@ public class ClientMainSocket {
 
     }
 
-    private static void drawLobby() throws Exception {
+    static void drawLobby() throws Exception {
         cli.clear();
         outputStream.writeObject("drawLobby");
         outputStream.flush();

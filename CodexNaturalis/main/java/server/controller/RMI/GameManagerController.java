@@ -4,6 +4,7 @@ import main.java.Exceptions.*;
 import main.java.server.model.game.Color;
 import main.java.server.model.game.GameManager;
 
+import java.net.Socket;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 
@@ -97,6 +98,11 @@ public class GameManagerController extends UnicastRemoteObject implements GameMa
 
     public int getGameIdFromNickname(String nickname){
         return gameManager.getSelectedGame(gameManager.findPlayerByNickname(nickname)).getId();
+    }
+
+    public void setClientSocket(Socket heartbeatSocket, String nickname){
+        gameManager.findPlayerByNickname(nickname).setHeartbeatSocket(heartbeatSocket);
+
     }
 
 }

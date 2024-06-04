@@ -1,5 +1,6 @@
 package main.java.client.TCP;
 
+import main.java.Exceptions.*;
 import main.java.server.model.game.Game;
 import main.java.server.model.game.GameManager;
 import main.java.server.model.player.Player;
@@ -11,6 +12,7 @@ import java.io.*;
 import java.net.Socket;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
+import java.util.Date;
 import java.util.concurrent.TimeUnit;
 
 //todo aggiungere sistema di semafori per thread, serve?
@@ -31,7 +33,7 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
         public void run() {
 
                 try (ObjectOutputStream out = new ObjectOutputStream(heartbeatSocket.getOutputStream());
-                     ObjectInputStream in = new ObjectInputStream(heartbeatSocket.getInputStream())) {
+                ObjectInputStream in = new ObjectInputStream(heartbeatSocket.getInputStream())) {
                     while (!Thread.currentThread().isInterrupted()) {
                         //System.out.println("messaggio inviato");
                         out.writeObject(nickname);
@@ -46,8 +48,74 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
                 } catch (IOException e) {
                     throw new RuntimeException(e);
                 }
-            }
         }
+    }
+
+    private  class PrintManager extends Thread {
+
+        private String nickname;
+        private Socket heartbeatSocket;
+
+
+        public PrintManager(String nickname, Socket heartbeatSocket) {
+            this.nickname = nickname;
+            this.heartbeatSocket = heartbeatSocket;
+        }
+
+        @Override
+        public void run() {
+
+            try (ObjectInputStream in = new ObjectInputStream(heartbeatSocket.getInputStream())) {
+
+
+                while (!Thread.currentThread().isInterrupted()) {
+                    try {
+
+                        String clientMessage = (String) in.readObject();
+                        System.out.println("Received from client: " + clientMessage);
+
+                        //IMPORTANT
+                        //to manage exception is necessary to ALWAYS outputstream an object, if the method normally doesn't return anything
+                        //is necessary to make it return a token "ok".
+
+                        switch (clientMessage) {
+                            case "drawLobby":
+                                ClientMainSocket.drawLobby();
+
+                                break;
+                            case "joinGame":
+
+
+                                break;
+                            case "createGame":
+                                break;
+                            case "getGameManager":
+                                break;
+                            default:
+                                System.out.println("non valido il comando porcavacca: " + clientMessage);
+
+
+                        }
+
+                    } catch (ClassNotFoundException e) {
+                        throw new RuntimeException(e);
+                    } catch (Exception e) {
+                        throw new RuntimeException(e);
+                    }
+                }
+                } catch(RemoteException e){
+                    throw new RuntimeException(e);
+                } catch(IOException e){
+                    throw new RuntimeException(e);
+
+                }
+
+            }
+
+    }
+
+
+
 
 
     private Socket heartbeatSocket;
@@ -75,6 +143,8 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
     public void sendConnectionSignal(String nickname){
         ConnectionSignal task = new ConnectionSignal(nickname, heartbeatSocket);
         task.start();
+        //PrintManager task2 = new PrintManager(nickname, heartbeatSocket);
+        //task2.start();
     }
 
     public void freeze(int timeout) throws RemoteException, InterruptedException {

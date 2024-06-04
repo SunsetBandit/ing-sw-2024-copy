@@ -11,6 +11,7 @@ import main.java.server.model.player.playarea.PlayerArea;
 import main.java.server.remoteInterfaces.SkeletonInterface;
 
 import java.io.Serializable;
+import java.net.Socket;
 import java.util.ArrayList;
 import java.util.Iterator;
 
@@ -19,6 +20,7 @@ public class Player implements Serializable {
     int maxHeightOfThePlayerArea = 100;
    int maxNumOfPlayableCards = 50;
     int maxNumOfObjectives = 50;
+    Socket heartbeatSocket;
 
 
     boolean crashed = false;
@@ -330,5 +332,14 @@ public class Player implements Serializable {
         this.placedcards = placedcards;
     }
 
+    public Socket getHeartbeatSocket() {
+        return heartbeatSocket;
+    }
+
+    public void setHeartbeatSocket(Socket heartbeatSocket) {
+        this.heartbeatSocket = heartbeatSocket;
+    }
 }
+
+
 
