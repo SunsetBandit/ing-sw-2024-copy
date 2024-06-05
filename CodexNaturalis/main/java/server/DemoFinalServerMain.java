@@ -1,4 +1,5 @@
 package main.java.server;
+
 import main.java.server.controller.HeartbeatSocket;
 import main.java.server.controller.RMI.GameManagerController;
 import main.java.server.controller.TCP.TCPhandler;
@@ -16,10 +17,13 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class DemoFinalServerMain {
+    private static volatile boolean running = true;
+
     public static void main(String[] args) {
         String workingDirectory = System.getProperty("user.dir");
         System.out.println("Working Directory: " + workingDirectory);
 
+        // Initialize RMI
         GameManagerControllerInterface server;
         try {
             server = new GameManagerController();
@@ -27,57 +31,71 @@ public class DemoFinalServerMain {
             registry.rebind("GameManager", server);
             Naming.rebind("GameManager", server);
             System.out.println("Server RMI Object is ready!");
-        } catch (RemoteException e) {
+        } catch (RemoteException | MalformedURLException e) {
             throw new RuntimeException("Failed to create GameManagerControllerRMI", e);
-        } catch (MalformedURLException e) {
-            throw new RuntimeException(e);
         }
 
+        ExecutorService executor = Executors.newCachedThreadPool();
 
-        try (ServerSocket dataListener = new ServerSocket(5090);
-             ServerSocket heartbeatListener = new ServerSocket(5091)) {
+        // Heartbeat communication server
+        new Thread(() -> {
+            try (ServerSocket heartbeatListener = new ServerSocket(5091)) {
+                System.out.println("Server TCP for Heartbeat is ready!");
 
-            System.out.println("Server TCP is ready!");
-
-            ExecutorService executor = Executors.newCachedThreadPool();
-
-            // Accept connections for heartbeat communication
-            executor.execute(() -> {
-                try {
-                    while (true) {
-                        Socket connection = heartbeatListener.accept();
-                        executor.execute(new HeartbeatSocket(connection , server));
-                    }
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            });
-
-            // Accept connections for data communication
-         //  executor.execute(() -> {
-                while (true) {
+                while (running) {
                     try {
-                        Socket connection = dataListener.accept();
+                        Socket connection = heartbeatListener.accept();
+                        executor.execute(new HeartbeatSocket(connection, server));
+                    } catch (IOException e) {
+                        if (running) {
+                            e.printStackTrace();
+                        }
+                    }
+                }
+            } catch (IOException e) {
+                System.err.println("Failed to start Heartbeat TCP server: " + e.getMessage());
+            }
+        }).start();
+
+        // Data communication server
+        new Thread(() -> {
+            try (ServerSocket dataListener = new ServerSocket(5090)) {
+                System.out.println("Server TCP for Data Communication is ready!");
+
+                while (running) {
+                    try {
+                        Socket clientSocket = dataListener.accept();
                         System.out.println("Connection accepted");
 
                         // Create a new thread for each client connection
-                        TCPhandler task = new TCPhandler(connection, server);
+                        TCPhandler task = new TCPhandler(clientSocket, server);
                         new Thread(task).start();
-
                     } catch (IOException e) {
-                        System.err.println("I/O error: " + e.getMessage());
+                        if (running) {
+                            e.printStackTrace();
+                        }
                     }
-                }//todo decidere se il try va dentro
+                }
+            } catch (IOException e) {
+                System.err.println("Failed to start Data Communication TCP server: " + e.getMessage());
+            }
+        }).start();
 
-         //   });
-
-
-
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+        // Shutdown hook to ensure the executor is properly terminated
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            running = false;
+            executor.shutdown();
+            try {
+                if (!executor.awaitTermination(60, java.util.concurrent.TimeUnit.SECONDS)) {
+                    executor.shutdownNow();
+                    if (!executor.awaitTermination(60, java.util.concurrent.TimeUnit.SECONDS)) {
+                        System.err.println("Executor did not terminate");
+                    }
+                }
+            } catch (InterruptedException ie) {
+                executor.shutdownNow();
+                Thread.currentThread().interrupt();
+            }
+        }));
     }
-
-
 }
-

@@ -63,6 +63,7 @@ public  class TCPhandler extends Thread {
 
                             break;
                         case "createGame":
+
                            out.writeObject(server.createGame((String) in.readObject()));
                             break;
                         case "getGameManager":
@@ -89,7 +90,7 @@ public  class TCPhandler extends Thread {
                             break;
                         case "isHost":
                             server.isHost((int) in.readObject(),(String)in.readObject());
-                            out.writeObject("ok");
+                            out.writeObject(server.isHost((int) in.readObject(),(String)in.readObject()));
                             break;
                         case "sendConnectionSignal":
                             server.sendConnectionSignal((String)in.readObject());

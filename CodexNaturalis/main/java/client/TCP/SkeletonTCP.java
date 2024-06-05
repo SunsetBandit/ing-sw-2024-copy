@@ -35,10 +35,10 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
                 try (ObjectOutputStream out = new ObjectOutputStream(heartbeatSocket.getOutputStream());
                 ObjectInputStream in = new ObjectInputStream(heartbeatSocket.getInputStream())) {
                     while (!Thread.currentThread().isInterrupted()) {
-                        //System.out.println("messaggio inviato");
+                       // System.out.println("messaggio inviato");
                         out.writeObject(nickname);
                         out.flush();
-                        Thread.sleep(3000); // 3 secondi in millisecondi
+                        Thread.sleep(6000); // 3 secondi in millisecondi
 
                     }
                 }catch (InterruptedException e) {
@@ -72,14 +72,14 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
                     try {
 
                         String clientMessage = (String) in.readObject();
-                        System.out.println("Received from client: " + clientMessage);
+                        System.out.println("Received from server: " + clientMessage);
 
                         //IMPORTANT
                         //to manage exception is necessary to ALWAYS outputstream an object, if the method normally doesn't return anything
                         //is necessary to make it return a token "ok".
 
                         switch (clientMessage) {
-                            case "drawLobby":
+                            case "drawlobby":
                                 ClientMainSocket.drawLobby();
 
                                 break;
@@ -143,8 +143,8 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
     public void sendConnectionSignal(String nickname){
         ConnectionSignal task = new ConnectionSignal(nickname, heartbeatSocket);
         task.start();
-        //PrintManager task2 = new PrintManager(nickname, heartbeatSocket);
-        //task2.start();
+        PrintManager task2 = new PrintManager(nickname, heartbeatSocket);
+        task2.start();
     }
 
     public void freeze(int timeout) throws RemoteException, InterruptedException {

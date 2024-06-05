@@ -39,7 +39,7 @@ public class GameManager implements Serializable{
         this.gameControllerGameMap= new HashMap<GameControllerInterface, Game>();
         //following attributes for disconnection monitoring
         this.crashedPlayers= new ArrayList<Player>();
-        this.connectionController = new Heartbeats(this, 2000, 5000);
+        this.connectionController = new Heartbeats(this, 4000, 10000);
     }
 
 
@@ -290,7 +290,8 @@ public class GameManager implements Serializable{
 
                   if(player.getClient()!=null)player.getClient().drawLobby(this, 2);
                   else if (player.getHeartbeatSocket()!= null){
-                      ObjectOutputStream out = new ObjectOutputStream(player.getHeartbeatSocket().getOutputStream());
+                      System.out.println("tentativo di stampa lobby");
+                      ObjectOutputStream out = player.getOut();
                       out.writeObject("drawlobby");
                   }
 

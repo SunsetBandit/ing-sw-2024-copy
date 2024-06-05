@@ -10,6 +10,8 @@ import main.java.server.model.player.playarea.PlayableCard;
 import main.java.server.model.player.playarea.PlayerArea;
 import main.java.server.remoteInterfaces.SkeletonInterface;
 
+import java.io.IOException;
+import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.net.Socket;
 import java.util.ArrayList;
@@ -20,7 +22,8 @@ public class Player implements Serializable {
     int maxHeightOfThePlayerArea = 100;
    int maxNumOfPlayableCards = 50;
     int maxNumOfObjectives = 50;
-    Socket heartbeatSocket;
+  private transient Socket heartbeatSocket;
+  private transient ObjectOutputStream out ;
 
 
     boolean crashed = false;
@@ -338,6 +341,15 @@ public class Player implements Serializable {
 
     public void setHeartbeatSocket(Socket heartbeatSocket) {
         this.heartbeatSocket = heartbeatSocket;
+        try {
+            this.out = new ObjectOutputStream(heartbeatSocket.getOutputStream());
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public ObjectOutputStream getOut() {
+        return out;
     }
 }
 

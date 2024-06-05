@@ -34,7 +34,7 @@ public class ClientMainSocket {
     public ClientMainSocket() throws RemoteException {
     }
 
-    public static void main(String[] argv) {
+    public  synchronized static void main(String[] argv) {
         try (Socket socket = new Socket("127.0.0.1", 5090);
              Socket heartbeatSocket = new Socket("127.0.0.1", 5091)) {
 
@@ -82,7 +82,7 @@ public class ClientMainSocket {
     /**
      * Choosing a nickname:
      */
-    private static void chooseNickname() throws Exception {
+    private  synchronized static void chooseNickname() throws Exception {
         while (true) {
             try {
                 System.out.println("Enter Your name and press Enter:");
@@ -171,7 +171,7 @@ public class ClientMainSocket {
     /**
      * Lobby loop:
      */
-    private static void lobby() throws Exception {
+    private synchronized static void lobby() throws Exception {
         label:
         while (true) {
             drawLobby();
@@ -224,7 +224,6 @@ public class ClientMainSocket {
                         outputStream.writeObject(nickname);
                         outputStream.flush();
 
-                        handleResponse(inputStream.readObject());
 
                         id = (int) handleResponse(inputStream.readObject());
                         drawLobby();
@@ -245,7 +244,7 @@ public class ClientMainSocket {
         preGame();
     }
 
-    private static void preGame() throws Exception {
+    private synchronized static void preGame() throws Exception {
 
         cicle:
 
@@ -337,7 +336,7 @@ public class ClientMainSocket {
     /**
      * First turn:
      */
-    private static void objective() throws Exception {
+    private synchronized static void objective() throws Exception {
         label:
         while (true) {
             try {
@@ -366,7 +365,7 @@ public class ClientMainSocket {
     }
 
 
-    private static void startercard() throws Exception {
+    private synchronized static void startercard() throws Exception {
         try {
             drawPlayingScreen();
         } catch (RemoteException e) {
@@ -411,7 +410,7 @@ public class ClientMainSocket {
      * Main game loop:
      */
 
-    private static void mainGame() throws Exception {
+    private synchronized static void mainGame() throws Exception {
 
         Player.GameState gameState = getGameState();
 
@@ -647,7 +646,7 @@ public class ClientMainSocket {
     } //fine main game loop
 
 
-    private static void selectColor(CommandLineInterface cli, SkeletonInterface client, String nickname, int id, Scanner s, GameManagerControllerInterface server) throws Exception {
+    private synchronized static void selectColor(CommandLineInterface cli, SkeletonInterface client, String nickname, int id, Scanner s, GameManagerControllerInterface server) throws Exception {
         while (true) {
             try {
                 System.out.println("Pick a color:");
@@ -673,7 +672,6 @@ public class ClientMainSocket {
                     outputStream.flush();
                     handleResponse(inputStream.readObject());
 
-                    server.setColor(id, nickname, color);
                 } else {
                     throw new InvalidColorException("Invalid color.");
                 }
@@ -681,6 +679,7 @@ public class ClientMainSocket {
 
             } catch (Exception e) {
                 drawLobby();
+                e.printStackTrace();
                 System.out.println(e.getMessage());
             }
 
@@ -689,7 +688,7 @@ public class ClientMainSocket {
 
     }
 
-    private static Object handleResponse(Object response) throws Exception {
+    private synchronized static Object handleResponse(Object response) throws Exception {
 
         if (response instanceof Exception receivedException) {
 
@@ -719,7 +718,7 @@ public class ClientMainSocket {
         }
     }
 
-    private static void setId() throws Exception {
+    private synchronized static void setId() throws Exception {
         outputStream.writeObject("getGameIdFromNickname");
         outputStream.flush();
         outputStream.writeObject(nickname);
@@ -728,7 +727,7 @@ public class ClientMainSocket {
 
     }
 
-    private static void setGameController() throws Exception {
+    private synchronized static void setGameController() throws Exception {
         outputStream.writeObject("findGameControllerByGameId");
         outputStream.flush();
         outputStream.writeObject(id);
@@ -737,7 +736,7 @@ public class ClientMainSocket {
 
     }
 
-    private static Player.GameState getGameState() throws Exception {
+    private synchronized static Player.GameState getGameState() throws Exception {
         outputStream.writeObject("getGameState");
         outputStream.flush();
         outputStream.writeObject(nickname);
@@ -746,7 +745,7 @@ public class ClientMainSocket {
 
     }
 
-    private static void drawPlayingScreen() throws Exception {
+    private synchronized static void drawPlayingScreen() throws Exception {
         cli.clear();
         outputStream.writeObject("findPlayerByNickname");
         outputStream.flush();
@@ -765,7 +764,7 @@ public class ClientMainSocket {
 
     }
 
-    static void drawLobby() throws Exception {
+    static synchronized void drawLobby() throws Exception {
         cli.clear();
         outputStream.writeObject("drawLobby");
         outputStream.flush();
@@ -773,7 +772,7 @@ public class ClientMainSocket {
 
     }
 
-    private static void drawObjectiveHand() throws Exception {
+    private synchronized static void drawObjectiveHand() throws Exception {
         cli.clear();
         outputStream.writeObject("findPlayerByNickname");
         outputStream.flush();
@@ -784,7 +783,7 @@ public class ClientMainSocket {
         cli.drawObjectiveHand(server.getGameManager().findPlayerByNickname(nickname));
     }
 
-    private static void drawCommonArea() throws Exception {
+    private synchronized static void drawCommonArea() throws Exception {
 
         cli.clear();
 
@@ -804,7 +803,7 @@ public class ClientMainSocket {
     }
 
 
-    private static void drawchat() throws Exception{
+    private synchronized static void drawchat() throws Exception{
 
     }
 

@@ -10,10 +10,11 @@ import main.java.server.model.player.playarea.PlacementCard;
 import main.java.server.model.player.playarea.PlayableCard;
 import main.java.server.remoteInterfaces.GameControllerInterface;
 
+import java.io.Serializable;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 
-public class GameController extends UnicastRemoteObject implements GameControllerInterface {
+public class GameController extends UnicastRemoteObject implements Serializable, GameControllerInterface {
 
     private Game game;
 

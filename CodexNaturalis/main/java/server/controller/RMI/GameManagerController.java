@@ -4,6 +4,7 @@ import main.java.Exceptions.*;
 import main.java.server.model.game.Color;
 import main.java.server.model.game.GameManager;
 
+import java.io.Serializable;
 import java.net.Socket;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
@@ -11,7 +12,7 @@ import java.rmi.server.UnicastRemoteObject;
 import main.java.server.remoteInterfaces.*;
 
 
-public class GameManagerController extends UnicastRemoteObject implements GameManagerControllerInterface {
+public class GameManagerController extends UnicastRemoteObject implements Serializable, GameManagerControllerInterface {
 
 
     public  GameManager gameManager;
@@ -104,5 +105,6 @@ public class GameManagerController extends UnicastRemoteObject implements GameMa
         gameManager.findPlayerByNickname(nickname).setHeartbeatSocket(heartbeatSocket);
 
     }
+
 
 }
