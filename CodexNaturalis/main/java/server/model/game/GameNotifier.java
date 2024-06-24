@@ -6,6 +6,7 @@ import main.java.server.model.player.Player;
 import main.java.server.remoteInterfaces.GameControllerInterface;
 import main.java.server.remoteInterfaces.SkeletonInterface;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.rmi.RemoteException;
 import java.util.ArrayList;
@@ -14,6 +15,9 @@ import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 public class GameNotifier implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
+
     Game game;
     int currentPlayer = 0;
     int readyPlayers = 0;

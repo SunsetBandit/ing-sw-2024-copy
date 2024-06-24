@@ -319,4 +319,20 @@ public class GameManager implements Serializable{
     public void setCancelledGames(int num){
         cancelledGames = num;
     }
+
+    public void setGames(ArrayList<Game> games){
+        this.games = games;
+    }
+
+    public void setSelectedGame(HashMap<Player, Game> selectedGame){
+        this.selectedGame = selectedGame;
+    }
+
+    public Map<GameControllerInterface, Game> getGameControllerGameMap() {
+        return gameControllerGameMap;
+    }
+
+    public void setGameControllerGameMap(HashMap<GameControllerInterface, Game> gameControllerGameMap){
+        this.gameControllerGameMap = gameControllerGameMap;
+    }
 }

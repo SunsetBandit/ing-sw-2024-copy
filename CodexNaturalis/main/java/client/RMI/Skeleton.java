@@ -7,16 +7,13 @@ import main.java.server.remoteInterfaces.GameManagerControllerInterface;
 import main.java.server.remoteInterfaces.SkeletonInterface;
 import main.java.view.CommandLineInterface;
 
-import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileWriter;
-import java.io.IOException;
+import java.io.*;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.concurrent.TimeUnit;
 
 //todo aggiungere sistema di semafori per thread, serve?
-public class Skeleton extends UnicastRemoteObject implements SkeletonInterface  {
+public class Skeleton extends UnicastRemoteObject implements SkeletonInterface, Serializable {
 
     private  class ConnectionSignal extends Thread {
 

@@ -12,9 +12,7 @@ import main.java.view.CommandLineInterface;
 import java.io.*;
 import java.net.Socket;
 import java.rmi.RemoteException;
-import java.util.Date;
-import java.util.InputMismatchException;
-import java.util.Scanner;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 
 //FUNCTIONING CLASS CLIENT MAIN RMI non toccare NON Toccare
@@ -772,9 +770,19 @@ public class ClientMainSocket {
         cli.clear();
         outputStream.writeObject("drawLobby");
         outputStream.flush();
+        GameManager gameManager = new GameManager();
+        ArrayList<Game> games = (ArrayList<Game>) handleResponse(inputStream.readObject());
+        HashMap<Player, Game> selectedGame = new HashMap<>();
+        HashMap<GameControllerInterface, Game> gameControllerGameMap = new HashMap<>();
 
-        GameManager gameManager = (GameManager) handleResponse(inputStream.readObject());
-
+        if(!games.isEmpty()) {
+            selectedGame = (HashMap<Player, Game>) handleResponse(inputStream.readObject());
+            gameControllerGameMap = (HashMap<GameControllerInterface, Game>) handleResponse(inputStream.readObject());
+            gameManager = (GameManager) handleResponse(inputStream.readObject());
+        }
+        gameManager.setSelectedGame(selectedGame);
+        gameManager.setGameControllerGameMap(gameControllerGameMap);
+        gameManager.setGames(games);
         client.drawLobby(gameManager, 2);
 
     }

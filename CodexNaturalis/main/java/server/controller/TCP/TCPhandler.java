@@ -1,8 +1,10 @@
 package main.java.server.controller.TCP;
 
 import main.java.Exceptions.*;
+import main.java.server.model.game.Game;
 import main.java.server.model.game.GameManager;
 import main.java.server.model.player.Player;
+import main.java.server.remoteInterfaces.GameControllerInterface;
 import main.java.server.remoteInterfaces.GameManagerControllerInterface;
 import main.java.server.remoteInterfaces.SkeletonInterface;
 import org.w3c.dom.html.HTMLImageElement;
@@ -10,7 +12,10 @@ import org.w3c.dom.html.HTMLImageElement;
 import java.io.*;
 import java.net.Socket;
 import java.rmi.RemoteException;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 
@@ -136,8 +141,21 @@ public  class TCPhandler extends Thread {
                         case "drawLobby":
                             System.out.println("dentro drawLobby");
                             GameManager gameManager= server.getGameManager();
-                            gameManager.setCancelledGames(100); //test
-                            out.writeObject(gameManager);
+                            Map<Player, Game> selectedGame = new HashMap<>();
+                            Map<GameControllerInterface, Game> gameControllerGameMap = new HashMap<>();
+                            ArrayList<Game> games = new ArrayList<>();
+                            try{
+                                games=gameManager.getGames();
+                                selectedGame = gameManager.getSelectedGame();
+                                gameControllerGameMap = gameManager.getGameControllerGameMap();
+                                //gameManager.setCancelledGames(100); //test
+                                out.writeObject(games);
+                                out.writeObject(selectedGame);
+                                out.writeObject(gameControllerGameMap);
+                                out.writeObject(gameManager);
+                            }catch (NoGamesException e){out.writeObject(games);}
+
+                            //out.writeObject(gameManager);
                             //if (!server.getGameManager().getGames().isEmpty()) System.out.println(server.getGameManager().getGames());
 
                             out.flush();
