@@ -11,7 +11,7 @@ import java.rmi.server.UnicastRemoteObject;
 
 import main.java.server.remoteInterfaces.*;
 
-
+//todo sincronizzato tutto acdc, se bugga togliere
 public class GameManagerController extends UnicastRemoteObject implements Serializable, GameManagerControllerInterface {
 
 
@@ -22,7 +22,7 @@ public class GameManagerController extends UnicastRemoteObject implements Serial
         this.gameManager= new GameManager();
     }
 
-    public void setNickname(String nickname, SkeletonInterface client) throws RemoteException, NicknameAlreadyTakenException, CrashedPlayerReturnException {
+    public synchronized void setNickname(String nickname, SkeletonInterface client) throws RemoteException, NicknameAlreadyTakenException, CrashedPlayerReturnException {
         try {
             gameManager.setNickname(nickname, client);
 
@@ -32,11 +32,11 @@ public class GameManagerController extends UnicastRemoteObject implements Serial
     }
 
 
-    public void send(String s) throws RemoteException{
+    public synchronized void send(String s) throws RemoteException{
         System.out.println(s);
     }
 
-    public void joinGame(int id, String nickname) throws RemoteException, AlreadyJoinedException, GameIsFullException, NoGamesException, GameAlreadyStartedException {
+    public synchronized void joinGame(int id, String nickname) throws RemoteException, AlreadyJoinedException, GameIsFullException, NoGamesException, GameAlreadyStartedException {
         try{
             gameManager.joinGame(id, nickname);
         }
@@ -51,7 +51,7 @@ public class GameManagerController extends UnicastRemoteObject implements Serial
         }
     }
 
-    public int createGame(String nickname) throws RemoteException {
+    public synchronized int createGame(String nickname) throws RemoteException {
 
        return gameManager.createGame(nickname);
     }
@@ -59,11 +59,11 @@ public class GameManagerController extends UnicastRemoteObject implements Serial
 
 
     //getter
-    public GameManager getGameManager() throws RemoteException {
+    public synchronized GameManager getGameManager() throws RemoteException {
         return gameManager;
     }
 
-    public String showGames() throws NoGamesException {
+    public synchronized String showGames() throws NoGamesException {
        try{
            return gameManager.getGames().toString();
        } catch (NoGamesException e){
@@ -71,7 +71,7 @@ public class GameManagerController extends UnicastRemoteObject implements Serial
        }
     }
 
-    public String showColors(int id) throws RemoteException
+    public synchronized String showColors(int id) throws RemoteException
     {
         return gameManager.findGameById(id).getAvailableColors().toString();
     }
@@ -80,28 +80,28 @@ public class GameManagerController extends UnicastRemoteObject implements Serial
         gameManager.findGameById(id).setColorOfAPlayer(gameManager.findPlayerByNickname(nickname), Color.getColorByAbbreviation(color));
     }
 
-    public void startGame(String nickname) throws RemoteException, NotTheHostException, NotEnoughPlayersException, NoPlayersInitializedException {
+    public synchronized void startGame(String nickname) throws RemoteException, NotTheHostException, NotEnoughPlayersException, NoPlayersInitializedException {
                 gameManager.startGame(gameManager.getSelectedGame(gameManager.findPlayerByNickname(nickname)), gameManager.findPlayerByNickname(nickname));
 
     }
 
-    public void exitGame(int id, String nickname) throws GameAlreadyStartedException, RemoteException {
+    public synchronized void exitGame(int id, String nickname) throws GameAlreadyStartedException, RemoteException {
         gameManager.exitGame(gameManager.findGameById(id),gameManager.findPlayerByNickname(nickname));
     }
 
-    public boolean isHost(int id, String nickname) throws RemoteException{
+    public synchronized boolean isHost(int id, String nickname) throws RemoteException{
         return gameManager.findGameById(id).getHost()==gameManager.findPlayerByNickname(nickname);
     }
 
-    public void sendConnectionSignal(String nickname){
+    public synchronized void sendConnectionSignal(String nickname){
         gameManager.getConnectionController().clientHeartbeat(nickname);
     }
 
-    public int getGameIdFromNickname(String nickname){
+    public synchronized int getGameIdFromNickname(String nickname){
         return gameManager.getSelectedGame(gameManager.findPlayerByNickname(nickname)).getId();
     }
 
-    public void setClientSocket(Socket heartbeatSocket, String nickname){
+    public synchronized void setClientSocket(Socket heartbeatSocket, String nickname){
         gameManager.findPlayerByNickname(nickname).setHeartbeatSocket(heartbeatSocket);
 
     }

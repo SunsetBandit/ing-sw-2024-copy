@@ -81,21 +81,21 @@ public class DemoFinalServerMain {
             }
         }).start();
 
-        // Shutdown hook to ensure the executor is properly terminated
-//        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-//            running = false;
-//            executor.shutdown();
-//            try {
-//                if (!executor.awaitTermination(60, java.util.concurrent.TimeUnit.SECONDS)) {
-//                    executor.shutdownNow();
-//                    if (!executor.awaitTermination(60, java.util.concurrent.TimeUnit.SECONDS)) {
-//                        System.err.println("Executor did not terminate");
-//                    }
-//                }
-//            } catch (InterruptedException ie) {
-//                executor.shutdownNow();
-//                Thread.currentThread().interrupt();
-//            }
-//        }));
+      //   Shutdown hook to ensure the executor is properly terminated
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            running = false;
+            executor.shutdown();
+            try {
+                if (!executor.awaitTermination(60, java.util.concurrent.TimeUnit.SECONDS)) {
+                    executor.shutdownNow();
+                    if (!executor.awaitTermination(60, java.util.concurrent.TimeUnit.SECONDS)) {
+                        System.err.println("Executor did not terminate");
+                    }
+                }
+            } catch (InterruptedException ie) {
+                executor.shutdownNow();
+                Thread.currentThread().interrupt();
+            }
+        }));
     }
 }

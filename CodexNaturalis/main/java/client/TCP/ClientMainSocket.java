@@ -670,6 +670,10 @@ public class ClientMainSocket {
                     outputStream.flush();
                     outputStream.writeObject(color);
                     outputStream.flush();
+
+                    outputStream.writeObject(nickname);
+                    outputStream.flush();
+
                     handleResponse(inputStream.readObject());
 
                 } else {
@@ -768,7 +772,10 @@ public class ClientMainSocket {
         cli.clear();
         outputStream.writeObject("drawLobby");
         outputStream.flush();
-        client.drawLobby((GameManager) handleResponse(inputStream.readObject()), 2);
+
+        GameManager gameManager = (GameManager) handleResponse(inputStream.readObject());
+
+        client.drawLobby(gameManager, 2);
 
     }
 
@@ -780,7 +787,7 @@ public class ClientMainSocket {
         outputStream.flush();
         Player player = (Player) handleResponse(inputStream.readObject());
 
-        cli.drawObjectiveHand(server.getGameManager().findPlayerByNickname(nickname));
+        cli.drawObjectiveHand(player);
     }
 
     private synchronized static void drawCommonArea() throws Exception {

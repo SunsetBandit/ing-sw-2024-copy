@@ -316,4 +316,7 @@ public class GameManager implements Serializable{
         return crashedPlayers;
     }
 
+    public void setCancelledGames(int num){
+        cancelledGames = num;
+    }
 }

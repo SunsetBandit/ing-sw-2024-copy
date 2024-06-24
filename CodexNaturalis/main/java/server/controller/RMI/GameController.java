@@ -108,7 +108,7 @@ public class GameController extends UnicastRemoteObject implements Serializable,
         if (idCard ==1)player.getObjectiveCards().remove(0);
 
         player.getClient().send("OBJECTIVE CHOSEN SUCCESFULLY");
-        player.getClient().drawPlayingScreen(player, game);
+        if (player.getClient()!=null) player.getClient().drawPlayingScreen(player, game);
         player.setGameState(Player.GameState.STARTERCARD);
 
     }

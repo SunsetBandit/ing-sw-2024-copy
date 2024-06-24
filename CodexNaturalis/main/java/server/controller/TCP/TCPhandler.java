@@ -2,13 +2,16 @@ package main.java.server.controller.TCP;
 
 import main.java.Exceptions.*;
 import main.java.server.model.game.GameManager;
+import main.java.server.model.player.Player;
 import main.java.server.remoteInterfaces.GameManagerControllerInterface;
 import main.java.server.remoteInterfaces.SkeletonInterface;
+import org.w3c.dom.html.HTMLImageElement;
 
 import java.io.*;
 import java.net.Socket;
 import java.rmi.RemoteException;
 import java.util.Date;
+import java.util.concurrent.TimeUnit;
 
 
 public  class TCPhandler extends Thread {
@@ -63,7 +66,6 @@ public  class TCPhandler extends Thread {
 
                             break;
                         case "createGame":
-
                            out.writeObject(server.createGame((String) in.readObject()));
                             break;
                         case "getGameManager":
@@ -79,6 +81,9 @@ public  class TCPhandler extends Thread {
                             break;
                         case "setColor":
                             server.setColor((int) in.readObject(),(String) in.readObject(),(String) in.readObject());
+                            Player player = server.getGameManager().findPlayerByNickname((String) in.readObject());
+                            System.out.println(player);
+
                             out.writeObject("ok");
                             break;
                         case "startGame":
@@ -87,9 +92,9 @@ public  class TCPhandler extends Thread {
                             break;
                         case "exitGame":
                             server.exitGame((int)in.readObject(),(String) in.readObject());
+                            out.writeObject("ok");
                             break;
                         case "isHost":
-                            server.isHost((int) in.readObject(),(String)in.readObject());
                             out.writeObject(server.isHost((int) in.readObject(),(String)in.readObject()));
                             break;
                         case "sendConnectionSignal":
@@ -130,7 +135,11 @@ public  class TCPhandler extends Thread {
                             break;
                         case "drawLobby":
                             System.out.println("dentro drawLobby");
-                            out.writeObject(server.getGameManager());
+                            GameManager gameManager= server.getGameManager();
+                            gameManager.setCancelledGames(100); //test
+                            out.writeObject(gameManager);
+                            //if (!server.getGameManager().getGames().isEmpty()) System.out.println(server.getGameManager().getGames());
+
                             out.flush();
                             break;
                         default:
@@ -143,7 +152,7 @@ public  class TCPhandler extends Thread {
                          PlayerUndefinedException | ColorAlreadyTakenException | BlackColorException |
                          NotTheHostException | NicknameAlreadyTakenException | NotEnoughPlayersException |
                          NoPlayersInitializedException e) {
-                    System.out.println("sent exception to client: "+ e.getMessage());
+                    System.out.println("sent exception to client: " + e.getMessage());
                     out.writeObject(e);
                     out.flush();
                 }
