@@ -6,6 +6,7 @@ import java.util.ArrayList;
 /**  The class StarterCard is the specific type Starter of the cards*/
 
 public class StarterCard extends PlayingCard implements Serializable {
+
     /** The items in the front, in the center*/
     ArrayList<Item> faceUpItem;
 
