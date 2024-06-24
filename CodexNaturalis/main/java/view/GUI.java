@@ -633,18 +633,25 @@ public class GUI extends Application {
 
             HBox objectiveHand = new HBox();
             objectiveHand.setAlignment(Pos.CENTER);
-            drawObjectiveHand(objectiveHand, playerHand, nickname);
+
             objectiveHand.setSpacing(5);
             HBox hand = new HBox(playerHand, objectiveHand);
             hand.setAlignment(Pos.CENTER);
             hand.setSpacing(20);
+            if(server.getGameManager().findPlayerByNickname(nickname).getGameState() != Player.GameState.OBJECTIVE) {
+                drawHand(playerHand, nickname);
+                drawObjectiveHand(objectiveHand, playerHand, nickname);
+
+            }else{
+                drawObjectiveHand(objectiveHand, playerHand, nickname);
+            }
 
             drawCommonCards(gold,resource,topGold,topResource,resourceLine, goldLine, nickname, playerHand, stage);
 
             grid.setPadding(new Insets(80));
             scrollGrid.setContent(grid);
             scrollGrid.setVvalue(1);
-            scrollGrid.setStyle("-fx-background-color: transparent; -fx-background: none; -fx-background-image: url('oak-plank.png'); -fx-background-repeat: repeat;");
+            scrollGrid.setStyle("-fx-background-color: transparent; -fx-background: none; -fx-background-image: url('birch-plank.png'); -fx-background-repeat: repeat;");
 
             scrollGrid.setFitToHeight(true);
             scrollGrid.setFitToWidth(true);
@@ -1508,7 +1515,7 @@ public class GUI extends Application {
 
         private class LoginWindow extends Stage {
 
-        public LoginWindow(Stage primaryStage) {
+        public LoginWindow(Stage primaryStage){
 
             Screen screen = Screen.getPrimary();
             Rectangle2D bounds = screen.getBounds();
@@ -1550,28 +1557,50 @@ public class GUI extends Application {
             loginButton.setOnAction(event -> {
                 // Handle login action here
                 String nickname = nameTextField.getText();
-                System.out.println("Logged in with nickname: " + nickname);
                 try {
                     loginButton.setDisable(true);
+                    server.setNickname(nickname,client );
+                    System.out.println("Logged in with nickname: " + nickname);
                     Stage lobbyStage = new Stage();
                     lobbyStage.setTitle("Lobby");
                     Lobby lobby = new Lobby(lobbyStage, nickname);
                     close();
-
-
                 } catch (RemoteException e) {
                     throw new RuntimeException(e);
                 } catch (InterruptedException e) {
                     throw new RuntimeException(e);
-                }
-                try {
-                    server.setNickname(nickname,client );
-                } catch (RemoteException e) {
-                    throw new RuntimeException(e);
-                } catch (NicknameAlreadyTakenException e) {
-                    throw new RuntimeException(e);
+                }catch (NicknameAlreadyTakenException e){
+                    systemPopup(primaryStage, e.getMessage());
+                    loginButton.setDisable(false);
                 } catch (CrashedPlayerReturnException e) {
-                    throw new RuntimeException(e);
+                    try{
+                        Player.GameState gamestate = server.getGameManager().findPlayerByNickname(nickname).getGameState();
+                        switch (gamestate){
+                            case Player.GameState.LOBBY, Player.GameState.ENDED:
+                                Stage lobbyStage = new Stage();
+                                lobbyStage.setTitle("Lobby");
+                                Lobby lobby = new Lobby(lobbyStage, nickname);
+                                primaryStage.close();
+                            case Player.GameState.STARTERCARD, Player.GameState.OBJECTIVE, Player.GameState.MAINGAME, Player.GameState.MIDTURN:
+                                Stage mainGameStage = new Stage();
+                                mainGameStage.setFullScreen(true);
+                                mainGameStage.setTitle("Codex Naturalis");
+                                MainGame mainGame = new MainGame(mainGameStage, nickname);
+                                primaryStage.close();
+
+                        }
+                    } catch (RemoteException ex) {
+                        throw new RuntimeException(ex);
+                    } catch (InterruptedException ex) {
+                        throw new RuntimeException(ex);
+                    } catch (PlayerUndefinedException ex) {
+                        throw new RuntimeException(ex);
+                    } catch (DeckIsFinishedException ex) {
+                        throw new RuntimeException(ex);
+                    } catch (NotPlaceableException ex) {
+                        throw new RuntimeException(ex);
+                    }
+
                 }
                 // You can add further logic for login process
             });
@@ -1616,7 +1645,57 @@ public class GUI extends Application {
             // Set the stage to full screen
 
         }
-    }
+
+            private void systemPopup(Stage ownerStage, String message) {
+                // Create a Label to display the message
+                Label messageLabel = new Label(message);
+                messageLabel.setStyle(
+                        "-fx-background-color: white; " +
+                                "-fx-padding: 10px; " +
+                                "-fx-border-color: black; " +
+                                "-fx-border-width: 1px; " +
+                                "-fx-background-radius: 10px; " +
+                                "-fx-border-radius: 10px;"+
+                                "-fx-font-size: 20px;"
+                );
+
+                // Create a StackPane to hold the Label
+                StackPane pane = new StackPane(messageLabel);
+                pane.setStyle("-fx-background-color: transparent;");
+
+                // Create a Popup to display the Label
+                Popup popup = new Popup();
+                popup.getContent().add(pane);
+                popup.setAutoHide(true);
+
+                // Show the popup
+                popup.show(ownerStage);
+
+                // Position the popup
+                double popupWidth = 300; // Fixed width for the popup
+                pane.setMinWidth(popupWidth);
+                pane.setMaxWidth(popupWidth);
+
+                // Use the layout bounds to get the proper size after it is laid out
+                Platform.runLater(() -> {
+                    double x = ownerStage.getX() + (ownerStage.getWidth() - pane.getWidth()) / 2;
+                    double y = ownerStage.getY() + (ownerStage.getHeight() - pane.getHeight()) / 2;
+                    popup.setX(x);
+                    popup.setY(y);
+                });
+
+                // Create a FadeTransition to fade out the popup after 3 seconds
+                FadeTransition fadeOut = new FadeTransition(Duration.seconds(1), pane);
+                fadeOut.setFromValue(1.0);
+                fadeOut.setToValue(0.0);
+                fadeOut.setOnFinished(event -> popup.hide());
+
+                // Create a Timeline to delay the fade-out transition
+                Timeline delay = new Timeline(new KeyFrame(Duration.seconds(2), e -> fadeOut.play()));
+                delay.play();
+            }
+
+        }
 
     public class ResultsScreen extends Stage{
         private static final double ASPECT_RATIO = 9.0 / 16.0;
