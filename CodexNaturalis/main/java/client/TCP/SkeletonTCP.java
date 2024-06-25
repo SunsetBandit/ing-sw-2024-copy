@@ -82,12 +82,12 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
                         //is necessary to make it return a token "ok".
 
                         switch (clientMessage) {
-                            case "drawlobby":
-                                ClientMainSocket.drawLobby();
-                                break;
-                            case "drawPlayingScreen":
-                                ClientMainSocket.drawPlayingScreen();
-                                break;
+//                            case "drawlobby":
+//                                ClientMainSocket.drawLobby();
+//                                break;
+//                            case "drawPlayingScreen":
+//                                ClientMainSocket.drawPlayingScreen();
+//                                break;
                             case "setTurnFlag":
                                 turnFlag = (boolean) in.readObject();
                                 break;

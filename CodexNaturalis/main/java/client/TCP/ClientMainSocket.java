@@ -445,7 +445,6 @@ public class ClientMainSocket<T> {
         }
         drawPlayingScreen();
         mainGame();
-
     }
 
 
@@ -554,16 +553,26 @@ public class ClientMainSocket<T> {
                                     try {
 
                                         //qui
-                                        outputStream.writeObject("placeCard");
+                                        String placecard = new String();
+                                        placecard = "placeCard";
+                                        outputStream.flush();
+                                        outputStream.writeObject(placecard);
+                                        outputStream.flush();
                                         outputStream.writeObject(id);
+                                        outputStream.flush();
                                         outputStream.writeObject(index);
+                                        outputStream.flush();
                                         outputStream.writeObject(nickname);
+                                        outputStream.flush();
                                         outputStream.writeObject(side);
+                                        outputStream.flush();
                                         outputStream.writeObject(X);
+                                        outputStream.flush();
                                         outputStream.writeObject(Y);
 
                                         outputStream.flush();
                                         handleResponse(inputStream.readObject());
+                                        drawPlayingScreen();
 
                                         //gameController.placeCard(index, nickname, side, X, Y); //questo stampa
                                         break placecard;
@@ -723,6 +732,11 @@ public class ClientMainSocket<T> {
 
         }
         try {
+            outputStream.writeObject("findGameById");
+            outputStream.writeObject(id);
+            outputStream.flush();
+            Game game = (Game)  handleResponse(inputStream.readObject());
+            cli.drawFinalScreen(game);
             System.out.println("gioco finito");
             //String color = s.nextLine().trim();
             server.exitGame(id, nickname);  //todo questo esplode, risolvere
@@ -909,7 +923,7 @@ public class ClientMainSocket<T> {
 
     }
 
-    static synchronized void drawLobby() throws Exception {
+    static  void drawLobby() throws Exception {
         cli.clear();
         outputStream.writeObject("drawLobby");
         outputStream.flush();

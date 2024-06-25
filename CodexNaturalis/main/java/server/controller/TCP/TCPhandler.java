@@ -54,7 +54,11 @@ public  class TCPhandler extends Thread {
             while (!Thread.currentThread().isInterrupted()) {
                 try {
                     out.flush();
-                    clientMessage = (String) in.readObject();
+                   try{
+                       clientMessage = (String) in.readObject();
+                   }catch (ClassCastException e){
+
+                   }
                     System.out.println("Received from client: " + clientMessage);
 
                     //IMPORTANT
@@ -204,9 +208,9 @@ public  class TCPhandler extends Thread {
                             out.writeObject("ok");
 
                             break;
-                        case "placecard":
+                        case "placeCard":
                             server.getGameManager().findGameControllerByGameId((int) in.readObject()).
-                                    placeCard((int)in.readObject(), (String) in.readObject(), (boolean) in.readObject(), (Integer) in.readObject(), (Integer) in.readObject());
+                                    placeCard((int)in.readObject(), (String) in.readObject(), (boolean) in.readObject(), (int) in.readObject(), (int) in.readObject());
                             out.writeObject("ok");
 
                             break;

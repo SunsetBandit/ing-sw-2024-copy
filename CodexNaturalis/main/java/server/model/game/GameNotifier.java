@@ -92,7 +92,7 @@ public class GameNotifier implements Serializable {
                 }
             }
 
-            if (player.getHandAsArrayList().size() < 3){
+
                 if(player.getClient()!= null){
                     player.getClient().setTurnFlag(true);
                     player.getClient().setPlaceFlag(true);
@@ -106,7 +106,7 @@ public class GameNotifier implements Serializable {
                     out.flush();
 
                 }
-            }
+
 
             player.setGameState(Player.GameState.MIDTURN);
 
@@ -248,7 +248,7 @@ public int numberOfCrashedPlayers(){
 }
 
 public void checkEndGame(Player player) throws RemoteException, InterruptedException {
-        if (player.getPlayerArea().getScore()>=3){ //todo >= 20
+        if (player.getPlayerArea().getScore()>=1){ //todo >= 20
             this.endOfTheGame("\n!!!ENDGAME!!!\n" + player.getNickname()+ " has reached 20 points, the game will end next turn");
 
         }
