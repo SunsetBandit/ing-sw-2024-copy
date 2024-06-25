@@ -6,6 +6,8 @@ import main.java.server.model.card.PlayingCard;
 import main.java.server.model.game.Game;
 import main.java.server.model.game.GameManager;
 import main.java.server.model.player.Player;
+import main.java.server.model.player.playarea.PlayableCard;
+import main.java.server.model.player.playarea.PlayableGrid;
 import main.java.server.remoteInterfaces.GameControllerInterface;
 import main.java.server.remoteInterfaces.GameManagerControllerInterface;
 import main.java.server.remoteInterfaces.SkeletonInterface;
@@ -121,8 +123,19 @@ public  class TCPhandler extends Thread {
                             Player player1 = server.getGameManager().findPlayerByNickname(((String)in.readObject()));
                             out.writeObject(player1.getColor());
                             out.writeObject(player1.getGameState());
+                            PlayableGrid grid = player1.getPlayerArea().getGridOfCards();
+                            for(int i=0; i<99;i++){
+                                for(int j=0; j<99;j++){
+                                    if(grid.getGrid()[i][j]!=null){
+                                        out.writeObject(grid.getGrid()[i][j].getPlacement());
+                                    }else{
+                                        out.writeObject(null);
+                                    }
+                                }
+                            }
 
                             out.writeObject(player1.getPlayerArea().getGridOfCards().getGrid());
+
                             out.writeObject(player1.getPlayerArea().getGridOfCards().getOrigin());
 
                             out.writeObject(player1.getPlayerArea().getGridOfCards());

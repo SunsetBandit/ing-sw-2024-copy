@@ -9,6 +9,7 @@ import main.java.server.model.game.Game;
 import main.java.server.model.game.GameManager;
 import main.java.server.model.player.Hand;
 import main.java.server.model.player.Player;
+import main.java.server.model.player.playarea.PlacementCard;
 import main.java.server.model.player.playarea.PlayableCard;
 import main.java.server.model.player.playarea.PlayableGrid;
 import main.java.server.model.player.playarea.PlayerArea;
@@ -848,12 +849,25 @@ public class ClientMainSocket<T> {
         Color color = (Color) handleResponse(inputStream.readObject());
         Player.GameState gs = (Player.GameState) handleResponse(inputStream.readObject());
 
+        PlacementCard[][] placement = new PlacementCard[100][100];
+
+        for(int i=0; i<99;i++){
+            for(int j=0; j<99;j++){
+                placement[i][j] = (PlacementCard) handleResponse(inputStream.readObject());
+            }
+        }
         PlayableCard[][] grid = (PlayableCard[][]) handleResponse(inputStream.readObject());
         PlayableCard origin = (PlayableCard) handleResponse(inputStream.readObject());
 
         PlayableGrid pg = (PlayableGrid) handleResponse(inputStream.readObject());
 
         PlayerArea pa = (PlayerArea) handleResponse(inputStream.readObject());
+
+        for(int i=0; i<99;i++){
+            for(int j=0; j<99;j++){
+                if(placement[i][j]!=null) grid[i][j].setPlacement(placement[i][j]);
+            }
+        }
 
         pg.setGrid(grid);
         pg.setOrigin1(origin);
