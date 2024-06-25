@@ -52,7 +52,7 @@ public  class TCPhandler extends Thread {
             while (!Thread.currentThread().isInterrupted()) {
                 try {
                     out.flush();
-                     clientMessage = (String) in.readObject();
+                    clientMessage = (String) in.readObject();
                     System.out.println("Received from client: " + clientMessage);
 
                     //IMPORTANT
@@ -121,6 +121,12 @@ public  class TCPhandler extends Thread {
                             Player player1 = server.getGameManager().findPlayerByNickname(((String)in.readObject()));
                             out.writeObject(player1.getColor());
                             out.writeObject(player1.getGameState());
+
+                            out.writeObject(player1.getPlayerArea().getGridOfCards().getGrid());
+                            out.writeObject(player1.getPlayerArea().getGridOfCards().getOrigin());
+
+                            out.writeObject(player1.getPlayerArea().getGridOfCards());
+
                             out.writeObject(player1.getPlayerArea());
                             out.writeObject(player1.getObjectHand().getCardsAsList().size());
                             for(Object o: player1.getObjectHand().getCardsAsList()){
@@ -136,7 +142,8 @@ public  class TCPhandler extends Thread {
 
                             break;
                         case "findGameById":
-                            out.writeObject(server.getGameManager().findGameById((int)in.readObject()));
+                            Game game = server.getGameManager().findGameById((int)in.readObject());
+                            out.writeObject(game);
                             out.flush();
 
                             break;
@@ -172,6 +179,42 @@ public  class TCPhandler extends Thread {
 
                             out.flush();
                             break;
+                        case "startercard":
+                            server.getGameManager().findGameControllerByGameId((int) in.readObject()).
+                                    placeStarterCard(0, (String) in.readObject(), (boolean) in.readObject());
+                            out.writeObject("ok");
+                            break;
+
+                        case "drawStartingHand":
+                            server.getGameManager().findGameControllerByGameId((int) in.readObject()).
+                                    drawStartingHand((String) in.readObject());
+                            out.writeObject("ok");
+
+                            break;
+                        case "placecard":
+                            server.getGameManager().findGameControllerByGameId((int) in.readObject()).
+                                    placeCard((int)in.readObject(), (String) in.readObject(), (boolean) in.readObject(), (Integer) in.readObject(), (Integer) in.readObject());
+                            out.writeObject("ok");
+
+                            break;
+                        case "drawCommonCard":
+                            server.getGameManager().findGameControllerByGameId((int) in.readObject()).
+                                    drawCommonCard((String)in.readObject(),(int)in.readObject(), (String) in.readObject());
+                            out.writeObject("ok");
+                            break;
+                        case "drawDeckCard":
+                            server.getGameManager().findGameControllerByGameId((int) in.readObject()).
+                                    drawDeckCard((String)in.readObject(), (String) in.readObject());
+                            out.writeObject("ok");
+                            break;
+
+                        case "chooseObjective":
+                            server.getGameManager().findGameControllerByGameId((int) in.readObject()).
+                                    chooseObjective((int)in.readObject(), (String) in.readObject());
+                            out.writeObject("ok");
+
+                            break;
+
                         default:
                             System.out.println("non valido il comando porcavacca: "+ clientMessage);
 
@@ -180,8 +223,8 @@ public  class TCPhandler extends Thread {
                 } catch (RuntimeException | IOException | CrashedPlayerReturnException | AlreadyJoinedException |
                          GameAlreadyStartedException | NoGamesException | GameIsFullException |
                          PlayerUndefinedException | ColorAlreadyTakenException | BlackColorException |
-                         NotTheHostException | NicknameAlreadyTakenException | NotEnoughPlayersException |
-                         NoPlayersInitializedException e) {
+                         NotTheHostException | NicknameAlreadyTakenException | NotEnoughPlayersException |NotPlaceableException|
+                         NoPlayersInitializedException | GoldCostException| DeckIsFinishedException| InterruptedException e) {
                     System.out.println("sent exception to client: " + e.getMessage());
                     out.writeObject(e);
                     out.flush();

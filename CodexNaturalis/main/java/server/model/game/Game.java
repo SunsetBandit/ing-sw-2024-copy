@@ -10,9 +10,6 @@ import java.util.*;
 
 public class Game implements Serializable {
 
-    @Serial
-    private static final long serialVersionUID = 1L;
-
     private boolean started = false;
 
     private GameNotifier gameNotifier = new GameNotifier(this);

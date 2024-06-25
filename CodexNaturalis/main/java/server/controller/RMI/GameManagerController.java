@@ -101,8 +101,8 @@ public class GameManagerController extends UnicastRemoteObject implements Serial
         return gameManager.getSelectedGame(gameManager.findPlayerByNickname(nickname)).getId();
     }
 
-    public synchronized void setClientSocket(Socket heartbeatSocket, String nickname){
-        gameManager.findPlayerByNickname(nickname).setHeartbeatSocket(heartbeatSocket);
+    public synchronized void setClientSocket(Socket heartbeatSocket, Socket heartbeatSocket2, String nickname){
+        gameManager.findPlayerByNickname(nickname).setHeartbeatSocket(heartbeatSocket, heartbeatSocket2);
 
     }
 

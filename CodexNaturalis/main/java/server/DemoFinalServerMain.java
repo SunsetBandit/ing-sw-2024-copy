@@ -39,13 +39,15 @@ public class DemoFinalServerMain {
 
         // Heartbeat communication server
         new Thread(() -> {
-            try (ServerSocket heartbeatListener = new ServerSocket(5091)) {
-                System.out.println("Server TCP for Heartbeat is ready!");
+            try (ServerSocket heartbeatListener = new ServerSocket(5091);
+                 ServerSocket heartbeatListener2 = new ServerSocket(5092)) {
+                System.out.println("Server TCP for Heartbeat 1 e 2 is ready!");
 
                 while (running) {
                     try {
                         Socket connection = heartbeatListener.accept();
-                        executor.execute(new HeartbeatSocket(connection, server));
+                        Socket connection2 = heartbeatListener2.accept();
+                        executor.execute(new HeartbeatSocket(connection, connection2, server));
                     } catch (IOException e) {
                         if (running) {
                             e.printStackTrace();

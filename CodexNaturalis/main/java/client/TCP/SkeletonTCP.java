@@ -55,17 +55,20 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
 
         private String nickname;
         private Socket heartbeatSocket;
+        private Socket heartbeatSocket2;
 
 
-        public PrintManager(String nickname, Socket heartbeatSocket) {
+        public PrintManager(String nickname, Socket heartbeatSocket, Socket heartbeatSocket2) {
             this.nickname = nickname;
             this.heartbeatSocket = heartbeatSocket;
+            this.heartbeatSocket2=heartbeatSocket2;
         }
 
         @Override
         public void run() {
 
-            try (ObjectInputStream in = new ObjectInputStream(heartbeatSocket.getInputStream())) {
+            try (ObjectInputStream in = new ObjectInputStream(heartbeatSocket.getInputStream());
+                 ObjectOutputStream out = new ObjectOutputStream(heartbeatSocket2.getOutputStream())) {
 
 
                 while (!Thread.currentThread().isInterrupted()) {
@@ -81,16 +84,42 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
                         switch (clientMessage) {
                             case "drawlobby":
                                 ClientMainSocket.drawLobby();
+                                break;
+                            case "drawPlayingScreen":
+                                ClientMainSocket.drawPlayingScreen();
+                                break;
+                            case "setTurnFlag":
+                                turnFlag = (boolean) in.readObject();
+                                break;
+                            case "setPlaceFlag":
+                                placeFlag = (boolean) in.readObject();
+                                break;
+                            case "setDrawFlag":
+                                drawFlag = (boolean) in.readObject();
+                                break;
+                            case "send":
+                                send((String) in.readObject());
+                                break;
+                            case "freeze":
+                                freeze((int)in.readObject());
+                                break;
+                            case "drawFinalScreen":
+                                drawFinalScreen((Game)in.readObject());
+                                break;
 
+                            case "isTurnFlag":
+                                out.writeObject(turnFlag);
+                                out.flush();
                                 break;
-                            case "joinGame":
+                            case "isPlaceFlag":
+                                out.writeObject(placeFlag);
+                                out.flush();
+                                break;
+                            case "isDrawFlag":
+                                out.writeObject(drawFlag);
+                                out.flush();
+                                break;
 
-
-                                break;
-                            case "createGame":
-                                break;
-                            case "getGameManager":
-                                break;
                             default:
                                 System.out.println("non valido il comando porcavacca: " + clientMessage);
 
@@ -119,6 +148,7 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
 
 
     private Socket heartbeatSocket;
+    private Socket heartbeatSocket2;
     GameManagerControllerInterface server;
     CommandLineInterface commandLineInterface = new CommandLineInterface();
     private boolean turnFlag = false;
@@ -126,8 +156,10 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
     private boolean placeFlag= false;
     String CHAT_FILE = "main/resources/chat";
 
-    public SkeletonTCP(Socket heartbeatSocket)throws RemoteException {
+    public SkeletonTCP(Socket heartbeatSocket, Socket heartbeatSocket2)throws RemoteException {
         this.heartbeatSocket = heartbeatSocket;
+        this.heartbeatSocket2= heartbeatSocket2;
+
     }
 
     public void messageToChat(String message)throws RemoteException{
@@ -143,7 +175,7 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
     public void sendConnectionSignal(String nickname){
         ConnectionSignal task = new ConnectionSignal(nickname, heartbeatSocket);
         task.start();
-        PrintManager task2 = new PrintManager(nickname, heartbeatSocket);
+        PrintManager task2 = new PrintManager(nickname, heartbeatSocket, heartbeatSocket2);
         task2.start();
     }
 

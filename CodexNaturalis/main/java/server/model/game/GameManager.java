@@ -179,8 +179,19 @@ public class GameManager implements Serializable{
                     game.removePlayer(player);
                     selectedGame.remove(player,game);
                     refreshLobby();
-                if(player.getGameState()!= Player.GameState.ENDED)game.getHost().getClient().send("\nThe host "+ player.getNickname() + " left the game. You are now the new host"+
-                        "\n!start the game when you are ready");
+                if(player.getGameState()!= Player.GameState.ENDED){
+                    if(player.getClient()!=null){
+                        game.getHost().getClient().send("\nThe host "+ player.getNickname() + " left the game. You are now the new host"+
+                                "\n!start the game when you are ready");
+                    } else {
+                        game.getHost().getOut().writeObject("send");
+                        game.getHost().getOut().writeObject("\"\\nThe host \"+ player.getNickname() + \" left the game. You are now the new host\"+\n" +
+                                "                                \"\\n!start the game when you are ready\"");
+                        game.getHost().getOut().flush();
+
+
+                    }
+                }
             }else{
                     if(player.getColor()!=null)game.addToAvailableColors(player.getColor());
                     game.removePlayer(player);
@@ -199,6 +210,8 @@ public class GameManager implements Serializable{
 
         } catch (InterruptedException e){
             throw new RuntimeException(e.getMessage());
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         } finally{
             semaphore.release();
         }
@@ -287,7 +300,6 @@ public class GameManager implements Serializable{
 
           for (Player player: waitingPlayers){
               try{
-
                   if(player.getClient()!=null)player.getClient().drawLobby(this, 2);
                   else if (player.getHeartbeatSocket()!= null){
                       System.out.println("tentativo di stampa lobby");

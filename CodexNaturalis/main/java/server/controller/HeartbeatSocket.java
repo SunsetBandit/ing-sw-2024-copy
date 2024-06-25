@@ -7,10 +7,12 @@ import java.net.Socket;
 
 public class HeartbeatSocket implements Runnable {
     private Socket heartbeatSocket;
+    private Socket heartbeatSocket2;
     private GameManagerControllerInterface server;
 
-    public HeartbeatSocket(Socket heartbeatSocket, GameManagerControllerInterface server ) {
+    public HeartbeatSocket(Socket heartbeatSocket, Socket heartbeatSocket2, GameManagerControllerInterface server ) {
         this.heartbeatSocket = heartbeatSocket;
+        this.heartbeatSocket2= heartbeatSocket2;
         this.server = server;
     }
 
@@ -22,7 +24,7 @@ public class HeartbeatSocket implements Runnable {
 
             //first time it gets a ping from the client it saves the socket where to send system messages
             message = (String)in.readObject();
-            server.setClientSocket(heartbeatSocket, message);
+            server.setClientSocket(heartbeatSocket, heartbeatSocket2, message);
             System.out.println("sving socket port");
             //player col socket saved
 

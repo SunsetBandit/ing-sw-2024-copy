@@ -10,6 +10,7 @@ import main.java.server.model.game.GameManager;
 import main.java.server.model.player.Hand;
 import main.java.server.model.player.Player;
 import main.java.server.model.player.playarea.PlayableCard;
+import main.java.server.model.player.playarea.PlayableGrid;
 import main.java.server.model.player.playarea.PlayerArea;
 import main.java.server.remoteInterfaces.GameControllerInterface;
 import main.java.server.remoteInterfaces.GameManagerControllerInterface;
@@ -41,11 +42,13 @@ public class ClientMainSocket<T> {
 
     public  synchronized static void main(String[] argv) {
         try (Socket socket = new Socket("127.0.0.1", 5090);
-             Socket heartbeatSocket = new Socket("127.0.0.1", 5091)) {
+             Socket heartbeatSocket = new Socket("127.0.0.1", 5091);
+             Socket heartbeatSocket2 = new Socket ("127.0.0.1", 5092))
+        {
 
             //initialization of variables
             s = new Scanner(System.in);
-            client = new SkeletonTCP(heartbeatSocket);
+            client = new SkeletonTCP(heartbeatSocket, heartbeatSocket2 );
             outputStream = new ObjectOutputStream(socket.getOutputStream());
             inputStream = new ObjectInputStream(socket.getInputStream());
 
@@ -351,10 +354,21 @@ public class ClientMainSocket<T> {
 
                 switch (action) {
                     case "!0":
-                        gameController.chooseObjective(0, nickname);
+                        outputStream.writeObject("chooseObjective");
+                        outputStream.writeObject(id);
+                        outputStream.writeObject(0);
+                        outputStream.writeObject(nickname);
+                        outputStream.flush();
+                        handleResponse(inputStream.readObject());
+
                         break label;
                     case "!1":
-                        gameController.chooseObjective(1, nickname);
+                        outputStream.writeObject("chooseObjective");
+                        outputStream.writeObject(id);
+                        outputStream.writeObject(1);
+                        outputStream.writeObject(nickname);
+                        outputStream.flush();
+                        handleResponse(inputStream.readObject());
                         break label;
 
                     default:
@@ -387,12 +401,34 @@ public class ClientMainSocket<T> {
 
                 switch (action) {
                     case "!front":
-                        gameController.placeStarterCard(0, nickname, false);
-                        gameController.drawStartingHand(nickname);
+                        outputStream.writeObject("startercard");
+                        outputStream.writeObject(id);
+                        outputStream.writeObject(nickname);
+                        outputStream.writeObject(false);
+                        outputStream.flush();
+                        handleResponse(inputStream.readObject());
+
+                        outputStream.writeObject("drawStartingHand");
+                        outputStream.writeObject(id);
+                        outputStream.writeObject(nickname);
+                        outputStream.flush();
+                        handleResponse(inputStream.readObject());
+
                         break label;
                     case "!back":
-                        gameController.placeStarterCard(0, nickname, true);
-                        gameController.drawStartingHand(nickname);
+                        outputStream.writeObject("startercard");
+                        outputStream.writeObject(id);
+                        outputStream.writeObject(nickname);
+                        outputStream.writeObject(true);
+                        outputStream.flush();
+                        handleResponse(inputStream.readObject());
+
+                        outputStream.writeObject("drawStartingHand");
+                        outputStream.writeObject(id);
+                        outputStream.writeObject(nickname);
+                        outputStream.flush();
+                        handleResponse(inputStream.readObject());
+
                         break label;
 
                     default:
@@ -406,6 +442,7 @@ public class ClientMainSocket<T> {
                 e.printStackTrace();
             }
         }
+        drawPlayingScreen();
         mainGame();
 
     }
@@ -514,7 +551,20 @@ public class ClientMainSocket<T> {
                                     }
 
                                     try {
-                                        gameController.placeCard(index, nickname, side, X, Y); //questo stampa
+
+                                        //qui
+                                        outputStream.writeObject("placeCard");
+                                        outputStream.writeObject(id);
+                                        outputStream.writeObject(index);
+                                        outputStream.writeObject(nickname);
+                                        outputStream.writeObject(side);
+                                        outputStream.writeObject(X);
+                                        outputStream.writeObject(Y);
+
+                                        outputStream.flush();
+                                        handleResponse(inputStream.readObject());
+
+                                        //gameController.placeCard(index, nickname, side, X, Y); //questo stampa
                                         break placecard;
                                     } catch (RuntimeException | NotPlaceableException e) {
                                         System.out.println(e.getMessage());
@@ -546,10 +596,27 @@ public class ClientMainSocket<T> {
                                                 try {
                                                     int input = Integer.parseInt(s.nextLine().trim());
                                                     if (input == 0 || input == 1) {
-                                                        gameController.drawCommonCard("Resource", input, nickname);
+
+                                                        outputStream.writeObject("drawCommonCard");
+                                                        outputStream.writeObject(id);
+                                                        outputStream.writeObject("Resource");
+                                                        outputStream.writeObject(input);
+                                                        outputStream.writeObject(nickname);
+
+                                                        outputStream.flush();
+                                                        handleResponse(inputStream.readObject());
+                                                        //gameController.drawCommonCard("Resource", input, nickname); //qui
                                                         break draw;
                                                     } else if (input == 2 || input == 3) {
-                                                        gameController.drawCommonCard("Gold", input - 2, nickname);
+                                                        outputStream.writeObject("drawCommonCard");
+                                                        outputStream.writeObject(id);
+                                                        outputStream.writeObject("Gold");
+                                                        outputStream.writeObject(input);
+                                                        outputStream.writeObject(nickname);
+
+                                                        outputStream.flush();
+                                                        handleResponse(inputStream.readObject());
+                                                        //gameController.drawCommonCard("Gold", input - 2, nickname); //qui
                                                         break draw;
                                                     } else System.out.println("invalid number");
 
@@ -572,10 +639,26 @@ public class ClientMainSocket<T> {
                                                 String input = s.nextLine().trim();
                                                 switch (input.toLowerCase()) {
                                                     case "resource":
-                                                        gameController.drawDeckCard("resource", nickname);
+
+                                                        outputStream.writeObject("drawDeckCard");
+                                                        outputStream.writeObject(id);
+                                                        outputStream.writeObject("resource");
+                                                        outputStream.writeObject(nickname);
+
+                                                        outputStream.flush();
+                                                        handleResponse(inputStream.readObject());
+                                                        //gameController.drawDeckCard("resource", nickname); //qui
                                                         break draw;
                                                     case "gold":
-                                                        gameController.drawDeckCard("gold", nickname);
+
+                                                        outputStream.writeObject("drawDeckCard");
+                                                        outputStream.writeObject(id);
+                                                        outputStream.writeObject("gold");
+                                                        outputStream.writeObject(nickname);
+
+                                                        outputStream.flush();
+                                                        handleResponse(inputStream.readObject());
+                                                        //gameController.drawDeckCard("gold", nickname); //qui
                                                         break draw;
                                                     default:
                                                         System.out.println("Invalid choice");
@@ -761,9 +844,20 @@ public class ClientMainSocket<T> {
         Hand<PlayableCard> hand = new Hand<>(50);
         Hand<ObjectiveCard> oh = new Hand<>(50);
 
+
         Color color = (Color) handleResponse(inputStream.readObject());
         Player.GameState gs = (Player.GameState) handleResponse(inputStream.readObject());
+
+        PlayableCard[][] grid = (PlayableCard[][]) handleResponse(inputStream.readObject());
+        PlayableCard origin = (PlayableCard) handleResponse(inputStream.readObject());
+
+        PlayableGrid pg = (PlayableGrid) handleResponse(inputStream.readObject());
+
         PlayerArea pa = (PlayerArea) handleResponse(inputStream.readObject());
+
+        pg.setGrid(grid);
+        pg.setOrigin1(origin);
+        pa.setGridOfCards(pg);
         int handSize = (Integer) handleResponse(inputStream.readObject());
         for(int i=0; i<handSize; i++){
             hand.putCard((PlayableCard) handleResponse(inputStream.readObject()));
@@ -785,7 +879,7 @@ public class ClientMainSocket<T> {
         return player;
     }
 
-    private synchronized static void drawPlayingScreen() throws Exception {
+    synchronized static void drawPlayingScreen() throws Exception {
         cli.clear();
         Player player = findPlayerByNickname();
 
@@ -848,6 +942,11 @@ public class ClientMainSocket<T> {
     private synchronized static void drawchat() throws Exception{
 
     }
+
+
+
+
+
 
 }
 

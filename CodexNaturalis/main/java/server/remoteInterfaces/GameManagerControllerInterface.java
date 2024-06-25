@@ -22,7 +22,7 @@ public interface GameManagerControllerInterface extends Remote {
     public boolean isHost(int id, String nickname) throws RemoteException;
     public void sendConnectionSignal(String nickname)throws RemoteException;
     public int getGameIdFromNickname(String nickname)throws RemoteException;
-    public void setClientSocket(Socket heartbeatSocket, String nickname) throws RemoteException;
+    public void setClientSocket(Socket heartbeatSocket, Socket heartbeatSocket2, String nickname) throws RemoteException;
 
 }
 

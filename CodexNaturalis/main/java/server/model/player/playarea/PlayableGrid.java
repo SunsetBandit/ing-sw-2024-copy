@@ -22,7 +22,7 @@ public class PlayableGrid implements Serializable {
     /**
      * The grid to place the cards of the player.
      */
-    private final PlayableCard[][] grid;
+    private PlayableCard[][] grid;
 
     /**
      * The origin of the grid;
@@ -461,5 +461,13 @@ public class PlayableGrid implements Serializable {
 
     public PlayableCard getOrigin() {
         return origin;
+    }
+
+    public PlayableCard setOrigin1(PlayableCard origin) {
+        this.origin = origin;
+    }
+
+    public void setGrid(PlayableCard[][] grid){
+        this.grid = grid;
     }
 }

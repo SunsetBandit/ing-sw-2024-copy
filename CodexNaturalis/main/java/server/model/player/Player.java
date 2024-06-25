@@ -11,6 +11,7 @@ import main.java.server.model.player.playarea.PlayerArea;
 import main.java.server.remoteInterfaces.SkeletonInterface;
 
 import java.io.IOException;
+import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.net.Socket;
@@ -22,8 +23,10 @@ public class Player implements Serializable {
     int maxHeightOfThePlayerArea = 100;
    int maxNumOfPlayableCards = 50;
     int maxNumOfObjectives = 50;
-  private transient Socket heartbeatSocket;
-  private transient ObjectOutputStream out ;
+  private  transient Socket heartbeatSocket; //transient?
+  private  transient Socket heartbeatSocket2;
+  private  transient ObjectOutputStream out ;
+  private  transient ObjectInputStream in;
 
 
     boolean crashed = false;
@@ -61,6 +64,7 @@ public class Player implements Serializable {
     private Hand<ObjectiveCard> secretObjective;
 
     private CommonArea commonArea;
+
 
     /**
      * Each player has a nickname, a colour, a hand and a playing area.
@@ -341,18 +345,23 @@ public class Player implements Serializable {
         return heartbeatSocket;
     }
 
-    public void setHeartbeatSocket(Socket heartbeatSocket) {
+    public synchronized void setHeartbeatSocket(Socket heartbeatSocket, Socket heartbeatSocket2) {
         this.heartbeatSocket = heartbeatSocket;
+        this.heartbeatSocket2= heartbeatSocket2;
         try {
             this.out = new ObjectOutputStream(heartbeatSocket.getOutputStream());
+            this.in = new ObjectInputStream(heartbeatSocket2.getInputStream());
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
 
-    public ObjectOutputStream getOut() {
-        return out;
+    public synchronized ObjectOutputStream getOut() {
+        return this.out;
     }
+
+    public synchronized ObjectInputStream getIn(){return this.in; }
+
 }
 
 

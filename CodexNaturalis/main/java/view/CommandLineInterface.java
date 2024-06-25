@@ -374,7 +374,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
 
     @Override
     public void drawChat(File file) throws IOException {
-        for(int i=0;i<=300;i++){System.out.print("=");}
+        for(int i=0;i<=75;i++){System.out.print("=");}
         System.out.print("\n");
         drawCommands(4);
         System.out.print(
@@ -409,7 +409,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
                                                                    \\_/dc__________________________________________________________/.
 
                         """);
-        for(int i=0;i<=300;i++){System.out.print("=");}
+        for(int i=0;i<=75;i++){System.out.print("=");}
         System.out.print("\n");
 
     }
@@ -431,7 +431,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
 
     @Override
     public void drawScoreboard(Game game) {
-        for(int i=0;i<=300;i++){System.out.print("=");}
+        for(int i=0;i<=75;i++){System.out.print("=");}
         System.out.print("\n");
         System.out.print(BLUE+
                 "╔═╗╔═╗╔═╗╦═╗╔═╗╔╗ ╔═╗╔═╗╦═╗╔╦╗\n" +
@@ -461,7 +461,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
         }
 
         System.out.print("\n");
-        for(int i=0;i<=300;i++){System.out.print("=");}
+        for(int i=0;i<=75;i++){System.out.print("=");}
         System.out.print("\n");
     }
 
@@ -471,7 +471,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
         CommonArea commonArea = game.getCommonArea();
         Iterator<ResourceCard> commonResources = commonArea.getCommonResourceCards();
         Iterator<GoldCard> commonGold = commonArea.getCommonGoldCards();
-        for(int i=0;i<=300;i++){System.out.print("=");}
+        for(int i=0;i<=75;i++){System.out.print("=");}
         System.out.println(BLUE+"\n"+
                 "╔═╗╔═╗╔╦╗╔╦╗╔═╗╔╗╔  ╔═╗╔═╗╦═╗╔╦╗╔═╗\n" +
                 "║  ║ ║║║║║║║║ ║║║║  ║  ╠═╣╠╦╝ ║║╚═╗\n" +
@@ -619,7 +619,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
     public void drawHand(Player player) {
         PlacementCard placementCard= new PlacementCard(0,0);
         ArrayList<Object> handFrontBack = new ArrayList<>();
-        for(int i=0;i<=300;i++){System.out.print("=");}
+        for(int i=0;i<=75;i++){System.out.print("=");}
         System.out.print(BLUE+"\n"+
                 "╦ ╦╔═╗╔╗╔╔╦╗\n" +
                 "╠═╣╠═╣║║║ ║║\n" +
@@ -666,7 +666,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
     public void drawObjectiveHand(Player player) {
         PlacementCard placementCard= new PlacementCard(0,0);
         ArrayList<Object> handFrontBack = new ArrayList<>();
-        for(int i=0;i<=300;i++){System.out.print("=");}
+        for(int i=0;i<=75;i++){System.out.print("=");}
         System.out.print(BLUE+"\n"+
                 "╦ ╦╔═╗╔╗╔╔╦╗\n" +
                 "╠═╣╠═╣║║║ ║║\n" +
@@ -749,7 +749,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
                 if(grid.getGrid()[i][j]!=null && i<minY) minY=i;
             }
         }
-        for(int i=0;i<=300;i++){System.out.print("=");}
+        for(int i=0;i<=75;i++){System.out.print("=");}
         System.out.print(BLUE+"\n"+
                 "╔═╗╦  ╔═╗╦ ╦╦╔╗╔╔═╗  ╔═╗╦═╗╦╔╦╗\n" +
                 "╠═╝║  ╠═╣╚╦╝║║║║║ ╦  ║ ╦╠╦╝║ ║║\n" +
