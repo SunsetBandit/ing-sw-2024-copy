@@ -183,8 +183,12 @@ public void endOfTheGame(String s) throws RemoteException, InterruptedException 
         Iterator<Player> playersIterator = game.getPlayers().iterator();
         while (playersIterator.hasNext()) {
             Player player = playersIterator.next();
-            player.getClient().send(s);
-            player.getClient().freeze(timeout);
+            if(player.getClient()!=null){
+                player.getClient().send(s);
+                player.getClient().freeze(timeout);
+            }else{
+                //todo add send message to tcp
+            }
         }
     }
 

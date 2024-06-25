@@ -35,11 +35,15 @@ public class GameController extends UnicastRemoteObject implements Serializable,
         player.getClient().drawCommonArea(game,player);
 
         if(!player.getClient().isPlaceFlag()) {
-            player.getClient().setTurnFlag(false);
-            player.getClient().send("YOU HAVE DRAWN. END OF YOUR TURN");
-            game.getGameNotifier().checkEndGame(player);
-            player.setGameState(Player.GameState.MAINGAME);
-            game.getGameNotifier().Turn();
+            if(player.getClient()!=null){
+                player.getClient().setTurnFlag(false);
+                player.getClient().send("YOU HAVE DRAWN. END OF YOUR TURN");
+                game.getGameNotifier().checkEndGame(player);
+                player.setGameState(Player.GameState.MAINGAME);
+                game.getGameNotifier().Turn();
+            }else{
+                //todo tcp
+            }
 
         }
     }
@@ -53,17 +57,25 @@ public class GameController extends UnicastRemoteObject implements Serializable,
                 player.DrawGoldCardFromGoldDeck();
                 break;
         }
-        player.getClient().setDrawFlag(false);
 
-        player.getClient().drawCommonArea(game,player);
-        if(!player.getClient().isPlaceFlag()) {
-            player.getClient().setTurnFlag(false);
-            player.getClient().send("YOU HAVE DRAWN. END OF YOUR TURN");
-            game.getGameNotifier().checkEndGame(player);
-            player.setGameState(Player.GameState.MAINGAME);
-            game.getGameNotifier().Turn();
+        if(player.getClient()!=null){
+            player.getClient().setDrawFlag(false);
+            player.getClient().drawCommonArea(game,player);
 
+            if(!player.getClient().isPlaceFlag()) {
+                player.getClient().setTurnFlag(false);
+                player.getClient().send("YOU HAVE DRAWN. END OF YOUR TURN");
+                game.getGameNotifier().checkEndGame(player);
+                player.setGameState(Player.GameState.MAINGAME);
+                game.getGameNotifier().Turn();
+
+            }
+
+        }else{
+            //todo tcp
         }
+
+
     }
 
     /** The idCard is the number of the card in the hand that the player want to place on his PlayableGrid**/
@@ -83,17 +95,29 @@ public class GameController extends UnicastRemoteObject implements Serializable,
            player.setPlacedcards(player.getPlacedcards()+1);
            card.setOrderOfPlacing(player.getPlacedcards());
 
-           player.getClient().drawPlayingScreen(player, game);
+           if(player.getClient()!=null){
+               player.getClient().drawPlayingScreen(player, game);
+           }else{
+               //todo tcp
+           }
 
            if(!game.getGameNotifier().isLastturn())
            {
-           player.getClient().setDrawFlag(true);
-           player.getClient().setPlaceFlag(false);
-           player.getClient().send("CARD PLACED SUCCESFULLY");
+            if(player.getClient()!=null){
+                player.getClient().setDrawFlag(true);
+                player.getClient().setPlaceFlag(false);
+                player.getClient().send("CARD PLACED SUCCESFULLY");
+            }else{
+                //todo tcp
+            }
            } else {
-               player.getClient().setPlaceFlag(false);
-               player.getClient().setTurnFlag(false);
-               player.getClient().send("CARD PLACED SUCCESFULLY, THIS WAS YOUR LAST TURN. WAIT FOR THE OTHER PLAYERS");
+              if(player.getClient()!=null){
+                  player.getClient().setPlaceFlag(false);
+                  player.getClient().setTurnFlag(false);
+                  player.getClient().send("CARD PLACED SUCCESFULLY, THIS WAS YOUR LAST TURN. WAIT FOR THE OTHER PLAYERS");
+              }else{
+                  //todo tcp
+              }
                addObjectivesPoints(player);
                player.setGameState(Player.GameState.ENDED);
                game.getGameNotifier().Turn();
@@ -107,8 +131,13 @@ public class GameController extends UnicastRemoteObject implements Serializable,
         if (idCard ==0)player.getObjectiveCards().remove(1);
         if (idCard ==1)player.getObjectiveCards().remove(0);
 
-        player.getClient().send("OBJECTIVE CHOSEN SUCCESFULLY");
-        if (player.getClient()!=null) player.getClient().drawPlayingScreen(player, game);
+
+        if (player.getClient()!=null){
+            player.getClient().send("OBJECTIVE CHOSEN SUCCESFULLY");
+            player.getClient().drawPlayingScreen(player, game);
+        }else{
+            //todo tcp send and draw
+        }
         player.setGameState(Player.GameState.STARTERCARD);
 
     }
@@ -120,10 +149,14 @@ public class GameController extends UnicastRemoteObject implements Serializable,
             player.DrawGoldCardFromGoldDeck();
        // player.getClient().drawPlayingScreen(player, game);
         game.getGameNotifier().incrementReadyPlayers();
-        player.getClient().drawPlayingScreen(player, game);
-        player.getClient().setDrawFlag(false);
-        player.getClient().send("STARTER CARD PLACED SUCCESFULLY");
-        player.getClient().send("Waiting for the other players...");
+        if(player.getClient()!=null){
+            player.getClient().drawPlayingScreen(player, game);
+            player.getClient().setDrawFlag(false);
+            player.getClient().send("STARTER CARD PLACED SUCCESFULLY");
+            player.getClient().send("Waiting for the other players...");
+        }else{
+            //todo stessa roba ma tcp
+        }
 
         if(game.getGameNotifier().checkReadyPlayers() && !game.getGameNotifier().isMaingame()){
             game.getGameNotifier().setMaingame(true);
@@ -141,7 +174,11 @@ public class GameController extends UnicastRemoteObject implements Serializable,
         player.getPlayerArea().placeStarterCard(card);
         player.getHandAsArrayList().remove(card);
 
-        player.getClient().send("STARTER CARD PLACED SUCCESFULLY");
+        if(player.getClient()!=null){
+            player.getClient().send("STARTER CARD PLACED SUCCESFULLY");
+        }else{
+            //todo messaggio tcp
+        }
         player.setGameState(Player.GameState.MAINGAME);
 
 
@@ -153,7 +190,11 @@ public class GameController extends UnicastRemoteObject implements Serializable,
         points +=  player.verifyObjectiveCard(player.getCommonArea().getCommonObjectiveCardsAsList().get(0));
         points += player.verifyObjectiveCard(player.getCommonArea().getCommonObjectiveCardsAsList().get(1));
 
-        player.getClient().send("You got "+ points +" points from objective cards");
+        if(player.getClient()!=null){
+            player.getClient().send("You got "+ points +" points from objective cards");
+        }else{
+            //todo tcp
+        }
 
     }
 

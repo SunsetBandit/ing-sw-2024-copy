@@ -112,6 +112,8 @@ public class Player implements Serializable {
 
     public Hand getObjectHand(){return hand;}
 
+    public Hand getObjectObjectiveHand(){return secretObjective;}
+
     public Color getColor() {
         return color;
     }

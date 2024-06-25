@@ -1,6 +1,8 @@
 package main.java.server.controller.TCP;
 
 import main.java.Exceptions.*;
+import main.java.server.model.card.ObjectiveCard;
+import main.java.server.model.card.PlayingCard;
 import main.java.server.model.game.Game;
 import main.java.server.model.game.GameManager;
 import main.java.server.model.player.Player;
@@ -116,7 +118,20 @@ public  class TCPhandler extends Thread {
                             break;
 
                         case "findPlayerByNickname":
-                            out.writeObject(server.getGameManager().findPlayerByNickname(((String)in.readObject())));
+                            Player player1 = server.getGameManager().findPlayerByNickname(((String)in.readObject()));
+                            out.writeObject(player1.getColor());
+                            out.writeObject(player1.getGameState());
+                            out.writeObject(player1.getPlayerArea());
+                            out.writeObject(player1.getObjectHand().getCardsAsList().size());
+                            for(Object o: player1.getObjectHand().getCardsAsList()){
+                                out.writeObject(o);
+                            }
+                            out.writeObject(player1.getObjectObjectiveHand().getCardsAsList().size());
+                            for(Object o: player1.getObjectObjectiveHand().getCardsAsList()) {
+                                out.writeObject(o);
+                            }
+                            out.writeObject(player1.getCommonArea());
+                            out.writeObject(player1);
                             out.flush();
 
                             break;
@@ -131,10 +146,7 @@ public  class TCPhandler extends Thread {
                             out.flush();
 
                             break;
-                        case "getGameState":
-                            out.writeObject(server.getGameManager().findPlayerByNickname((String) in.readObject()).getGameState());
-                            out.flush();
-                            break;
+
                         case "send":
                             server.send((String) in.readObject());
                             break;

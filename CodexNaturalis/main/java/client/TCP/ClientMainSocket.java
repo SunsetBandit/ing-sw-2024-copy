@@ -1,9 +1,16 @@
 package main.java.client.TCP;
 
 import main.java.Exceptions.*;
+import main.java.server.model.card.ObjectiveCard;
+import main.java.server.model.card.PlayingCard;
+import main.java.server.model.game.Color;
+import main.java.server.model.game.CommonArea;
 import main.java.server.model.game.Game;
 import main.java.server.model.game.GameManager;
+import main.java.server.model.player.Hand;
 import main.java.server.model.player.Player;
+import main.java.server.model.player.playarea.PlayableCard;
+import main.java.server.model.player.playarea.PlayerArea;
 import main.java.server.remoteInterfaces.GameControllerInterface;
 import main.java.server.remoteInterfaces.GameManagerControllerInterface;
 import main.java.server.remoteInterfaces.SkeletonInterface;
@@ -16,7 +23,7 @@ import java.util.*;
 import java.util.concurrent.TimeUnit;
 
 //FUNCTIONING CLASS CLIENT MAIN RMI non toccare NON Toccare
-public class ClientMainSocket {
+public class ClientMainSocket<T> {
     private static boolean TCPconnection = true;
     private static CommandLineInterface cli = new CommandLineInterface();
     private static String nickname;  // identificatore univoco del giocatore
@@ -633,7 +640,7 @@ public class ClientMainSocket {
         }
         try {
             System.out.println("gioco finito");
-            String color = s.nextLine().trim();
+            //String color = s.nextLine().trim();
             server.exitGame(id, nickname);  //todo questo esplode, risolvere
         } catch (Exception e) {
             e.printStackTrace();
@@ -739,30 +746,58 @@ public class ClientMainSocket {
     }
 
     private synchronized static Player.GameState getGameState() throws Exception {
-        outputStream.writeObject("getGameState");
-        outputStream.flush();
-        outputStream.writeObject(nickname);
-        outputStream.flush();
-        return (Player.GameState) handleResponse(inputStream.readObject());
+
+        Player player = findPlayerByNickname();;
+        return player.getGameState();
 
     }
 
-    private synchronized static void drawPlayingScreen() throws Exception {
-        cli.clear();
+    private static Player findPlayerByNickname() throws Exception {
         outputStream.writeObject("findPlayerByNickname");
         outputStream.flush();
         outputStream.writeObject(nickname);
         outputStream.flush();
+
+        Hand<PlayableCard> hand = new Hand<>(50);
+        Hand<ObjectiveCard> oh = new Hand<>(50);
+
+        Color color = (Color) handleResponse(inputStream.readObject());
+        Player.GameState gs = (Player.GameState) handleResponse(inputStream.readObject());
+        PlayerArea pa = (PlayerArea) handleResponse(inputStream.readObject());
+        int handSize = (Integer) handleResponse(inputStream.readObject());
+        for(int i=0; i<handSize; i++){
+            hand.putCard((PlayableCard) handleResponse(inputStream.readObject()));
+        }
+        int objSize = (Integer) handleResponse(inputStream.readObject());
+        for(int i=0; i<objSize;i++){
+            oh.putCard((ObjectiveCard) handleResponse(inputStream.readObject()));
+        }
+        CommonArea ca = (CommonArea) handleResponse(inputStream.readObject());
         Player player = (Player) handleResponse(inputStream.readObject());
+
+        player.setColor(color);
+        player.setGameState(gs);
+        player.setPlayerArea(pa);
+        player.setHand(hand);
+        player.setSecretObjective(oh);
+        player.setCommonArea(ca);
+
+        return player;
+    }
+
+    private synchronized static void drawPlayingScreen() throws Exception {
+        cli.clear();
+        Player player = findPlayerByNickname();
 
         outputStream.writeObject("findGameById");
         outputStream.flush();
         outputStream.writeObject(id);
         outputStream.flush();
+
         Game game = (Game) handleResponse(inputStream.readObject());
 
 
-        client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
+        client.drawPlayingScreen(player, game);
 
     }
 
@@ -787,20 +822,17 @@ public class ClientMainSocket {
 
     }
 
-    private synchronized static void drawObjectiveHand() throws Exception {
+    private static synchronized void drawObjectiveHand() throws Exception {
         cli.clear();
-        outputStream.writeObject("findPlayerByNickname");
-        outputStream.flush();
-        outputStream.writeObject(nickname);
-        outputStream.flush();
-        Player player = (Player) handleResponse(inputStream.readObject());
-
+        Player player = findPlayerByNickname();
         cli.drawObjectiveHand(player);
     }
 
     private synchronized static void drawCommonArea() throws Exception {
 
         cli.clear();
+        Player player = findPlayerByNickname();
+
 
         outputStream.writeObject("findGameById");
         outputStream.flush();
@@ -808,13 +840,8 @@ public class ClientMainSocket {
         outputStream.flush();
         Game game = (Game) handleResponse(inputStream.readObject());
 
-        outputStream.writeObject("findPlayerByNickname");
-        outputStream.flush();
-        outputStream.writeObject(nickname);
-        outputStream.flush();
-        Player player = (Player) handleResponse(inputStream.readObject());
 
-        client.drawCommonArea(server.getGameManager().findGameById(id), server.getGameManager().findPlayerByNickname(nickname));
+        client.drawCommonArea(game, player);
     }
 
 
