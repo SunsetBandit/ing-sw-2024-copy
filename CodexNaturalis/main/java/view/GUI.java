@@ -188,18 +188,21 @@ public class GUI extends Application {
                 }
             };
 
-            EventHandler<ActionEvent> startButtonHandler = event -> {
-                System.out.println("Button start clicked!");
-                try {
-                    startButton.setDisable(true);
-                    server.startGame(nickname);
-                } catch (RemoteException | NotTheHostException | NotEnoughPlayersException |
-                         NoPlayersInitializedException | NullPointerException e) {
-                    startButton.setDisable(false);
-                    System.out.println(e.getMessage());
-                    e.printStackTrace();
-                }
-            };
+
+                EventHandler<ActionEvent> startButtonHandler = event -> {
+                    System.out.println("Button start clicked!");
+                    try {
+                        startButton.setDisable(true);
+                        server.startGame(nickname);
+                    } catch (RemoteException | NotTheHostException | NotEnoughPlayersException |
+                             NoPlayersInitializedException | NullPointerException e) {
+                        startButton.setDisable(false);
+                        System.out.println(e.getMessage());
+                        e.printStackTrace();
+                    }
+                };
+
+
 
             createButton.setOnAction(createButtonHandler);
             startButton.setOnAction(startButtonHandler);
@@ -213,6 +216,11 @@ public class GUI extends Application {
                             try {
                                 if (server.getGameManager().findGameById(id.intValue()).isStarted()) {
                                     Platform.runLater(() -> {
+                                        try {
+                                            gameController = server.getGameManager().findGameControllerByGameId(id.intValue());
+                                        } catch (RemoteException e) {
+                                            throw new RuntimeException(e);
+                                        }
                                         Stage mainGameStage = new Stage();
                                         mainGameStage.setFullScreen(true);
                                         mainGameStage.setTitle("Codex Naturalis");
