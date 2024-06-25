@@ -85,7 +85,7 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
 //                            case "drawlobby":
 //                                ClientMainSocket.drawLobby();
 //                                break;
-//                            case "drawPlayingScreen":
+//                              case "drawPlayingScreen":
 //                                ClientMainSocket.drawPlayingScreen();
 //                                break;
                             case "setTurnFlag":
@@ -106,7 +106,6 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
                             case "drawFinalScreen":
                                 drawFinalScreen((Game)in.readObject());
                                 break;
-
                             case "isTurnFlag":
                                 out.writeObject(turnFlag);
                                 out.flush();

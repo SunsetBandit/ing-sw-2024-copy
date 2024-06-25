@@ -1,8 +1,10 @@
 package main.java.server.controller.TCP;
 
 import main.java.Exceptions.*;
+import main.java.server.model.card.GoldCard;
 import main.java.server.model.card.ObjectiveCard;
 import main.java.server.model.card.PlayingCard;
+import main.java.server.model.card.ResourceCard;
 import main.java.server.model.game.Game;
 import main.java.server.model.game.GameManager;
 import main.java.server.model.player.Player;
@@ -132,8 +134,10 @@ public  class TCPhandler extends Thread {
                                 for(int j=0; j<99;j++){
                                     if(grid.getGrid()[i][j]!=null){
                                         out.writeObject(grid.getGrid()[i][j].getPlacement());
+                                        out.writeObject(grid.getGrid()[i][j].getPlayingCard().isSide());
                                     }else{
                                         out.writeObject(null);
+                                        out.writeObject(false);
                                     }
                                 }
                             }
@@ -147,6 +151,7 @@ public  class TCPhandler extends Thread {
                             out.writeObject(player1.getPlayerArea());
                             out.writeObject(player1.getObjectHand().getCardsAsList().size());
                             for(Object o: player1.getObjectHand().getCardsAsList()){
+                                out.writeObject(((PlayableCard)o).getPlayingCard().isSide());
                                 out.writeObject(o);
                             }
                             out.writeObject(player1.getObjectObjectiveHand().getCardsAsList().size());
@@ -160,6 +165,17 @@ public  class TCPhandler extends Thread {
                             break;
                         case "findGameById":
                             Game game = server.getGameManager().findGameById((int)in.readObject());
+                            for(ResourceCard r : game.getCommonArea().getCommonResourceCardsAsList()){
+                                out.writeObject(r);
+                            }
+                            for(GoldCard g : game.getCommonArea().getCommonGoldCardsAsList()){
+                                out.writeObject(g);
+                            }
+                            for (ObjectiveCard o:game.getCommonArea().getCommonObjectiveCardsAsList()){
+                                out.writeObject(o);
+                            }
+
+                            out.writeObject(game.getCommonArea());
                             out.writeObject(game);
                             out.flush();
 
@@ -224,12 +240,10 @@ public  class TCPhandler extends Thread {
                                     drawDeckCard((String)in.readObject(), (String) in.readObject());
                             out.writeObject("ok");
                             break;
-
                         case "chooseObjective":
                             server.getGameManager().findGameControllerByGameId((int) in.readObject()).
                                     chooseObjective((int)in.readObject(), (String) in.readObject());
                             out.writeObject("ok");
-
                             break;
 
                         default:

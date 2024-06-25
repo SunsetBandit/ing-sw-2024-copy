@@ -1,8 +1,10 @@
 package main.java.client.TCP;
 
 import main.java.Exceptions.*;
+import main.java.server.model.card.GoldCard;
 import main.java.server.model.card.ObjectiveCard;
 import main.java.server.model.card.PlayingCard;
+import main.java.server.model.card.ResourceCard;
 import main.java.server.model.game.Color;
 import main.java.server.model.game.CommonArea;
 import main.java.server.model.game.Game;
@@ -732,14 +734,15 @@ public class ClientMainSocket<T> {
 
         }
         try {
-            outputStream.writeObject("findGameById");
-            outputStream.writeObject(id);
-            outputStream.flush();
-            Game game = (Game)  handleResponse(inputStream.readObject());
+            Game game = findGameById();
             cli.drawFinalScreen(game);
             System.out.println("gioco finito");
             //String color = s.nextLine().trim();
-            server.exitGame(id, nickname);  //todo questo esplode, risolvere
+
+            outputStream.writeObject("exitGame");
+            outputStream.writeObject(id);
+            outputStream.writeObject(nickname);
+            //server.exitGame(id, nickname);  //todo questo esplode, risolvere
         } catch (Exception e) {
             e.printStackTrace();
             throw new RuntimeException(e);
@@ -864,10 +867,12 @@ public class ClientMainSocket<T> {
         Player.GameState gs = (Player.GameState) handleResponse(inputStream.readObject());
 
         PlacementCard[][] placement = new PlacementCard[100][100];
+        boolean[][] isside = new boolean[100][100];
 
         for(int i=0; i<99;i++){
             for(int j=0; j<99;j++){
                 placement[i][j] = (PlacementCard) handleResponse(inputStream.readObject());
+                isside[i][j] = (boolean) handleResponse(inputStream.readObject());
             }
         }
         PlayableCard[][] grid = (PlayableCard[][]) handleResponse(inputStream.readObject());
@@ -879,16 +884,23 @@ public class ClientMainSocket<T> {
 
         for(int i=0; i<99;i++){
             for(int j=0; j<99;j++){
-                if(placement[i][j]!=null) grid[i][j].setPlacement(placement[i][j]);
+                if(placement[i][j]!=null) {
+                    grid[i][j].setPlacement(placement[i][j]);
+                    grid[i][j].getPlayingCard().setSide(isside[i][j]);
+                }
             }
         }
-
+        boolean handside;
+        PlayableCard pcard;
         pg.setGrid(grid);
         pg.setOrigin1(origin);
         pa.setGridOfCards(pg);
         int handSize = (Integer) handleResponse(inputStream.readObject());
         for(int i=0; i<handSize; i++){
-            hand.putCard((PlayableCard) handleResponse(inputStream.readObject()));
+            handside = (boolean) handleResponse(inputStream.readObject());
+            pcard = (PlayableCard) handleResponse(inputStream.readObject());
+            pcard.getPlayingCard().setSide(handside);
+            hand.putCard(pcard);
         }
         int objSize = (Integer) handleResponse(inputStream.readObject());
         for(int i=0; i<objSize;i++){
@@ -911,12 +923,7 @@ public class ClientMainSocket<T> {
         cli.clear();
         Player player = findPlayerByNickname();
 
-        outputStream.writeObject("findGameById");
-        outputStream.flush();
-        outputStream.writeObject(id);
-        outputStream.flush();
-
-        Game game = (Game) handleResponse(inputStream.readObject());
+        Game game = findGameById();
 
 
         client.drawPlayingScreen(player, game);
@@ -956,12 +963,7 @@ public class ClientMainSocket<T> {
         Player player = findPlayerByNickname();
 
 
-        outputStream.writeObject("findGameById");
-        outputStream.flush();
-        outputStream.writeObject(id);
-        outputStream.flush();
-        Game game = (Game) handleResponse(inputStream.readObject());
-
+        Game game = findGameById();
 
         client.drawCommonArea(game, player);
     }
@@ -971,7 +973,29 @@ public class ClientMainSocket<T> {
 
     }
 
-
+    private static Game findGameById() throws Exception {
+        outputStream.writeObject("findGameById");
+        outputStream.flush();
+        outputStream.writeObject(id);
+        outputStream.flush();
+        ArrayList<ResourceCard> rc = new ArrayList<>();
+        ArrayList<GoldCard> gc = new ArrayList<>();
+        ArrayList<ObjectiveCard> oc = new ArrayList<>();
+        for(int i=0; i<2;i++){
+            rc.add((ResourceCard) handleResponse(inputStream.readObject()));
+        }
+        for(int i=0; i<2;i++){
+            gc.add((GoldCard) handleResponse(inputStream.readObject()));
+        }
+        for(int i=0; i<2;i++){
+            oc.add((ObjectiveCard) handleResponse(inputStream.readObject()));
+        }
+        CommonArea ca = (CommonArea) handleResponse(inputStream.readObject());
+        Game game = (Game) handleResponse(inputStream.readObject());
+        ca.setCommonResourceCards(rc); ca.setCommonGoldCards(gc); ca.setCommonObjectiveCards(oc);
+        game.setCommonArea(ca);
+        return game;
+    }
 
 
 
