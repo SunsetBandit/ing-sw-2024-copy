@@ -463,7 +463,7 @@ public class PlayableGrid implements Serializable {
         return origin;
     }
 
-    public PlayableCard setOrigin1(PlayableCard origin) {
+    public void setOrigin1(PlayableCard origin) {
         this.origin = origin;
     }
 
