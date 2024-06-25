@@ -15,16 +15,22 @@ import java.util.concurrent.*;
 public class GameManager implements Serializable{
 
     private ArrayList<Player> allPlayers;
+
     private ArrayList<Player> waitingPlayers;
+
     private ArrayList<Game> games;
+
     private Map<Player, Game> selectedGame;
+
     private Map<GameControllerInterface, Game> gameControllerGameMap;
+
     private int cancelledGames=0;
+
     Semaphore semaphore = new Semaphore(1);
 
     //following attributes are used for disconnection monitoring
- private Heartbeats connectionController;
- private ArrayList<Player> crashedPlayers;
+    private Heartbeats connectionController;
+    private ArrayList<Player> crashedPlayers;
 
 
     /** Constructor */

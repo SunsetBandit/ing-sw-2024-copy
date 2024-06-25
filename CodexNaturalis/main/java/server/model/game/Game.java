@@ -8,24 +8,47 @@ import java.io.Serializable;
 import java.util.*;
 
 public class Game implements Serializable {
-
+    /**
+     * A boolean to check if the game is started or not
+     * */
     private boolean started = false;
-
+    /**
+     * Initialize a Gamenotifier
+     * */
     private GameNotifier gameNotifier = new GameNotifier(this);
-
+    /**
+     * The id of the game
+     * */
     private int id = 0;
-
+    /**
+     * The list of the available colors
+     * */
     private ArrayList<Color> availableColors;
-
+    /**
+     * The list of the players in the game
+     * */
     private ArrayList<Player> players;
-
+    /**
+     * The common area of the game
+     * */
     private CommonArea commonArea;
-
+    /**
+     * The max number of the players
+     * */
     private int maxPlayers = 4;
-
+    /**
+     * The host of the game
+     * */
     private Player host;
-
+    /**
+     * The first player of the game
+     * */
     private FirstPlayer firstPlayer;
+
+    /**
+     * Constructor of Game:
+     * @param id the id of the game
+     * @param host the host of the game*/
 
     public Game(Player host, int id) {
         this.initializeCommonArea();
@@ -33,18 +56,37 @@ public class Game implements Serializable {
         this.id = id;
     }
 
+    /**
+     * A private class that manages all the actions that the first player can do
+     * */
     private static class FirstPlayer implements Serializable{
+        /**
+         * The player
+         * */
         private Player player;
+        /**
+         * The color of the player*/
         private Color color;
 
+        /**
+         * Generic constructor
+         * */
         FirstPlayer() {
         }
+
+        /**
+         * Constructor of FirstPlayer:
+         * @param player the player that has to be the first
+         * @param color the color of the player*/
 
         FirstPlayer(Player player, Color color) {
             this.player = player;
             this.color = color;
         }
 
+        /**
+         * Getters and Setters
+         * */
         public Color getColor() {
             return color;
         }
@@ -62,16 +104,25 @@ public class Game implements Serializable {
         }
     }
 
+    /**
+     * Generic constructor that call two methods that initialize the common area and the game
+     * */
     public Game() {
         this.initializeCommonArea();
         this.initializeGame();
     }
-
+    /**
+     * Generic constructor that initialize the common area and the game with the host:
+     * @param host the host of the game
+     * */
     public Game(Player host) {
         this.initializeCommonArea();
         this.initializeGame(host);
     }
 
+    /**
+     * Method that initialize the common area taking all the stuff from the json files
+     * */
     private void initializeCommonArea() {
         commonArea = new CommonArea(2, 2, 2,
                 "main/resources/json/resource.json",
@@ -87,12 +138,18 @@ public class Game implements Serializable {
 
          */
     }
-
+    /**
+     * Method that initialize the game
+     * */
     private void initializeGame() {
         players = new ArrayList<>();
         firstPlayer = new FirstPlayer();
     }
 
+    /**
+     * Method that initialize the game taking a player who will become the host
+     * @param player the player who will become the host
+     * */
     private void initializeGame(Player player) {
         this.initializeGame();
         host = player;
@@ -159,11 +216,19 @@ public class Game implements Serializable {
         return players.size() == maxPlayers;
     }
 
+    /**
+     * Adds a player to the list of the players and adds the common area to the in question
+     * */
     public void addPlayer(Player player) {
         players.add(player);
         player.setCommonArea(commonArea);
     }
 
+    /**
+     * Takes the player from his nickname
+     * @param nickname the nickname of the player
+     * @throws PlayerUndefinedException No players with this nickname
+     * */
     public Player getPlayerByNickname(String nickname)throws PlayerUndefinedException {
         for (Player player : players) {
             if (Objects.equals(player.getNickname(), nickname)) return player;
@@ -171,6 +236,11 @@ public class Game implements Serializable {
         throw new PlayerUndefinedException("There is no player with Nickname: " + nickname);
     }
 
+    /**
+     * Takes the player from his color
+     * @param color the color of the player
+     * @throws PlayerUndefinedException No players with this nickname
+     * */
     public Player getPlayerByColor(Color color) throws PlayerUndefinedException {
         for (Player player : players) {
             if (player.getColor() == color) return player;
@@ -178,10 +248,12 @@ public class Game implements Serializable {
         throw new PlayerUndefinedException("There is no player associated with: " + color);
     }
 
-    /**
+    /** Set the color to the player
      * @param player player to set a color
      * @param color  color associates to the token of the palyer
-     * @throws ColorAlreadyTakenException
+     * @throws ColorAlreadyTakenException Color has already been taken
+     * @throws BlackColorException black color has already been chosen
+     * @throws PlayerUndefinedException No players with this nickname
      */
     public void setColorOfAPlayer(Player player, Color color) throws ColorAlreadyTakenException, BlackColorException, PlayerUndefinedException {
 
@@ -207,10 +279,11 @@ public class Game implements Serializable {
     }
 
 
-        /**
+    /**
      * For each player are drawn one starter card and two objective cards.
      * The starter card is put in the main hand, and the objective card are put in a second hand.
      * During the first turn, the starter card is placed and the secret objective is chosen.
+     * @throws NoPlayersInitializedException No players has been initialized
      */
     public void setUpGame() throws NoPlayersInitializedException{
         try {
@@ -243,6 +316,10 @@ public class Game implements Serializable {
 
     }
 
+    /**
+     * Shuffles all the players
+     * @throws NoPlayersInitializedException No players has been initialized
+     * */
     public void shufflePlayers() throws NoPlayersInitializedException {
         if (players == null) throw new NoPlayersInitializedException("there are no player to shuffle.");
         Collections.shuffle(players);
@@ -250,9 +327,18 @@ public class Game implements Serializable {
         firstPlayer.setColor(Color.BLACK);
     }
 
+    /**
+     * Removes the player form the list of the players
+     * @param player the player that we have to remove
+     * */
     public void removePlayer(Player player){
         players.remove(player);
     }
+
+    /**
+     * Adds the color to the available colors
+     * @param color the color that we have to add
+     * */
     public void addToAvailableColors(Color color){
         availableColors.add(color);
     }
@@ -269,6 +355,9 @@ public class Game implements Serializable {
                 '}';
     }
 
+
+    /**
+     * */
     public GameNotifier getGameNotifier() {
         return gameNotifier;
     }

@@ -4,24 +4,36 @@ package main.java.server.model.card;
 import java.io.Serializable;
 import java.util.ArrayList;
 
-/**  The class PlayingCard has the attributes of a placeable card*/
+/**
+ * The class PlayingCard has the attributes of a placeable card
+ * */
 
 public class PlayingCard extends Card implements Serializable {
 
-    /** The kingdom of the card*/
+    /**
+     * The kingdom of the card
+     * */
     private Item kingdom;
-    /** The items in the back of the card*/
+    /**
+     * The items in the back of the card
+     * */
     private ArrayList<Item> faceDownCorners;
-    /** The items in the front of the card*/
+    /**
+     * The items in the front of the card
+     * */
     private ArrayList<Item> faceUpCorners;
-    /** A boolean to check the side of the card*/
+    /**
+     * A boolean to check the side of the card
+     * */
     private boolean side;
 
-    /** The Constructor of PlayingCard:
+    /**
+     * The Constructor of PlayingCard:
      * @param id the id of the card
      * @param kingdom the kingdom of the card
      * @param faceUpCorners the item in the front of the card
-     * @param faceDownCorners the item in the back of the card*/
+     * @param faceDownCorners the item in the back of the card
+     * */
 
     public PlayingCard(int id, Item kingdom, ArrayList<Item> faceDownCorners, ArrayList<Item> faceUpCorners) {
         super(id);
@@ -30,10 +42,14 @@ public class PlayingCard extends Card implements Serializable {
         this.faceUpCorners = faceUpCorners;
     }
 
-    /** Generic constructor */
+    /**
+     * Generic constructor
+     * */
     public PlayingCard(){}
 
-    /** Getters and setters.*/
+    /**
+     * Getters and setters.
+     * */
 
     public void setKingdom(Item kingdom) {
         this.kingdom = kingdom;

@@ -12,19 +12,65 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.util.*;
 
+/**
+ * The class CommonArea describes the common area that all the players in the game can see
+ * */
+
 public class CommonArea implements Serializable {
+
+    /**
+     * Max number of common objectuve cards
+     * */
     private final int maximumCommonObjectiveCards;
+    /**
+     * Max number of common resource cards
+     * */
     private final int maximumcommonResourceCards;
+    /**
+     * Max number of common gold cards
+     * */
     private final int maximumCommonGoldCards;
+    /**
+     * The list of the common resource Cards you can see on the field
+     * */
     private ArrayList<ResourceCard> commonResourceCards = new ArrayList<>();
+    /**
+     * The list of the resource common cards you can see on the field
+     * */
     private ArrayList<GoldCard> commonGoldCards = new ArrayList<>();
+    /**
+     * The list of the common objective cards you can see on the field
+     * */
     private ArrayList<ObjectiveCard> commonObjectiveCards = new ArrayList<>();
+    /**
+     * The deck of starter card
+     * */
     private Deck<StarterCard> starterDeck;
+    /**
+     * The deck of objective card
+     * */
     private Deck<ObjectiveCard> objectiveDeck;
+    /**
+     * The deck of resource card
+     * */
     private Deck<ResourceCard> resourceDeck;
+    /**
+     * The deck of gold card
+     * */
     private Deck<GoldCard> goldDeck;
 
-    /** When the common area is created, every deck is also created and shuffled.*/
+    /**
+     *  When the common area is created, every deck is also created and shuffled.
+     * Constructor:
+     * @param maximumCommonGoldCards  Max number of common gold cards
+     * @param maximumCommonObjectiveCards Max number of common resource cards
+     * @param maximumCommonResourceCards The list of the common resource Cards you can see on the field
+     * @param pathOfJSONGold gold cards from json file
+     * @param pathOfJSONObjective objective cards from json file
+     * @param pathOfJSONResources resource cards from jason file
+     * @param pathOfJSONStarter starter cards from json file
+     * */
+
     public CommonArea(int maximumCommonResourceCards,
                       int maximumCommonGoldCards,
                       int maximumCommonObjectiveCards,
@@ -58,7 +104,10 @@ public class CommonArea implements Serializable {
         }
     }
 
-    /** This method initialises each deck from the CSV card database.*/
+    /**
+     * This method initialises each deck from the CSV card database.
+     * @throws IOException
+     * */
     private void initializeDecksFromCSV(String pathOfCSVFile) throws IOException {
         //leggere i deck in ordine: back(8) resource(40) gold (40), starters (12), objective(16)
 
@@ -80,7 +129,10 @@ public class CommonArea implements Serializable {
         }
     }
 
-    /** When a resource card is chosen from the common area, this method is called to get a new one.*/
+    /**
+     * When a resource card is chosen from the common area, this method is called to get a new one.
+     * @param card resource card chosen
+     * */
     public boolean addResourceCardToCommonResourceCards(ResourceCard card) {
         if (commonResourceCards.toArray().length < maximumcommonResourceCards && card != null) {
             commonResourceCards.add(card);
@@ -89,7 +141,10 @@ public class CommonArea implements Serializable {
         return false;
     }
 
-    /** When a gold card is chosen from the common area, this method is called to get a new one.*/
+    /**
+     * When a gold card is chosen from the common area, this method is called to get a new one.
+     * @param card gold card chosen
+     * */
     public boolean addGoldCardToCommonGoldCards(GoldCard card) {
         if (commonGoldCards.toArray().length < maximumCommonGoldCards && card != null) {
             commonGoldCards.add(card);
@@ -97,6 +152,11 @@ public class CommonArea implements Serializable {
         }
         return false;
     }
+
+    /**
+     * When an objective card is chosen from the common area, this method is called to get a new one.
+     * @param card objective card chosen
+     * */
     public boolean addObjectiveToCommonObjectives(ObjectiveCard card) {
         if (commonObjectiveCards.toArray().length < maximumCommonObjectiveCards && card != null) {
             commonObjectiveCards.add(card);
@@ -105,7 +165,10 @@ public class CommonArea implements Serializable {
         return false;
     }
 
-    /** Draw a card from a specific deck:*/
+    /**
+     * Draw a card from a specific deck:
+     * @throws DeckIsFinishedException The deck is empty
+     * */
     public ResourceCard drawCardFromResourceDeck() throws DeckIsFinishedException {
         return resourceDeck.draw();
     }
@@ -119,8 +182,10 @@ public class CommonArea implements Serializable {
         return starterDeck.draw();
     }
 
-
-    /** Draw a specific common card: */
+    /**
+     * Draw a specific resource card:
+     * @param index the index of the resource card chosen
+     * */
     public ResourceCard drawCommonResourceCard(Integer index) {
         ResourceCard card = commonResourceCards.get(index);
         commonResourceCards.remove(card);
@@ -133,6 +198,11 @@ public class CommonArea implements Serializable {
         }
 
     }
+
+    /**
+     * Draw a specific gold card:
+     * @param index the index of the gold card chosen
+     * */
     public GoldCard drawCommonGoldCard(Integer index) {
         GoldCard card = commonGoldCards.get(index);
         commonGoldCards.remove(card);
@@ -145,21 +215,28 @@ public class CommonArea implements Serializable {
         }
     }
 
-    /** Shuffle a specific deck: */
+    /**
+     * Shuffle a specific deck:
+     * */
     public void shuffleResourceDesk() {
         resourceDeck.shuffle();
     }
+
     public void shuffleGoldDesk() {
         goldDeck.shuffle();
     }
+
     public void shuffleStarterDesk() {
         starterDeck.shuffle();
     }
+
     public void shuffleObjectiveDesk() {
         objectiveDeck.shuffle();
     }
 
-    /** Shuffles all decks.*/
+    /**
+     * Shuffles all decks.
+     * */
     private void shuffleAllDecks() {
         this.shuffleStarterDesk();
         this.shuffleResourceDesk();
@@ -167,7 +244,9 @@ public class CommonArea implements Serializable {
         this.shuffleObjectiveDesk();
     }
 
-    /** Prints the size of each deck.*/
+    /**
+     * Prints the size of each deck.
+     * */
     public void printSizeDecks() {
         System.out.println(resourceDeck.getNumOfCardsInTheDeck());
         System.out.println(goldDeck.getNumOfCardsInTheDeck());
@@ -175,19 +254,25 @@ public class CommonArea implements Serializable {
         System.out.println(objectiveDeck.getNumOfCardsInTheDeck());
     }
 
-    /** Getters.*/
+    /**
+     *  Getters.
+     *  */
     public Iterator<ResourceCard> getCommonResourceCards() {
         return commonResourceCards.iterator();
     }
+
     public Iterator<GoldCard> getCommonGoldCards() {
         return commonGoldCards.iterator();
     }
+
     public ArrayList<GoldCard> getCommonGoldCardsAsList(){
         return commonGoldCards;
     }
+
     public  ArrayList<ResourceCard> getCommonResourceCardsAsList(){
         return commonResourceCards;
     }
+
     public Iterator<ObjectiveCard> getCommonObjectiveCards() {
         return commonObjectiveCards.iterator();
     }
@@ -211,6 +296,7 @@ public class CommonArea implements Serializable {
     public Deck<GoldCard> getGoldDeck() {
         return goldDeck;
     }
+
 
     public static void main(String[] args) {
        try {

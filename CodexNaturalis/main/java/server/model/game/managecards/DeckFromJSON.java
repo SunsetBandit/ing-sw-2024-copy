@@ -16,7 +16,11 @@ import java.util.ArrayList;
 
 public class DeckFromJSON<T> extends Deck implements Serializable {
 
-    /** Creates a deck from the JSON card database.*/
+    /**
+     * Creates a deck from the JSON card database.
+     * @param fileJSONtoInitializeDeck file json to initialize the deck
+     * */
+
     public DeckFromJSON(String fileJSONtoInitializeDeck) {
         ObjectMapper mapper = new ObjectMapper();
         try {
@@ -57,11 +61,19 @@ public class DeckFromJSON<T> extends Deck implements Serializable {
         }
     }
 
+    /**
+     * Reads the file as a string
+     * @param filePath the file path
+     * @throws IOException
+     * */
     static public String readFileAsString(String filePath) throws IOException {
         return new String(Files.readAllBytes(Paths.get(filePath)));
     }
 
-    /** A card is drawn*/
+    /**
+     * A card is drawn
+     * @throws DeckIsFinishedException The deck is empty
+     * */
     @Override
     public T draw() throws DeckIsFinishedException {
         if (!this.isEmpty()) {

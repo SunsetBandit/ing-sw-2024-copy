@@ -2,21 +2,31 @@ package main.java.server.model.card;
 
 import java.io.Serializable;
 
-/**  The class ObjectiveCard is the specific type objective of the cards*/
+/**
+ * The class ObjectiveCard is the specific type objective of the cards
+ * */
 
 public class ObjectiveCard extends Card implements Serializable {
-    /**  The points that u can gain from the achievement of the goal*/
+    /**
+     * The points that u can gain from the achievement of the goal
+     * */
     private int points;
-    /**  The type of Objectivecard */
+    /**
+     * The type of Objectivecard
+     * */
     private Objective objective;
 
-    /** Generic constructor */
+    /**
+     * Generic constructor
+     * */
     public ObjectiveCard() {
     }
-    /** The Constructor of ObjectiveCard:
+    /**
+     * The Constructor of ObjectiveCard:
      * @param id the id of the card
      * @param points the points u can gain from the achievement of the goal
-     * @param objective the type of the ObjectiveCard*/
+     * @param objective the type of the ObjectiveCard
+     * */
 
     public ObjectiveCard(int id, int points, Objective objective) {
         super(id);
@@ -24,7 +34,9 @@ public class ObjectiveCard extends Card implements Serializable {
         this.objective = objective;
     }
 
-    /** Getters and setters.*/
+    /**
+     * Getters and setters.
+     * */
     public Objective getObjective() {
         return objective;
     }

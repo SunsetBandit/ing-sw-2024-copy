@@ -6,27 +6,41 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import java.io.Serializable;
 import java.util.ArrayList;
 
-/** The class Objective represents the type of the Objective card and all is parameters */
+/**
+ * The class Objective represents the type of the Objective card and all is parameters
+ * */
 
 public class Objective implements Serializable {
-    /** The type of the objective card*/
+    /**
+     * The type of the objective card
+     * */
     private Type type;
-    /** The list of the item you need to place*/
+    /**
+     * The list of the item you need to place
+     * */
     private ArrayList<Item> item;
-    /** A boolean to check if the scheme is the symmetricX*/
+    /**
+     * A boolean to check if the scheme is the symmetricX
+     * */
     private boolean symmetricX;
-    /** A boolean to check if the scheme is the symmetricY*/
+    /**
+     * A boolean to check if the scheme is the symmetricY
+     * */
     private boolean symmetricY;
 
-    /** Generic constructor */
+    /**
+     * Generic constructor
+     * */
     public Objective() {
     }
 
-    /** The Constructor of the ObjectiveCard:
+    /**
+     * The Constructor of the ObjectiveCard:
      * @param item the list of the item you need
      * @param symmetricX if is symmetricX
      * @param type the type of the objective card
-     * @param symmetricY if is symmetricY*/
+     * @param symmetricY if is symmetricY
+     * */
 
     public Objective(Type type, ArrayList<Item> item, boolean symmetricX, boolean symmetricY) {
         this.type = type;
@@ -36,7 +50,10 @@ public class Objective implements Serializable {
     }
 
 
-    /** Getters and setters.*/
+    /**
+     * Getters and setters.
+     * */
+
     public Type getType() {
         return type;
     }
@@ -69,7 +86,9 @@ public class Objective implements Serializable {
         this.symmetricY = symmetricY;
     }
 
-    /** This enum represent the four type that an objective card can be*/
+    /**
+     * This enum represent the four type that an objective card can be
+     * */
     static public enum Type {
         DIAGONAL,
         LETTER_L,
