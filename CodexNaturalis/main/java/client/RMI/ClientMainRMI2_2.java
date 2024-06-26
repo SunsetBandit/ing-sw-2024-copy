@@ -306,7 +306,7 @@ public class ClientMainRMI2_2 {
 
             while (server.getGameManager().findPlayerByNickname(nickname).getGameState()!= Player.GameState.ENDED) {
                 try {
-                    System.out.println("insert a command");
+                    System.out.println("insert a command (!help to see commands");
                     String action = s.nextLine().trim();
 
                     switch (action) {
@@ -501,6 +501,8 @@ public class ClientMainRMI2_2 {
                             cli.drawCommands(7);
                             rules:
                             while (true){
+                                System.out.println("!back to return to the game");
+
                                 String input = s.nextLine().trim();
                                 switch (input){
                                     case "!back":

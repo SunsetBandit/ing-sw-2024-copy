@@ -160,7 +160,7 @@ public class GameController extends UnicastRemoteObject implements Serializable,
                    out.writeObject("drawPlayingScreen");
                    out.flush();
                } catch (IOException e) {
-                   throw new RuntimeException(e);
+                   //throw new RuntimeException(e);
                }
 
            }
@@ -206,7 +206,7 @@ public class GameController extends UnicastRemoteObject implements Serializable,
 
               }
                addObjectivesPoints(player);
-               player.setGameState(Player.GameState.ENDED);
+            //  player.setGameState(Player.GameState.ENDED); //todo questa da problemi con il socket per le sequenze di eventi
                game.getGameNotifier().Turn();
 
            }
@@ -222,7 +222,7 @@ public class GameController extends UnicastRemoteObject implements Serializable,
         if (player.getClient()!=null){
             player.getClient().send("OBJECTIVE CHOSEN SUCCESFULLY");
             player.getClient().drawPlayingScreen(player, game);
-        }else{
+        }else {
             try {
                 ObjectOutputStream out = player.getOut();
                 out.writeObject("send");
@@ -231,6 +231,8 @@ public class GameController extends UnicastRemoteObject implements Serializable,
                 out.flush();
             } catch (IOException e) {
                 throw new RuntimeException(e);
+            } catch (NullPointerException e) {
+
             }
         }
         player.setGameState(Player.GameState.STARTERCARD);

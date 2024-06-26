@@ -124,7 +124,7 @@ public class GameManager implements Serializable{
             }
             //selectedGame.get(player).addToAvailableColors(player.getColor());
             //selectedGame.get(player).removePlayer(player);
-            //selectedGame.put(player, game);
+            selectedGame.put(player, game);
             game.addPlayer(player);
             refreshLobby();
         } catch (InterruptedException e){
@@ -300,19 +300,17 @@ public class GameManager implements Serializable{
 
           for (Player player: waitingPlayers){
               try{
-                  if(player.getClient()!=null)player.getClient().drawLobby(this, 2);
-                  else if (player.getHeartbeatSocket()!= null){
-                      System.out.println("tentativo di stampa lobby");
-                      ObjectOutputStream out = player.getOut();
-                      out.writeObject("drawlobby");
+                  if(!crashedPlayers.contains(player)){
+                      if(player.getClient()!=null)player.getClient().drawLobby(this, 2);
+//                      else if (player.getHeartbeatSocket()!= null){
+//                          System.out.println("tentativo di stampa lobby");
+//                          ObjectOutputStream out = player.getOut();
+//                          out.writeObject("drawlobby");
+//                      }
                   }
-
-
               }catch(RemoteException e){
                   System.out.println("eccezione remota "+ player);
                   // aggiungere gestione todo
-              } catch (IOException e) {
-                  throw new RuntimeException(e);
               }
           }
 

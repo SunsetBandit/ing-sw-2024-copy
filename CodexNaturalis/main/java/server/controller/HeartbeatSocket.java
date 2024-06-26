@@ -36,7 +36,8 @@ public class HeartbeatSocket implements Runnable {
             }
 
         } catch (IOException e) {
-            e.printStackTrace();
+            Thread.currentThread().interrupt();
+            //e.printStackTrace();
         } catch (ClassNotFoundException e) {
             throw new RuntimeException(e);
         } finally {

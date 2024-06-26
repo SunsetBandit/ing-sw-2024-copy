@@ -159,24 +159,38 @@ public  class TCPhandler extends Thread {
                                 out.writeObject(o);
                             }
                             out.writeObject(player1.getCommonArea());
+                            out.writeObject(player1.getScore());
                             out.writeObject(player1);
                             out.flush();
 
                             break;
                         case "findGameById":
                             Game game = server.getGameManager().findGameById((int)in.readObject());
+
+                            out.writeObject(game.getCommonArea().getCommonResourceCardsAsList().size());
                             for(ResourceCard r : game.getCommonArea().getCommonResourceCardsAsList()){
                                 out.writeObject(r);
                             }
+                            out.writeObject(game.getCommonArea().getCommonGoldCardsAsList().size());
                             for(GoldCard g : game.getCommonArea().getCommonGoldCardsAsList()){
                                 out.writeObject(g);
                             }
+                            out.writeObject(game.getCommonArea().getCommonObjectiveCardsAsList().size());
                             for (ObjectiveCard o:game.getCommonArea().getCommonObjectiveCardsAsList()){
                                 out.writeObject(o);
                             }
 
+
+
                             out.writeObject(game.getCommonArea());
                             out.writeObject(game);
+
+                            out.writeObject(game.getPlayers().size());
+
+                            for(Player p: game.getPlayers()){
+                                out.writeObject(p.getNickname());
+                            }
+
                             out.flush();
 
                             break;
@@ -198,14 +212,24 @@ public  class TCPhandler extends Thread {
                             ArrayList<Game> games = new ArrayList<>();
                             try{
                                 games=gameManager.getGames();
+                                out.writeObject(games.size());
                                 selectedGame = gameManager.getSelectedGame();
                                 gameControllerGameMap = gameManager.getGameControllerGameMap();
                                 //gameManager.setCancelledGames(100); //test
-                                out.writeObject(games);
+
+                                for(Game g: games){
+                                    out.writeObject(g.getId());
+                                }
+
                                 out.writeObject(selectedGame);
                                 out.writeObject(gameControllerGameMap);
                                 out.writeObject(gameManager);
-                            }catch (NoGamesException e){out.writeObject(games);}
+                            }catch (NoGamesException e){
+                                out.writeObject(games.size());
+                                for(Game g: games){
+                                    out.writeObject(g.getId());
+                                }
+                            }
 
                             //out.writeObject(gameManager);
                             //if (!server.getGameManager().getGames().isEmpty()) System.out.println(server.getGameManager().getGames());

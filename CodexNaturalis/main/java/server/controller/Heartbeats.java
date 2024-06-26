@@ -58,20 +58,20 @@ public class Heartbeats implements Serializable {
                             gameManager.findPlayerByNickname(clientId).setGameState(Player.GameState.MAINGAME);
 
                         }
-//                        if (gameManager.findPlayerByNickname(clientId).getGameState() == Player.GameState.LOBBY) {
-//                            if (gameManager.getSelectedGame(gameManager.findPlayerByNickname(clientId)) != null) {
-//                                try {
-//                                    gameManager.getWaitingPlayers().remove(gameManager.findPlayerByNickname(clientId));
-//                                    gameManager.exitGame(gameManager.getSelectedGame(gameManager.findPlayerByNickname(clientId)), gameManager.findPlayerByNickname(clientId));
-//                                } catch (GameAlreadyStartedException e) {
-//                                    //if color was never choosen we assing one to avoid null pointer exception in the scoreboard
-//                                    if(gameManager.findPlayerByNickname(clientId).getColor()==null)gameManager.findPlayerByNickname(clientId).setColor(gameManager.getSelectedGame(gameManager.findPlayerByNickname(clientId)).getAvailableColors().getFirst());
-//                                    throw new RuntimeException(e);
-//                                } catch (RemoteException e) {
-//                                    throw new RuntimeException(e);
-//                                }
-//                            }
-//                        }
+                        if (gameManager.findPlayerByNickname(clientId).getGameState() == Player.GameState.LOBBY) {
+                            if (gameManager.getSelectedGame(gameManager.findPlayerByNickname(clientId)) != null) {
+                                try {
+                                    gameManager.getWaitingPlayers().remove(gameManager.findPlayerByNickname(clientId));
+                                    gameManager.exitGame(gameManager.getSelectedGame(gameManager.findPlayerByNickname(clientId)), gameManager.findPlayerByNickname(clientId));
+                                } catch (GameAlreadyStartedException e) {
+                                    //if color was never choosen we assing one to avoid null pointer exception in the scoreboard
+                                    if(gameManager.findPlayerByNickname(clientId).getColor()==null)gameManager.findPlayerByNickname(clientId).setColor(gameManager.getSelectedGame(gameManager.findPlayerByNickname(clientId)).getAvailableColors().getFirst());
+                                    throw new RuntimeException(e);
+                                } catch (RemoteException e) {
+                                    throw new RuntimeException(e);
+                                }
+                            }
+                        }
                         if (gameManager.findPlayerByNickname(clientId).getGameState() == Player.GameState.OBJECTIVE || gameManager.findPlayerByNickname(clientId).getGameState() == Player.GameState.STARTERCARD ) {
                             if(gameManager.findPlayerByNickname(clientId).getColor()==null)gameManager.findPlayerByNickname(clientId).setColor(gameManager.getSelectedGame(gameManager.findPlayerByNickname(clientId)).getAvailableColors().getFirst());
                             if (gameManager.getSelectedGame(gameManager.findPlayerByNickname(clientId)).getGameNotifier().checkReadyPlayers()) {
@@ -90,7 +90,7 @@ public class Heartbeats implements Serializable {
                                     });
                             }
                         }
-                        if (gameManager.findPlayerByNickname(clientId).getGameState() == Player.GameState.ENDED ) {
+                        if (gameManager.findPlayerByNickname(clientId).getGameState() == Player.GameState.ENDED && System.currentTimeMillis() - lastHeartbeatTime > 60000) {
                             if (gameManager.getSelectedGame(gameManager.findPlayerByNickname(clientId)) != null) {
                                 try {
                                     gameManager.exitGame(gameManager.getSelectedGame(gameManager.findPlayerByNickname(clientId)), gameManager.findPlayerByNickname(clientId));
@@ -105,7 +105,7 @@ public class Heartbeats implements Serializable {
                                 }
                             }
                         }
-                    }else if (gameManager.findPlayerByNickname(clientId).getGameState() == Player.GameState.ENDED){
+                    }else if (gameManager.findPlayerByNickname(clientId).getGameState() == Player.GameState.ENDED && System.currentTimeMillis() - lastHeartbeatTime > 60000){
 
                         if (gameManager.getSelectedGame(gameManager.findPlayerByNickname(clientId)) != null) {
                             try {

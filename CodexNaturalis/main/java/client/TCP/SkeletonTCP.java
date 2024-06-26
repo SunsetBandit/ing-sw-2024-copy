@@ -46,7 +46,8 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
                 } catch (RemoteException e) {
                     throw new RuntimeException(e);
                 } catch (IOException e) {
-                    throw new RuntimeException(e);
+                    Thread.currentThread().interrupt();
+                   // throw new RuntimeException(e); //todo commentare
                 }
         }
     }
@@ -128,12 +129,14 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
                     } catch (ClassNotFoundException e) {
                         throw new RuntimeException(e);
                     } catch (Exception e) {
-                        throw new RuntimeException(e);
+                        Thread.currentThread().interrupt();
+                     //   throw new RuntimeException(e); //todo commentare
                     }
                 }
                 } catch(RemoteException e){
                     throw new RuntimeException(e);
                 } catch(IOException e){
+                Thread.currentThread().interrupt();
                     throw new RuntimeException(e);
 
                 }

@@ -140,6 +140,7 @@ public class GameNotifier implements Serializable {
         }catch( Exception e){
             System.out.println(e.getMessage());
             e.printStackTrace();
+            Thread.sleep(4000);
             Turn();
         }
 
@@ -163,7 +164,7 @@ private  boolean checkCrashedPlayers(Player p, boolean crashed ) throws RemoteEx
                 out.writeObject("\nYOU ARE THE LAST PLAYER CONNECTED, YOU WILL BE DECLARED WINNER IN A MINUTE");
                 out.flush();
             } catch (IOException e) {
-                throw new RuntimeException(e);
+                e.printStackTrace();
             }
 
         }
@@ -186,7 +187,7 @@ private  boolean checkCrashedPlayers(Player p, boolean crashed ) throws RemoteEx
                         out.writeObject("\nTutto risolto");
                         out.flush();
                     } catch (IOException e) {
-                        throw new RuntimeException(e);
+                       // throw new RuntimeException(e);
                     }
                 }
                 return false;
@@ -203,7 +204,7 @@ private  boolean checkCrashedPlayers(Player p, boolean crashed ) throws RemoteEx
                 out.writeObject("\nYOU WON a tavolino");
                 out.flush();
             } catch (IOException e) {
-                throw new RuntimeException(e);
+               e.printStackTrace();
             }
 
         }
@@ -270,17 +271,17 @@ public void endOfTheGame(String s) throws RemoteException, InterruptedException 
             Player player = playersIterator.next();
             if(player.getClient()!=null){
                 player.getClient().send(s);
-                player.getClient().freeze(timeout);
+                //player.getClient().freeze(timeout);
             }else{
                 ObjectOutputStream out = player.getOut();
                 try {
                     out.writeObject("send");
                     out.writeObject(s);
-                    out.writeObject("freeze");
-                    out.writeObject(timeout);
+//                    out.writeObject("freeze");
+//                    out.writeObject(timeout);
                     out.flush();
                 } catch (IOException e) {
-                    throw new RuntimeException(e);
+                   // throw new RuntimeException(e);
                 }
 
 
@@ -298,12 +299,12 @@ public void endOfTheGame(String s) throws RemoteException, InterruptedException 
        for (Player player: players) {
            try{
                if(player.getClient()!=null){
-                   player.getClient().freeze(4);
+                  // player.getClient().freeze(4);
                    player.getClient().drawFinalScreen(game);
                }else{
                    ObjectOutputStream out = player.getOut();
-                   out.writeObject("freeze");
-                   out.writeObject(4);
+//                   out.writeObject("freeze");
+//                   out.writeObject(4);
 
                    out.writeObject("drawFinalScreen");
 
@@ -311,7 +312,7 @@ public void endOfTheGame(String s) throws RemoteException, InterruptedException 
 
                }
                //todo cancellare i giocatori, il gioco ed eventualmente tornare a lobby
-           }catch(RemoteException| InterruptedException e){
+           }catch(RemoteException e){
                e.printStackTrace();
            }catch(Exception e){
            e.printStackTrace();
