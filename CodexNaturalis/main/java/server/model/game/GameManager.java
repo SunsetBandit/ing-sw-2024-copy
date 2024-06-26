@@ -12,42 +12,68 @@ import java.rmi.RemoteException;
 import java.util.*;
 import java.util.concurrent.*;
 
+
+
 public class GameManager implements Serializable{
-
+    /**
+     * All the players that are playing
+     * */
     private ArrayList<Player> allPlayers;
-
+    /**
+     * List of the players that are waiting outside started games
+     * */
     private ArrayList<Player> waitingPlayers;
-
+    /**
+     * The list of the games
+     * */
     private ArrayList<Game> games;
-
+    /**
+     * Associates the game to the player
+     * */
     private Map<Player, Game> selectedGame;
-
+    /**
+     * Associates a GameControllerInterface to his game
+     * */
     private Map<GameControllerInterface, Game> gameControllerGameMap;
-
+    /**
+     * Number of cancelled games
+     * */
     private int cancelledGames=0;
-
+    /**
+     * A semaphore
+     * */
     Semaphore semaphore = new Semaphore(1);
-
-    //following attributes are used for disconnection monitoring
+    /**
+     * Heartbeats to monitor the connection
+     * */
     private Heartbeats connectionController;
+    /**
+     * List of crashed players
+     * */
     private ArrayList<Player> crashedPlayers;
 
 
-    /** Constructor */
+    /**
+     * Constructor:
+     * */
 
     public GameManager(){
         this.allPlayers = new ArrayList<Player>();
-        this.waitingPlayers = new ArrayList<Player>(); //all the players outside started games
+        this.waitingPlayers = new ArrayList<Player>();
         this.games = new ArrayList<Game>();
         this.selectedGame = new HashMap<Player, Game>();
         this.gameControllerGameMap= new HashMap<GameControllerInterface, Game>();
-        //following attributes for disconnection monitoring
         this.crashedPlayers= new ArrayList<Player>();
         this.connectionController = new Heartbeats(this, 2000, 5000);
     }
 
 
-    /** Checks if the nickname is already taken.*/
+    /**
+     * Checks if the nickname is already taken.
+     * @param nickname nickname of the player that we are going to check
+     * @throws NicknameAlreadyTakenException Nickname already taken
+     * @throws CrashedPlayerReturnException Player in the list of crashed players
+     * */
     public synchronized void checkNickname(String nickname) throws NicknameAlreadyTakenException, CrashedPlayerReturnException {
         if (!allPlayers.isEmpty() && getAllPlayers()!=null) {
             for (Player p: crashedPlayers) if (p.getNickname().equals(nickname)){
@@ -63,7 +89,13 @@ public class GameManager implements Serializable{
         }
     }
 
-    /** Sets the nickname of Player*/
+    /**
+     * Sets the nickname of Player
+     * @param nickname nickname of the player to check
+     * @param client the client associated to the player
+     * @throws NicknameAlreadyTakenException Nickname already taken
+     * @throws CrashedPlayerReturnException Player in the list of crashed players
+     * */
     public synchronized void setNickname(String nickname, SkeletonInterface client) throws NicknameAlreadyTakenException, CrashedPlayerReturnException {
         try{
            try {
@@ -91,12 +123,24 @@ public class GameManager implements Serializable{
         }
     }
 
-    /** Adds a player to the waiting list.*/
+    /**
+     * Adds a player to the waiting list.
+     * @param player player to check
+     * */
     public synchronized void addWaitingPlayer(Player player){
         waitingPlayers.add(player);
     }
 
-    /** Maps a player to the game they want to join.*/
+    /**
+     * Maps a player to the game they want to join.
+     * @param nickname the nickname to check
+     * @param id the id of the game to check
+     * @throws RemoteException Remote exception
+     * @throws AlreadyJoinedException the player already joined in the game passed by id
+     * @throws GameIsFullException the game is full
+     * @throws NoGamesException no games with the id passed
+     * @throws GameAlreadyStartedException the game is already started
+     * */
     public synchronized void joinGame(int id, String nickname) throws AlreadyJoinedException, GameIsFullException, NoGamesException, GameAlreadyStartedException, RemoteException {
         try {
             semaphore.acquire();
@@ -125,8 +169,14 @@ public class GameManager implements Serializable{
         }
     }
 
-    /** Given what game to start, it adds the players waiting for that game and starts it*/
-
+    /**
+     * Given what game to start, it adds the players waiting for that game and starts it
+     * @param player the player that want to start the game
+     * @param game the game that we want to start
+     * @throws NotEnoughPlayersException not enough players to start the game
+     * @throws NotTheHostException the player passed is not the host
+     * @throws NoPlayersInitializedException no players initialized
+     * */
     public synchronized void startGame(Game game, Player player) throws NotEnoughPlayersException, NotTheHostException, NoPlayersInitializedException {
         try {
             semaphore.acquire();
@@ -157,6 +207,13 @@ public class GameManager implements Serializable{
 
     }
 
+    /**
+     * Exit from the game passed as a player and pass the label of the host if you are.
+     * @param game the game to exit from
+     * @param player the player that want to exit from the game
+     * @throws GameAlreadyStartedException the game you want to exit from is not already started
+     * @throws RemoteException Remote Exception
+     * */
     public synchronized void exitGame(Game game, Player player) throws GameAlreadyStartedException, RemoteException {
         try {
             semaphore.acquire();
@@ -196,7 +253,12 @@ public class GameManager implements Serializable{
 
     }
 
-    /** Player Host creates a game*/
+    /**
+     * Player Host creates a game
+     * @param nickname the nickname of the player that want to create a game
+     * @throws RemoteException Remote exception
+     * @return the id of the game created
+     * */
     public synchronized int createGame(String nickname) throws RemoteException {
         try {
             semaphore.acquire();
@@ -220,7 +282,9 @@ public class GameManager implements Serializable{
 
     }
 
-    /** Getters*/
+    /**
+     * Getters
+     * */
 
     public ArrayList<Player> getAllPlayers() {
         return allPlayers;
@@ -238,42 +302,59 @@ public class GameManager implements Serializable{
         if (!games.isEmpty()) return games;
         else throw new NoGamesException("there are no available games");
     }
-
     public Map<Player, Game> getSelectedGame(){ return selectedGame;}
 
+    /**
+     * Finds a player by nickname and return null if the player has not been found
+     * @param nickname the nickname of the player to find
+     * @return the player
+     * */
     public Player findPlayerByNickname(String nickname) {
         if (getAllPlayers() != null) {
             for (Player player : getAllPlayers()) {
                 if (player.getNickname() != null && player.getNickname().equals(nickname)) {
-                    return player; // Restituisci il giocatore se il nickname corrisponde
+                    return player;
                 }
             }
         }
-        return null; // Se il giocatore non è stato trovato
+        return null;
     }
 
+    /**
+     * Finds the game by id and return null if the game has not been found
+     * @param id id of the game to find
+     * @return the game found
+     * */
     public Game findGameById(int id) {
         if (games != null) {
             for (Game game : games) {
                 if (game.getId() == id) {
-                    return game; // Restituisci il gioco se l'ID corrisponde
+                    return game;
                 }
             }
         }
 
-        return null; // Se il gioco non è stato trovato
+        return null;
     }
 
+    /**
+     * Finds the game controller by the game's id and return null if the game controller has not been found
+     * @param id the id of the game
+     * @return the game controller found
+     * */
     public GameControllerInterface findGameControllerByGameId(int id) {
         for (Map.Entry<GameControllerInterface, Game> entry : gameControllerGameMap.entrySet()) {
              Game  game = findGameById(id);
             if (entry.getValue().equals(game)) {
-                return entry.getKey(); // Restituisci il GameController associato al gioco specificato
+                return entry.getKey();
             }
         }
-        return null; // Se non viene trovato alcun GameController per il gioco specificato
+        return null;
     }
 
+    /**
+     * Refreshes the lobby
+     * @throws RemoteException Remote exception*/
     private void refreshLobby() throws RemoteException {
 
           for (Player player: waitingPlayers){
@@ -287,8 +368,15 @@ public class GameManager implements Serializable{
 
     }
 
+    /**
+     * Adds a game to the list of the games
+     * @param game the game to add
+     * */
     public void addGame(Game game){games.add(game);}
 
+    /**
+     * Getters
+     * */
     public Heartbeats getConnectionController() {
         return connectionController;
     }

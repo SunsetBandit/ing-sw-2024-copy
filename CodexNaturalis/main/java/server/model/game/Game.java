@@ -13,7 +13,7 @@ public class Game implements Serializable {
      * */
     private boolean started = false;
     /**
-     * Initialize a Gamenotifier
+     * Initialize a Game notifier
      * */
     private GameNotifier gameNotifier = new GameNotifier(this);
     /**
@@ -357,6 +357,7 @@ public class Game implements Serializable {
 
 
     /**
+     * Getters and Setters
      * */
     public GameNotifier getGameNotifier() {
         return gameNotifier;
@@ -366,6 +367,11 @@ public class Game implements Serializable {
 
     public void setStarted(boolean started) {   this.started = started;    }
 
+    /**
+     * Check if the player passed is the host, return false if not
+     * @param player the player to check
+     * @return true if the player is the host
+     * */
     public boolean isHost(Player player){
         return (player==this.getHost());
     }

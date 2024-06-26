@@ -14,25 +14,67 @@ import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 public class GameNotifier implements Serializable {
+    /**
+     * The game associated to the game notifier
+     * */
     Game game;
+    /**
+     * Number of the current player*/
     int currentPlayer = 0;
+    /**
+     * Number of the ready players
+     * */
     int readyPlayers = 0;
+    /**
+     * A boolean to check if we are in the end game
+     * */
     boolean endgame = false;
+    /**
+     * A boolean to check if we are in the last turn
+     * */
     boolean lastturn= false;
+    /**
+     * A boolean to check if we are in the main game
+     * */
     boolean maingame= false;
+    /**
+     * A boolean to check if we are in the final screen
+     * */
     boolean finalScreen = false;
+
+    /**
+     * Constructor of GameNotifier:
+     * @param game the game that will be associated
+     * */
 
     public GameNotifier(Game game) {
         this.game = game;
     }
 
+    /**
+     * Boolean method to check if we are in the end game
+     * */
     public boolean isEndgame() {
         return endgame;
     }
+
+    /**
+     * Boolean method to check if we are in the last turn
+     * */
     public boolean isLastTurn(){
         return lastturn;
     }
+
+    /**
+     * Boolean method to check if we are in the final screen
+     * */
     public boolean isFinalScreen() {return finalScreen;}
+
+    /**
+     * A method called to start the game notifying all the thread
+     * @throws RemoteException Remote exception
+     * @throws InterruptedException  Interrupted exception
+     * */
     void StartOfTheGame() throws RemoteException, InterruptedException {
         Iterator<Player> playersIterator = game.getPlayers().iterator();
         notifyAll("\nTHE GAME IS STARTING", 1);
@@ -44,6 +86,11 @@ public class GameNotifier implements Serializable {
         }
     }
 
+    /**
+     * Checks if the game is in the end phase and updates all the attributes of the game and
+     * updates the attributes of the player who is actually in his turn
+     * @throws InterruptedException Interrupted Exception
+     * */
     public  void Turn() throws InterruptedException {
         try {
             System.out.println("turno"+ System.currentTimeMillis());
@@ -100,89 +147,115 @@ public class GameNotifier implements Serializable {
 
     }
 
-private  boolean checkCrashedPlayers(Player p, boolean crashed ) throws RemoteException, InterruptedException {
-    ArrayList<Player> players = game.getPlayers();
-    int crashedPlayers = 0;
-    for (Player player : players) {
-        if(player.isCrashed())crashedPlayers++;
-    }
-    if (crashedPlayers < players.size()-1 || crashedPlayers==0) return false;
-
-    else if((crashedPlayers == players.size()-1 && !crashed)){
-        p.getClient().send("\nYOU ARE THE LAST PLAYER CONNECTED, YOU WILL BE DECLARED WINNER IN A MINUTE");
-        long startTime = System.currentTimeMillis();
-
-        while(System.currentTimeMillis() - startTime < 10000){//todo 600000
-             crashedPlayers = 0;
-            ArrayList<Player> pp = game.getPlayers();
-            for (Player player : pp) {
-                if(player.isCrashed())crashedPlayers++;
-            }
-            if (crashedPlayers != pp.size()-1 || crashedPlayers==0){
-                p.getClient().send("\nTutto risolto");
-                return false;
-            }
-            Thread.sleep(2000);
+    /**
+     * A method call to check the crashed players in the game and to manage it. If the player passed is the last one in the game
+     * for about 60 seconds, he will win the game.
+     * @param crashed the boolean to check if the player is crashed or not
+     * @param p the player to check
+     * @return true if the game will end, false if the game will restart
+     * */
+    private  boolean checkCrashedPlayers(Player p, boolean crashed ) throws RemoteException, InterruptedException {
+        ArrayList<Player> players = game.getPlayers();
+        int crashedPlayers = 0;
+        for (Player player : players) {
+            if(player.isCrashed())crashedPlayers++;
         }
-        this.finalScreen();
-        p.getClient().send("\nYOU WON a tavolino");
-        return true;
+        if (crashedPlayers < players.size()-1 || crashedPlayers==0) return false;
 
-    }else if (crashedPlayers==players.size()){
-        System.out.println("tutti i giocatori sono disconnessi, fra 15 chiudo il gioco"+ System.currentTimeMillis());
+        else if((crashedPlayers == players.size()-1 && !crashed)){
+            p.getClient().send("\nYOU ARE THE LAST PLAYER CONNECTED, YOU WILL BE DECLARED WINNER IN A MINUTE");
+            long startTime = System.currentTimeMillis();
 
-        long startTime = System.currentTimeMillis();
-        while(System.currentTimeMillis() - startTime < 15000){
-
-            crashedPlayers = 0;
-            ArrayList<Player> pp = game.getPlayers();
-            for (Player player : pp) {
-                if(player.isCrashed())crashedPlayers++;
+            while(System.currentTimeMillis() - startTime < 10000){//todo 600000
+                 crashedPlayers = 0;
+                ArrayList<Player> pp = game.getPlayers();
+                for (Player player : pp) {
+                    if(player.isCrashed())crashedPlayers++;
+                }
+                if (crashedPlayers != pp.size()-1 || crashedPlayers==0){
+                    p.getClient().send("\nTutto risolto");
+                    return false;
+                }
+                Thread.sleep(2000);
             }
-            if (crashedPlayers != pp.size() || crashedPlayers==0){
-                return false;
+            this.finalScreen();
+            p.getClient().send("\nYOU WON a tavolino");
+            return true;
+
+        }else if (crashedPlayers==players.size()){
+            System.out.println("tutti i giocatori sono disconnessi, fra 15 chiudo il gioco"+ System.currentTimeMillis());
+
+            long startTime = System.currentTimeMillis();
+            while(System.currentTimeMillis() - startTime < 15000){
+
+                crashedPlayers = 0;
+                ArrayList<Player> pp = game.getPlayers();
+                for (Player player : pp) {
+                    if(player.isCrashed())crashedPlayers++;
+                }
+                if (crashedPlayers != pp.size() || crashedPlayers==0){
+                    return false;
+                }
+                Thread.sleep(2000);
             }
-            Thread.sleep(2000);
-        }
-        this.finalScreen();
-        return true;
-
-    }
-    return false;
-}
-
-
-public int numberOfCrashedPlayers(){
-    ArrayList<Player> players = game.getPlayers();
-    int crashedPlayers = 0;
-    for (Player player : players) {
-        if(player.isCrashed())crashedPlayers++;
-    }
-    return crashedPlayers;
-}
-
- public boolean checkReadyPlayers(){
-    return
-            (readyPlayers > 0 && readyPlayers + numberOfCrashedPlayers()>= game.getPlayers().size());
-}
-
-public void checkEndGame(Player player) throws RemoteException, InterruptedException {
-        if (player.getPlayerArea().getScore()>=1){ //todo >= 20
-            this.endOfTheGame("\n!!!ENDGAME!!!\n" + player.getNickname()+ " has reached 20 points, the game will end next turn");
+            this.finalScreen();
+            return true;
 
         }
-        if(game.getCommonArea().getResourceDeck().isFinished() && game.getCommonArea().getGoldDeck().isFinished() ){
-            this.endOfTheGame("\n!!!ENDGAME!!! \n All decks are empty, the game will end next turn");
+        return false;
+    }
+
+    /**
+     * @return the number of crashed players
+     * */
+    public int numberOfCrashedPlayers(){
+        ArrayList<Player> players = game.getPlayers();
+        int crashedPlayers = 0;
+        for (Player player : players) {
+            if(player.isCrashed())crashedPlayers++;
         }
+        return crashedPlayers;
+    }
 
-}
+    /**
+     * Returns a boolean to check if there are ready players
+     * */
+    public boolean checkReadyPlayers(){
+        return
+                (readyPlayers > 0 && readyPlayers + numberOfCrashedPlayers()>= game.getPlayers().size());
+    }
 
-public void endOfTheGame(String s) throws RemoteException, InterruptedException {
-        notifyAll(s, 5);
-        endgame = true;
+    /**
+     * A method called to check if we are in the End game
+     * @param player the player that has reached 20 points
+     * @throws RemoteException
+     * @throws InterruptedException
+     * */
+    public void checkEndGame(Player player) throws RemoteException, InterruptedException {
+            if (player.getPlayerArea().getScore()>=1){ //todo >= 20
+                this.endOfTheGame("\n!!!ENDGAME!!!\n" + player.getNickname()+ " has reached 20 points, the game will end next turn");
+
+            }
+            if(game.getCommonArea().getResourceDeck().isFinished() && game.getCommonArea().getGoldDeck().isFinished() ){
+                this.endOfTheGame("\n!!!ENDGAME!!! \n All decks are empty, the game will end next turn");
+            }
 
     }
 
+    /**
+     * Notifies all the threads that the game is ended
+     * @param s the string the game is ended
+     * */
+    public void endOfTheGame(String s) throws RemoteException, InterruptedException {
+            notifyAll(s, 5);
+            endgame = true;
+
+        }
+
+    /**
+     * Notifies all the players with the message s
+     * @param s the message
+     * @param timeout the timeout */
     public void notifyAll(String s, int timeout) throws RemoteException, InterruptedException {
         Iterator<Player> playersIterator = game.getPlayers().iterator();
         while (playersIterator.hasNext()) {
@@ -192,10 +265,16 @@ public void endOfTheGame(String s) throws RemoteException, InterruptedException 
         }
     }
 
-        public void incrementReadyPlayers () {
+    /**
+     * Increments the number of ready players by one
+     * */
+    public void incrementReadyPlayers () {
             readyPlayers += 1;
-        }
+    }
 
+    /**
+     * Call the final screen
+     * */
    public void finalScreen()  {
         finalScreen = true;
        System.out.println("chiudo il gioco"+ System.currentTimeMillis());
@@ -216,16 +295,26 @@ public void endOfTheGame(String s) throws RemoteException, InterruptedException 
        }
    }
 
+    /**
+     * Return the state of last turn
+     * */
     public boolean isLastturn() {
         return lastturn;
     }
 
+    /**
+     * Return the state of main game
+     * */
     public boolean isMaingame() {
         return maingame;
     }
 
+    /**
+     * Set the main game
+     * */
     public void setMaingame(boolean maingame) {
         this.maingame = maingame;
     }
+
 }
 
