@@ -41,7 +41,7 @@ public class GameNotifier implements Serializable {
 
     public  void Turn() throws InterruptedException {
         try {
-            System.out.println("turno"+ System.currentTimeMillis());
+           // System.out.println("turno"+ System.currentTimeMillis());
             ArrayList<Player> players = game.getPlayers();
             if (currentPlayer == players.size()) {
                 currentPlayer = 0;
@@ -130,8 +130,9 @@ public class GameNotifier implements Serializable {
                 }
                 for(Player p:players){
                     if(p!= player){
-                        out.writeObject("send");
-                        out.writeObject("\nIT'S " + player.getNickname() + "'s TURN");
+                        ObjectOutputStream out2 = player.getOut();
+                        out2.writeObject("send");
+                        out2.writeObject("\nIT'S " + player.getNickname() + "'s TURN");
                     }
                 }
                 out.flush();
@@ -211,7 +212,7 @@ private  boolean checkCrashedPlayers(Player p, boolean crashed ) throws RemoteEx
         return true;
 
     }else if (crashedPlayers==players.size()){
-        System.out.println("tutti i giocatori sono disconnessi, fra 15 chiudo il gioco"+ System.currentTimeMillis());
+        System.out.println("tutti i giocatori sono disconnessi, fra 15 secondi chiudo il gioco con id: "+ game.getId());
 
         long startTime = System.currentTimeMillis();
         while(System.currentTimeMillis() - startTime < 15000){

@@ -25,7 +25,7 @@ public class HeartbeatSocket implements Runnable {
             //first time it gets a ping from the client it saves the socket where to send system messages
             message = (String)in.readObject();
             server.setClientSocket(heartbeatSocket, heartbeatSocket2, message);
-            System.out.println("sving socket port");
+           // System.out.println("saving socket port");
             //player col socket saved
 
             while (true) {

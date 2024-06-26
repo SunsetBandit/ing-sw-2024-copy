@@ -46,12 +46,12 @@ public  class TCPhandler extends Thread {
             // Send current date and time to the client
             out.writeObject(new Date());
             out.flush();
-            System.out.println("Data sent to client");
+           // System.out.println("Data sent to client");
 
 
             // Read a line of input from the client
             String clientMessage = (String) in.readObject();
-            System.out.println("Received from client: " + clientMessage);
+           // System.out.println("Received from client: " + clientMessage);
 
             while (!Thread.currentThread().isInterrupted()) {
                 try {
@@ -61,7 +61,7 @@ public  class TCPhandler extends Thread {
                    }catch (ClassCastException e){
 
                    }
-                    System.out.println("Received from client: " + clientMessage);
+                   // System.out.println("Received from client: " + clientMessage);
 
                     //IMPORTANT
                     //to manage exception is necessary to ALWAYS outputstream an object, if the method normally doesn't return anything
@@ -69,7 +69,7 @@ public  class TCPhandler extends Thread {
 
                     switch(clientMessage) {
                         case "setNickname":
-                            System.out.println("dentro set nickname");
+                           // System.out.println("dentro set nickname");
                             server.setNickname((String) in.readObject(), null);
 
                             out.writeObject("ok");
@@ -97,7 +97,7 @@ public  class TCPhandler extends Thread {
                         case "setColor":
                             server.setColor((int) in.readObject(),(String) in.readObject(),(String) in.readObject());
                             Player player = server.getGameManager().findPlayerByNickname((String) in.readObject());
-                            System.out.println(player);
+                           // System.out.println(player);
 
                             out.writeObject("ok");
                             break;
@@ -205,7 +205,7 @@ public  class TCPhandler extends Thread {
                             server.send((String) in.readObject());
                             break;
                         case "drawLobby":
-                            System.out.println("dentro drawLobby");
+                            //System.out.println("dentro drawLobby");
                             GameManager gameManager= server.getGameManager();
                             Map<Player, Game> selectedGame = new HashMap<>();
                             Map<GameControllerInterface, Game> gameControllerGameMap = new HashMap<>();
@@ -271,7 +271,7 @@ public  class TCPhandler extends Thread {
                             break;
 
                         default:
-                            System.out.println("non valido il comando porcavacca: "+ clientMessage);
+                           // System.out.println("non valido il comando porcavacca: "+ clientMessage);
 
 
                     }
@@ -280,7 +280,7 @@ public  class TCPhandler extends Thread {
                          PlayerUndefinedException | ColorAlreadyTakenException | BlackColorException |
                          NotTheHostException | NicknameAlreadyTakenException | NotEnoughPlayersException |NotPlaceableException|
                          NoPlayersInitializedException | GoldCostException| DeckIsFinishedException| InterruptedException e) {
-                    System.out.println("sent exception to client: " + e.getMessage());
+                   // System.out.println("sent exception to client: " + e.getMessage());
                     out.writeObject(e);
                     out.flush();
                 }

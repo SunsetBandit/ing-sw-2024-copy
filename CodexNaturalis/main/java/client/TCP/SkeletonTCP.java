@@ -76,7 +76,7 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
                     try {
 
                         String clientMessage = (String) in.readObject();
-                        System.out.println("Received from server: " + clientMessage);
+                       // System.out.println("Received from server: " + clientMessage);
 
                         //IMPORTANT
                         //to manage exception is necessary to ALWAYS outputstream an object, if the method normally doesn't return anything
@@ -121,7 +121,7 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
                                 break;
 
                             default:
-                                System.out.println("non valido il comando porcavacca: " + clientMessage);
+                               // System.out.println("non valido il comando porcavacca: " + clientMessage);
 
 
                         }
