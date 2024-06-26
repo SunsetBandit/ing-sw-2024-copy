@@ -95,11 +95,12 @@ public class GUITCP extends Application {
     @Override
     public void start(Stage primaryStage) throws NoGamesException, InterruptedException, IOException, DeckIsFinishedException, PlayerUndefinedException, NotPlaceableException {
 
-        try (
-                Socket socket = new Socket("127.0.0.1", 5090);
-                Socket heartbeatSocket = new Socket("127.0.0.1", 5091);
-                Socket heartbeatSocket2 = new Socket ("127.0.0.1", 5092))
+        try
         {
+
+            Socket socket = new Socket("127.0.0.1", 5090);
+            Socket heartbeatSocket = new Socket("127.0.0.1", 5091);
+            Socket heartbeatSocket2 = new Socket ("127.0.0.1", 5092);
 
             //initialization of variables
             client = new SkeletonTCP(heartbeatSocket, heartbeatSocket2 );
@@ -144,7 +145,7 @@ public class GUITCP extends Application {
     public class Lobby extends Stage {
         String nickname;
 
-        public Lobby(Stage stage, String nickname) throws RemoteException, InterruptedException{
+        public  Lobby(Stage stage, String nickname) throws RemoteException, InterruptedException{
             AtomicInteger id = new AtomicInteger();
             id.set(-1);
 
@@ -296,7 +297,7 @@ public class GUITCP extends Application {
                                 throw new RuntimeException(e);
                             }
                             try {
-                                Thread.sleep(1000);
+                                Thread.sleep(3000);
                             } catch (InterruptedException e) {
                                 throw new RuntimeException(e);
                             }
@@ -326,8 +327,9 @@ public class GUITCP extends Application {
                         Platform.runLater(() -> {
                             try {
                                 int selectedID = getGameManager().getSelectedGame(findPlayerByNickname(host)).getId();
+                                id.set(selectedID);
 
-                                ColorChooserWindow colorChooser = new ColorChooserWindow(stage,nickname, selectedID);
+                                ColorChooserWindow colorChooser = new ColorChooserWindow(stage,nickname, id.intValue());
                                 colorChooser.show();
 
                                 outputStream.writeObject("joinGame");//nogames, alreadyjoined, gameisfull
@@ -1935,7 +1937,7 @@ public class GUITCP extends Application {
 
 
 
-    private static Player findPlayerByNickname(String nick) throws Exception {
+    private synchronized static Player findPlayerByNickname(String nick) throws Exception {
         outputStream.writeObject("findPlayerByNickname");
         outputStream.flush();
         outputStream.writeObject(nick);
@@ -2004,7 +2006,7 @@ public class GUITCP extends Application {
     }
 
 
-    private static Game findGameById(int idd) throws Exception {
+    private synchronized static Game findGameById(int idd) throws Exception {
         outputStream.writeObject("findGameById");
         outputStream.flush();
         outputStream.writeObject(idd);
@@ -2051,36 +2053,66 @@ public class GUITCP extends Application {
         return game;
     }
 
-    private static GameManager getGameManager() throws Exception {
+    private synchronized static GameManager getGameManager() throws Exception {
         outputStream.writeObject("drawLobby");
         outputStream.flush();
         GameManager gameManager = new GameManager();
         ArrayList<Game> games = new ArrayList<>();
         ArrayList<Integer> ids = new ArrayList<>();
+        ArrayList<Player> allPlayers = new ArrayList<>();
 
+        System.out.println("getting gamesize...");
         int gamesize = (int) handleResponse(inputStream.readObject());
-        for(int i=0;i<gamesize;i++){
-            ids.add((int)handleResponse(inputStream.readObject()));
+        System.out.println("Game size received: " + gamesize);
+
+        System.out.println("getting allPlayersSize...");
+        int allPlayersSize = (int) handleResponse(inputStream.readObject());
+        System.out.println("All players size received: " + allPlayersSize);
+
+        for (int i = 0; i < allPlayersSize; i++) {
+            allPlayers.add((Player) handleResponse(inputStream.readObject()));
+            System.out.println("Received player " + (i + 1) + ": " + allPlayers.get(i));
         }
+
+        System.out.println("Received all players.");
+
+        for (int i = 0; i < gamesize; i++) {
+            ids.add((int) handleResponse(inputStream.readObject()));
+            System.out.println("Received game ID " + (i + 1) + ": " + ids.get(i));
+        }
+
+        System.out.println("Received all game IDs.");
 
         HashMap<Player, Game> selectedGame = new HashMap<>();
         HashMap<GameControllerInterface, Game> gameControllerGameMap = new HashMap<>();
 
-        if(gamesize!=0) {
+        if (gamesize != 0) {
             selectedGame = (HashMap<Player, Game>) handleResponse(inputStream.readObject());
+            System.out.println("Received selectedGame: " + selectedGame);
+
             gameControllerGameMap = (HashMap<GameControllerInterface, Game>) handleResponse(inputStream.readObject());
+            System.out.println("Received gameControllerGameMap: " + gameControllerGameMap);
+
             gameManager = (GameManager) handleResponse(inputStream.readObject());
+            System.out.println("Received gameManager: " + gameManager);
         }
+
+        gameManager.setAllPlayers(allPlayers);
         gameManager.setSelectedGame(selectedGame);
         gameManager.setGameControllerGameMap(gameControllerGameMap);
-        for(int i=0;i<gamesize;i++){
+
+        for (int i = 0; i < gamesize; i++) {
             games.add(findGameById(ids.get(i)));
+            System.out.println("Added game " + (i + 1) + ": " + games.get(i));
         }
+
         gameManager.setGames(games);
+        System.out.println("GameManager setup complete.");
         return gameManager;
     }
 
-    private static void setColor(int id, String nickname, String color) throws Exception {
+
+    private synchronized static void setColor(int id, String nickname, String color) throws Exception {
         if (color.equalsIgnoreCase("blue") || color.equalsIgnoreCase("red") || color.equalsIgnoreCase("yellow") || color.equalsIgnoreCase("green") || color.equalsIgnoreCase("black")) {
             outputStream.writeObject("setColor");
             outputStream.flush();

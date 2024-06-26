@@ -3,6 +3,7 @@ import java.io.IOException;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
 
+import com.beust.ah.A;
 import main.java.Exceptions.*;
 import main.java.server.controller.RMI.GameController;
 import main.java.server.controller.Heartbeats;
@@ -435,6 +436,8 @@ public class GameManager implements Serializable{
     public Map<GameControllerInterface, Game> getGameControllerGameMap() {
         return gameControllerGameMap;
     }
+
+    public void setAllPlayers(ArrayList<Player> ap){this.allPlayers = ap;}
 
     public void setGameControllerGameMap(HashMap<GameControllerInterface, Game> gameControllerGameMap){
         this.gameControllerGameMap = gameControllerGameMap;

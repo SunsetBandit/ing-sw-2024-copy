@@ -10,15 +10,14 @@ import main.java.server.model.player.playarea.PlayableCard;
 import main.java.server.model.player.playarea.PlayerArea;
 import main.java.server.remoteInterfaces.SkeletonInterface;
 
-import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
-import java.io.Serializable;
+import java.io.*;
 import java.net.Socket;
 import java.util.ArrayList;
 import java.util.Iterator;
 
 public class Player implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
    int maxWidthOfThePlayerArea = 100;
     int maxHeightOfThePlayerArea = 100;
    int maxNumOfPlayableCards = 50;

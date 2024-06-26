@@ -961,6 +961,8 @@ public class ClientMainSocket<T> {
     }
 
     static  void drawLobby() throws Exception {
+
+        //TODO AGGIORNARE DA GETGAMEMANAGER IN GUI SOCKET!!!
         cli.clear();
         outputStream.writeObject("drawLobby");
         outputStream.flush();

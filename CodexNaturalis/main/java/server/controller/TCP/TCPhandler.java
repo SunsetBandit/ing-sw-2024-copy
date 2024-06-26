@@ -221,13 +221,18 @@ public  class TCPhandler extends Thread {
                             break;
                         case "drawLobby":
                             //System.out.println("dentro drawLobby");
-                            GameManager gameManager= server.getGameManager();
+                            GameManager gameManager = server.getGameManager();
                             Map<Player, Game> selectedGame = new HashMap<>();
                             Map<GameControllerInterface, Game> gameControllerGameMap = new HashMap<>();
                             ArrayList<Game> games = new ArrayList<>();
                             try{
                                 games=gameManager.getGames();
+                                int allpsize = gameManager.getAllPlayers().size();
                                 out.writeObject(games.size());
+                                out.writeObject(allpsize);
+                                for(Player p: gameManager.getAllPlayers()){
+                                    out.writeObject(p);
+                                }
                                 selectedGame = gameManager.getSelectedGame();
                                 gameControllerGameMap = gameManager.getGameControllerGameMap();
                                 //gameManager.setCancelledGames(100); //test
