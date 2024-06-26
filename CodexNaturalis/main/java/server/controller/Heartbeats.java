@@ -13,6 +13,12 @@ import java.rmi.RemoteException;
 import java.util.Map;
 import java.util.concurrent.*;
 
+/**
+ * The Heartbeats class checks at regular intervals if clients are still connected to the server.
+ * It monitors client activity by tracking the last received heartbeat and performs actions
+ * based on the client's connection status.
+ */
+
 public class Heartbeats implements Serializable {
     private final GameManager gameManager;
     private final Map<String, Long> lastHeartbeatMap = new ConcurrentHashMap<>();
@@ -21,12 +27,31 @@ public class Heartbeats implements Serializable {
     private final long timeout; // Timeout per considerare un client disconnesso
     private transient final Map<String, ScheduledFuture<?>> heartbeatTasks = new ConcurrentHashMap<>();
 
+    /**
+     * Constructs a Heartbeats object.
+     *
+     * @param gameManager      the game manager instance
+     * @param heartbeatInterval the interval between heartbeats checks from the executor, in milliseconds
+     * @param timeout           the timeout duration in milliseconds to consider a client disconnected
+     */
+
     public Heartbeats(GameManager gameManager, long heartbeatInterval, long timeout) {
         this.gameManager = gameManager;
         this.heartbeatInterval = heartbeatInterval;
         this.timeout = timeout;
 
     }
+
+    /**
+     * Starts monitoring heartbeats for a specific client.
+     * Every heartbeat interval it checks if the time passed since le last signal from a client exceeds timeout, if so
+     * it takes different action based on the game state of the specific player.
+     * Set the player state to "crashed", update game manager's players lists, if needed delete the game.
+     * If a ping from a crashed player is received he returns to an active-status.
+     * When a player reaches the game state "ENDED" heartbeat monitoring stops.
+     *
+     * @param clientId the identifier of the client to monitor, corresponds to the nickname
+     */
 
     public void startHeartbeatMonitoring(String clientId) {
         try {
@@ -133,11 +158,20 @@ public class Heartbeats implements Serializable {
             e.printStackTrace();
         }
     }
-
+    /**
+     * Updates the last heartbeat time for a specific client.
+     *
+     * @param clientId the identifier of the client sending the heartbeat
+     */
     public void clientHeartbeat(String clientId) {
         lastHeartbeatMap.put(clientId, System.currentTimeMillis());
     }
 
+    /**
+     * Stops monitoring heartbeats for a specific client.
+     *
+     * @param clientId the identifier of the client to stop monitoring
+     */
     public void stopHeartbeatMonitoring(String clientId) {
         ScheduledFuture<?> task = heartbeatTasks.get(clientId);
         if (task != null) {

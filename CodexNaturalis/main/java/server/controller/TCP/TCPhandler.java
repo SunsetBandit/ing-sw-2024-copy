@@ -3,7 +3,6 @@ package main.java.server.controller.TCP;
 import main.java.Exceptions.*;
 import main.java.server.model.card.GoldCard;
 import main.java.server.model.card.ObjectiveCard;
-import main.java.server.model.card.PlayingCard;
 import main.java.server.model.card.ResourceCard;
 import main.java.server.model.game.Game;
 import main.java.server.model.game.GameManager;
@@ -12,23 +11,31 @@ import main.java.server.model.player.playarea.PlayableCard;
 import main.java.server.model.player.playarea.PlayableGrid;
 import main.java.server.remoteInterfaces.GameControllerInterface;
 import main.java.server.remoteInterfaces.GameManagerControllerInterface;
-import main.java.server.remoteInterfaces.SkeletonInterface;
-import org.w3c.dom.html.HTMLImageElement;
 
-import java.io.*;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.net.Socket;
-import java.rmi.RemoteException;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.TimeUnit;
 
-
+/**
+ * The TCPhandler class handles TCP connections between TCP clients and the server.
+ * It runs in a separate thread to manage client requests and server responses.
+ */
 public  class TCPhandler extends Thread {
 
     private Socket connection;
     private GameManagerControllerInterface server;
+
+    /**
+     * Constructs a TCPhandler object.
+     *
+     * @param connection the socket connection to the client
+     * @param server the server interface for forwarding game management operations
+     */
 
     public TCPhandler(Socket connection, GameManagerControllerInterface server) {
         this.connection = connection;
@@ -36,6 +43,13 @@ public  class TCPhandler extends Thread {
 
     }
 
+    /**
+     * Listens for client requests and responds accordingly.
+     * Manages various game operations through the server interface.
+     * An interaction always finished with an output for the client, even if the operation usually returns void.
+     * This is important for exception handling: if an exception is thrown during an operation it is sent as an object to the client
+     *
+     */
     @Override
 
     public  void  run() {

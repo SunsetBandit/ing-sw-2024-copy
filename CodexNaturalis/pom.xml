@@ -76,7 +76,7 @@
         <dependency>
             <groupId>junit</groupId>
             <artifactId>junit</artifactId>
-            <version>RELEASE</version>
+            <version>4.13.2</version>
             <scope>compile</scope>
         </dependency>
         <dependency>
@@ -139,7 +139,7 @@
                             <!-- Default configuration for running with: mvn clean javafx:run -->
                             <id>default-cli</id>
                             <configuration>
-                                <mainClass>main.java.view.GraphicalUserInterface</mainClass>
+                                <mainClass>main.java.view.GUI</mainClass>
                                 <launcher>app</launcher>
                                 <jlinkZipName>app</jlinkZipName>
                                 <jlinkImageName>app</jlinkImageName>

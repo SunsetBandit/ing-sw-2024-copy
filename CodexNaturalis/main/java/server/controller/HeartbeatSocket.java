@@ -4,17 +4,33 @@ import main.java.server.remoteInterfaces.GameManagerControllerInterface;
 
 import java.io.*;
 import java.net.Socket;
-
+/**
+ * The HeartbeatSocket class handles the I/O of heartbeat signals between the TCP clients and the server.
+ * It runs in a separate thread to continuously listen for heartbeat messages from the client.
+ */
 public class HeartbeatSocket implements Runnable {
     private Socket heartbeatSocket;
     private Socket heartbeatSocket2;
     private GameManagerControllerInterface server;
 
+    /**
+     * Constructs a HeartbeatSocket object.
+     *
+     * @param heartbeatSocket the socket for receiving heartbeat messages and sending to the client commands from the server
+     * @param heartbeatSocket2 the secondary socket used for sending messages from the client to the server
+     * @param server the server interface for handling game management operations
+     */
     public HeartbeatSocket(Socket heartbeatSocket, Socket heartbeatSocket2, GameManagerControllerInterface server ) {
         this.heartbeatSocket = heartbeatSocket;
         this.heartbeatSocket2= heartbeatSocket2;
         this.server = server;
     }
+
+    /**
+     * Listens for heartbeat messages from the client and responds accordingly.
+     * sending a ping message to the class Heartbeat.
+     * Saves the sockets for system messages into the Player upon the first received ping.
+     */
 
     @Override
     public void run() {
