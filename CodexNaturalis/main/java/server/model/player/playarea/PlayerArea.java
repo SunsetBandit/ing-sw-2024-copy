@@ -8,7 +8,7 @@ import java.io.Serializable;
 import java.util.Objects;
 
 public class PlayerArea implements Serializable {
-    private final PlayableGrid gridOfCards;
+    private PlayableGrid gridOfCards;
     private final Verifier verifier;
     private Integer score;
 
@@ -61,6 +61,10 @@ public class PlayerArea implements Serializable {
     }
     public PlayableGrid getGridOfCards() {
         return gridOfCards;
+    }
+
+    public void setGridOfCards(PlayableGrid pg){
+        this.gridOfCards = pg;
     }
 
     /** Updates the score, given an objective card.*/

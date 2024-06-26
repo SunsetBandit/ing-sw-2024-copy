@@ -5,9 +5,10 @@ import main.java.server.model.player.Player;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.Serializable;
 import java.rmi.*;
 
-public interface SkeletonInterface extends Remote{
+public interface SkeletonInterface extends Remote, Serializable {
 
     public void sendConnectionSignal(String nickname) throws RemoteException;
 

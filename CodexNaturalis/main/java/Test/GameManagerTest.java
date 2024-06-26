@@ -1,6 +1,6 @@
 package main.java.Test;
 
-import main.java.server.controller.GameController;
+import main.java.server.controller.RMI.GameController;
 import main.java.server.model.game.Game;
 import main.java.server.remoteInterfaces.GameControllerInterface;
 import org.junit.jupiter.api.Test;

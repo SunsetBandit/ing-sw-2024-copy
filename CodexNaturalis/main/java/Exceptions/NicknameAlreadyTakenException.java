@@ -1,6 +1,8 @@
 package main.java.Exceptions;
 
-public class NicknameAlreadyTakenException extends Exception{
+import java.io.Serializable;
+
+public class NicknameAlreadyTakenException extends Exception implements Serializable {
     public NicknameAlreadyTakenException(String errorMessage){
         super(errorMessage);
     }

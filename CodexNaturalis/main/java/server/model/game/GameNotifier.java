@@ -6,7 +6,7 @@ import main.java.server.model.player.Player;
 import main.java.server.remoteInterfaces.GameControllerInterface;
 import main.java.server.remoteInterfaces.SkeletonInterface;
 
-import java.io.Serializable;
+import java.io.*;
 import java.rmi.RemoteException;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -93,7 +93,7 @@ public class GameNotifier implements Serializable {
      * */
     public  void Turn() throws InterruptedException {
         try {
-            System.out.println("turno"+ System.currentTimeMillis());
+           // System.out.println("turno"+ System.currentTimeMillis());
             ArrayList<Player> players = game.getPlayers();
             if (currentPlayer == players.size()) {
                 currentPlayer = 0;
@@ -121,27 +121,79 @@ public class GameNotifier implements Serializable {
 
             if (checkCrashedPlayers(player, false)) return;
 
-
-            player.getClient().drawPlayingScreen(player, game);
-            if (player.getHandAsArrayList().size() < 3){
-                player.getClient().setDrawFlag(true);
+            if(player.getClient()!= null){
+                player.getClient().drawPlayingScreen(player, game);
             }
-            player.getClient().setTurnFlag(true);
-            player.getClient().setPlaceFlag(true);
+            else /*tcp communication*/{
+
+                ObjectOutputStream out = player.getOut();
+                out.writeObject("drawPlayingScreen");
+                out.flush();
+            }
+
+            if (player.getHandAsArrayList().size() < 3){
+                if(player.getClient()!= null){
+                    player.getClient().setDrawFlag(true);
+                }
+                else /*tcp communication*/{
+                    ObjectOutputStream out = player.getOut();
+                    out.writeObject("setDrawFlag");
+                    out.writeObject(true);
+                    out.flush();
+
+                }
+            }
+
+
+                if(player.getClient()!= null){
+                    player.getClient().setTurnFlag(true);
+                    player.getClient().setPlaceFlag(true);
+                }
+                else /*tcp communication*/{
+                    ObjectOutputStream out = player.getOut();
+                    out.writeObject("setTurnFlag");
+                    out.writeObject(true);
+                    out.writeObject("setPlaceFlag");
+                    out.writeObject(true);
+                    out.flush();
+
+                }
+
+
             player.setGameState(Player.GameState.MIDTURN);
 
-            if (!lastturn) {
-                player.getClient().send("\nIT'S YOUR TURN");
-            } else {
-                player.getClient().send("\nIT'S LAST YOUR TURN");
-            }
-            for (Player p : players) {
-                if (p != player) p.getClient().send("\nIT'S " + player.getNickname() + "'s TURN");
+            if(player.getClient()!=null){
+                if (!lastturn) {
+                    player.getClient().send("\nIT'S YOUR TURN");
+                } else {
+                    player.getClient().send("\nIT'S LAST YOUR TURN");
+                }
+                for (Player p : players) {
+                    if (p != player) p.getClient().send("\nIT'S " + player.getNickname() + "'s TURN");
+                }
+            }else{
+                ObjectOutputStream out = player.getOut();
+                if(!lastturn){
+                    out.writeObject("send");
+                    out.writeObject("\nIT'S YOUR TURN");
+                }else{
+                    out.writeObject("send");
+                    out.writeObject("\nIT'S LAST YOUR TURN");
+                }
+                for(Player p:players){
+                    if(p!= player){
+                        ObjectOutputStream out2 = player.getOut();
+                        out2.writeObject("send");
+                        out2.writeObject("\nIT'S " + player.getNickname() + "'s TURN");
+                    }
+                }
+                out.flush();
             }
             currentPlayer++;
         }catch( Exception e){
             System.out.println(e.getMessage());
             e.printStackTrace();
+            Thread.sleep(4000);
             Turn();
         }
 
@@ -163,7 +215,19 @@ public class GameNotifier implements Serializable {
         if (crashedPlayers < players.size()-1 || crashedPlayers==0) return false;
 
         else if((crashedPlayers == players.size()-1 && !crashed)){
+            if(p.getClient()!=null){
             p.getClient().send("\nYOU ARE THE LAST PLAYER CONNECTED, YOU WILL BE DECLARED WINNER IN A MINUTE");
+        }else{
+            ObjectOutputStream out = p.getOut();
+            try {
+                out.writeObject("send");
+                out.writeObject("\nYOU ARE THE LAST PLAYER CONNECTED, YOU WILL BE DECLARED WINNER IN A MINUTE");
+                out.flush();
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+
+        }
             long startTime = System.currentTimeMillis();
 
             while(System.currentTimeMillis() - startTime < 10000){//todo 600000
@@ -173,17 +237,39 @@ public class GameNotifier implements Serializable {
                     if(player.isCrashed())crashedPlayers++;
                 }
                 if (crashedPlayers != pp.size()-1 || crashedPlayers==0){
-                    p.getClient().send("\nTutto risolto");
-                    return false;
+                    if(p.getClient()!=null){
+                        p.getClient().send("\nTutto risolto");
+                    }else{
+                    ObjectOutputStream out = p.getOut();
+                    try {
+                        out.writeObject("send");
+                        out.writeObject("\nTutto risolto");
+                        out.flush();
+                    } catch (IOException e) {
+                       // throw new RuntimeException(e);
+                    }
+                }return false;
                 }
                 Thread.sleep(2000);
             }
             this.finalScreen();
+            if(p.getClient()!=null){
             p.getClient().send("\nYOU WON a tavolino");
+        }else{
+            ObjectOutputStream out = p.getOut();
+            try {
+                out.writeObject("send");
+                out.writeObject("\nYOU WON a tavolino");
+                out.flush();
+            } catch (IOException e) {
+               e.printStackTrace();
+            }
+
+        }
             return true;
 
-        }else if (crashedPlayers==players.size()){
-            System.out.println("tutti i giocatori sono disconnessi, fra 15 chiudo il gioco"+ System.currentTimeMillis());
+    }else if (crashedPlayers==players.size()){
+        System.out.println("tutti i giocatori sono disconnessi, fra 15 secondi chiudo il gioco con id: "+ game.getId());
 
             long startTime = System.currentTimeMillis();
             while(System.currentTimeMillis() - startTime < 15000){
@@ -260,8 +346,23 @@ public class GameNotifier implements Serializable {
         Iterator<Player> playersIterator = game.getPlayers().iterator();
         while (playersIterator.hasNext()) {
             Player player = playersIterator.next();
-            player.getClient().send(s);
-            player.getClient().freeze(timeout);
+            if(player.getClient()!=null){
+                player.getClient().send(s);
+                //player.getClient().freeze(timeout);
+            }else{
+                ObjectOutputStream out = player.getOut();
+                try {
+                    out.writeObject("send");
+                    out.writeObject(s);
+//                    out.writeObject("freeze");
+//                    out.writeObject(timeout);
+                    out.flush();
+                } catch (IOException e) {
+                   // throw new RuntimeException(e);
+                }
+
+
+            }
         }
     }
 
@@ -281,10 +382,21 @@ public class GameNotifier implements Serializable {
        ArrayList<Player> players = game.getPlayers();
        for (Player player: players) {
            try{
-               player.getClient().freeze(4);
-               player.getClient().drawFinalScreen(game);
+               if(player.getClient()!=null){
+                  // player.getClient().freeze(4);
+                   player.getClient().drawFinalScreen(game);
+               }else{
+                   ObjectOutputStream out = player.getOut();
+//                   out.writeObject("freeze");
+//                   out.writeObject(4);
+
+                   out.writeObject("drawFinalScreen");
+
+                   out.flush();
+
+               }
                //todo cancellare i giocatori, il gioco ed eventualmente tornare a lobby
-           }catch(RemoteException| InterruptedException e){
+           }catch(RemoteException e){
                e.printStackTrace();
            }catch(Exception e){
            e.printStackTrace();

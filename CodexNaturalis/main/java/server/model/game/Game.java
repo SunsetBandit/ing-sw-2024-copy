@@ -4,6 +4,7 @@ import main.java.Exceptions.*;
 import main.java.server.model.card.ObjectiveCard;
 import main.java.server.model.player.Player;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.*;
 

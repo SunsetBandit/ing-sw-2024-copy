@@ -297,6 +297,9 @@ public class CommonArea implements Serializable {
         return goldDeck;
     }
 
+    public void setCommonResourceCards(ArrayList<ResourceCard> cr){this.commonResourceCards=cr;}
+    public void setCommonGoldCards(ArrayList<GoldCard> cr){this.commonGoldCards=cr;}
+    public void setCommonObjectiveCards(ArrayList<ObjectiveCard> cr){this.commonObjectiveCards=cr;}
 
     public static void main(String[] args) {
        try {

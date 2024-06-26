@@ -1,8 +1,10 @@
 package main.java.server.model.game;
+import java.io.IOException;
+import java.io.ObjectOutputStream;
 import java.io.Serializable;
 
 import main.java.Exceptions.*;
-import main.java.server.controller.GameController;
+import main.java.server.controller.RMI.GameController;
 import main.java.server.controller.Heartbeats;
 import main.java.server.model.player.Player;
 import main.java.server.remoteInterfaces.GameControllerInterface;
@@ -64,7 +66,7 @@ public class GameManager implements Serializable{
         this.selectedGame = new HashMap<Player, Game>();
         this.gameControllerGameMap= new HashMap<GameControllerInterface, Game>();
         this.crashedPlayers= new ArrayList<Player>();
-        this.connectionController = new Heartbeats(this, 2000, 5000);
+        this.connectionController = new Heartbeats(this, 4000, 10000);
     }
 
 
@@ -101,8 +103,15 @@ public class GameManager implements Serializable{
            try {
                checkNickname(nickname);
            } catch(CrashedPlayerReturnException e){
-               client.sendConnectionSignal(nickname);
-               findPlayerByNickname(nickname).setClient(client);
+              if (client!=null) {
+                  client.sendConnectionSignal(nickname);
+                  findPlayerByNickname(nickname).setClient(client);
+               }else{
+
+                  //send connection signal viene chiamato nella classe ClientMainSocket
+
+               }
+
                findPlayerByNickname(nickname).setCrashed(false);
                System.out.println("Client " + nickname + " riconnesso");
                crashedPlayers.remove(findPlayerByNickname(nickname));
@@ -115,7 +124,13 @@ public class GameManager implements Serializable{
             waitingPlayers.add(p);
             allPlayers.add(p);
             connectionController.startHeartbeatMonitoring(nickname);
-            client.sendConnectionSignal(nickname);
+
+            if (client!=null) {
+                client.sendConnectionSignal(nickname);
+            }else{
+            //send connection signal viene chiamato nella classe ClientMainSocket
+        }
+
         } catch (NicknameAlreadyTakenException e) {
             throw new NicknameAlreadyTakenException("Username already taken.");
         } catch (RemoteException e) {
@@ -159,7 +174,7 @@ public class GameManager implements Serializable{
             }
             //selectedGame.get(player).addToAvailableColors(player.getColor());
             //selectedGame.get(player).removePlayer(player);
-            //selectedGame.put(player, game);
+            selectedGame.put(player, game);
             game.addPlayer(player);
             refreshLobby();
         } catch (InterruptedException e){
@@ -227,8 +242,19 @@ public class GameManager implements Serializable{
                     game.removePlayer(player);
                     selectedGame.remove(player,game);
                     refreshLobby();
-                if(player.getGameState()!= Player.GameState.ENDED)game.getHost().getClient().send("\nThe host "+ player.getNickname() + " left the game. You are now the new host"+
-                        "\n!start the game when you are ready");
+                if(player.getGameState()!= Player.GameState.ENDED){
+                    if(player.getClient()!=null){
+                        game.getHost().getClient().send("\nThe host "+ player.getNickname() + " left the game. You are now the new host"+
+                                "\n!start the game when you are ready");
+                    } else {
+                        game.getHost().getOut().writeObject("send");
+                        game.getHost().getOut().writeObject("\"\\nThe host \"+ player.getNickname() + \" left the game. You are now the new host\"+\n" +
+                                "                                \"\\n!start the game when you are ready\"");
+                        game.getHost().getOut().flush();
+
+
+                    }
+                }
             }else{
                     if(player.getColor()!=null)game.addToAvailableColors(player.getColor());
                     game.removePlayer(player);
@@ -247,6 +273,8 @@ public class GameManager implements Serializable{
 
         } catch (InterruptedException e){
             throw new RuntimeException(e.getMessage());
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         } finally{
             semaphore.release();
         }
@@ -359,7 +387,14 @@ public class GameManager implements Serializable{
 
           for (Player player: waitingPlayers){
               try{
-              player.getClient().drawLobby(this, 2);
+                  if(!crashedPlayers.contains(player)){
+                      if(player.getClient()!=null)player.getClient().drawLobby(this, 2);
+//                      else if (player.getHeartbeatSocket()!= null){
+//                          System.out.println("tentativo di stampa lobby");
+//                          ObjectOutputStream out = player.getOut();
+//                          out.writeObject("drawlobby");
+//                      }
+                  }
               }catch(RemoteException e){
                   System.out.println("eccezione remota "+ player);
                   // aggiungere gestione todo
@@ -385,4 +420,23 @@ public class GameManager implements Serializable{
         return crashedPlayers;
     }
 
+    public void setCancelledGames(int num){
+        cancelledGames = num;
+    }
+
+    public void setGames(ArrayList<Game> games){
+        this.games = games;
+    }
+
+    public void setSelectedGame(HashMap<Player, Game> selectedGame){
+        this.selectedGame = selectedGame;
+    }
+
+    public Map<GameControllerInterface, Game> getGameControllerGameMap() {
+        return gameControllerGameMap;
+    }
+
+    public void setGameControllerGameMap(HashMap<GameControllerInterface, Game> gameControllerGameMap){
+        this.gameControllerGameMap = gameControllerGameMap;
+    }
 }

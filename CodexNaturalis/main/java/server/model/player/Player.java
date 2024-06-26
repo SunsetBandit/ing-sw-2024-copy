@@ -10,7 +10,11 @@ import main.java.server.model.player.playarea.PlayableCard;
 import main.java.server.model.player.playarea.PlayerArea;
 import main.java.server.remoteInterfaces.SkeletonInterface;
 
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.io.Serializable;
+import java.net.Socket;
 import java.util.ArrayList;
 import java.util.Iterator;
 
@@ -19,6 +23,11 @@ public class Player implements Serializable {
     int maxHeightOfThePlayerArea = 100;
    int maxNumOfPlayableCards = 50;
     int maxNumOfObjectives = 50;
+  private  transient Socket heartbeatSocket; //transient?
+  private  transient Socket heartbeatSocket2;
+  private  transient ObjectOutputStream out ;
+  private  transient ObjectInputStream in;
+
 
     boolean crashed = false;
     GameState gameState = GameState.LOBBY;
@@ -26,7 +35,7 @@ public class Player implements Serializable {
     private int placedcards=0;
 
 
-    private SkeletonInterface client;
+    private SkeletonInterface client = null;
 
     /**
      * Identifies the player in the game.
@@ -55,6 +64,7 @@ public class Player implements Serializable {
     private Hand<ObjectiveCard> secretObjective;
 
     private CommonArea commonArea;
+
 
     /**
      * Each player has a nickname, a colour, a hand and a playing area.
@@ -105,6 +115,8 @@ public class Player implements Serializable {
     }
 
     public Hand getObjectHand(){return hand;}
+
+    public Hand getObjectObjectiveHand(){return secretObjective;}
 
     public Color getColor() {
         return color;
@@ -329,5 +341,29 @@ public class Player implements Serializable {
         this.placedcards = placedcards;
     }
 
+    public Socket getHeartbeatSocket() {
+        return heartbeatSocket;
+    }
+
+    public synchronized void setHeartbeatSocket(Socket heartbeatSocket, Socket heartbeatSocket2) {
+        this.heartbeatSocket = heartbeatSocket;
+        this.heartbeatSocket2= heartbeatSocket2;
+        try {
+            this.out = new ObjectOutputStream(heartbeatSocket.getOutputStream());
+            this.in = new ObjectInputStream(heartbeatSocket2.getInputStream());
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public synchronized ObjectOutputStream getOut() {
+        return this.out;
+    }
+
+    public synchronized ObjectInputStream getIn(){return this.in; }
+
+
 }
+
+
 

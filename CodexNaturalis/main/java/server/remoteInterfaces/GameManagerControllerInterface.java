@@ -3,6 +3,7 @@ import main.java.Exceptions.*;
 import main.java.server.model.game.GameManager;
 import main.java.server.model.game.GameNotifier;
 
+import java.net.Socket;
 import java.rmi.*;
 
 
@@ -23,6 +24,7 @@ public interface GameManagerControllerInterface extends Remote {
     public void sendConnectionSignal(String nickname)throws RemoteException;
     public int getGameIdFromNickname(String nickname)throws RemoteException;
     public GameNotifier getGameNotifier(String nickname)throws RemoteException;
+    public void setClientSocket(Socket heartbeatSocket, Socket heartbeatSocket2, String nickname) throws RemoteException;
 
 }
 

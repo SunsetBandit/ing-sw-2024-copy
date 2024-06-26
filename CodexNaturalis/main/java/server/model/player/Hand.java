@@ -8,13 +8,13 @@ import java.util.*;
 
 public class Hand<T> implements Serializable {
 
-    private final ArrayList<T> cards;
+    private ArrayList<T> cards;
     private final Integer maximumNumOfCards;
 
     /** The hand of the player.*/
     public Hand(Integer maximumNumOfCards) {
         this.maximumNumOfCards = maximumNumOfCards;
-        cards = new ArrayList<T>();
+        cards = new ArrayList<>();
     }
 
     /** Adds a card to the hand.*/
@@ -24,6 +24,10 @@ public class Hand<T> implements Serializable {
             return true;
         }
         return false;
+    }
+
+    public void setCards(ArrayList<T> cards){
+        this.cards = cards;
     }
 
     /** Removes a card from the hand.*/

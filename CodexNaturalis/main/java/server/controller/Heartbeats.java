@@ -1,10 +1,14 @@
 package main.java.server.controller;
 
 import main.java.Exceptions.GameAlreadyStartedException;
+import main.java.server.controller.TCP.TCPhandler;
 import main.java.server.model.game.GameManager;
 import main.java.server.model.player.Player;
 
+import java.io.IOException;
 import java.io.Serializable;
+import java.net.ServerSocket;
+import java.net.Socket;
 import java.rmi.RemoteException;
 import java.util.Map;
 import java.util.concurrent.*;
@@ -21,6 +25,7 @@ public class Heartbeats implements Serializable {
         this.gameManager = gameManager;
         this.heartbeatInterval = heartbeatInterval;
         this.timeout = timeout;
+
     }
 
     public void startHeartbeatMonitoring(String clientId) {
@@ -46,7 +51,9 @@ public class Heartbeats implements Serializable {
 
                                 }
                             });
-                            executor.shutdown(); // Assicurati di chiudere l'ExecutorService quando non è più necessario
+
+                            stopHeartbeatMonitoring(clientId);
+                            // Assicurati di chiudere l'ExecutorService quando non è più necessario
 
                             gameManager.findPlayerByNickname(clientId).setGameState(Player.GameState.MAINGAME);
 
@@ -83,7 +90,7 @@ public class Heartbeats implements Serializable {
                                     });
                             }
                         }
-                        if (gameManager.findPlayerByNickname(clientId).getGameState() == Player.GameState.ENDED ) {
+                        if (gameManager.findPlayerByNickname(clientId).getGameState() == Player.GameState.ENDED && System.currentTimeMillis() - lastHeartbeatTime > 60000) {
                             if (gameManager.getSelectedGame(gameManager.findPlayerByNickname(clientId)) != null) {
                                 try {
                                     gameManager.exitGame(gameManager.getSelectedGame(gameManager.findPlayerByNickname(clientId)), gameManager.findPlayerByNickname(clientId));
@@ -98,7 +105,7 @@ public class Heartbeats implements Serializable {
                                 }
                             }
                         }
-                    }else if (gameManager.findPlayerByNickname(clientId).getGameState() == Player.GameState.ENDED){
+                    }else if (gameManager.findPlayerByNickname(clientId).getGameState() == Player.GameState.ENDED && System.currentTimeMillis() - lastHeartbeatTime > 60000){
 
                         if (gameManager.getSelectedGame(gameManager.findPlayerByNickname(clientId)) != null) {
                             try {
@@ -140,5 +147,7 @@ public class Heartbeats implements Serializable {
     }
 
 
-
 }
+
+
+
