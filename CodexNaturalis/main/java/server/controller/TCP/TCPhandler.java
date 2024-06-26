@@ -47,8 +47,9 @@ public  class TCPhandler extends Thread {
      * Listens for client requests and responds accordingly.
      * Manages various game operations through the server interface.
      * An interaction always finished with an output for the client, even if the operation usually returns void.
-     * This is important for exception handling: if an exception is thrown during an operation it is sent as an object to the client
+     * This is important for exception handling: if an exception is thrown during an operation it is sent as an object to the client, who is listening waitng for an ack
      *
+     * 
      */
     @Override
 
