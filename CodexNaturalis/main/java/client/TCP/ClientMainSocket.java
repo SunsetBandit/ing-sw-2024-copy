@@ -753,6 +753,32 @@ public class ClientMainSocket<T> {
 
     } //fine main game loop
 
+    private static void getGameNotifier(String nickname){
+
+    }
+
+    private static void setColor(int id, String nickname, String color) throws Exception {
+        if (color.equalsIgnoreCase("blue") || color.equalsIgnoreCase("red") || color.equalsIgnoreCase("yellow") || color.equalsIgnoreCase("green") || color.equalsIgnoreCase("black")) {
+            outputStream.writeObject("setColor");
+            outputStream.flush();
+            outputStream.writeObject(id);
+            outputStream.flush();
+            outputStream.writeObject(nickname);
+            outputStream.flush();
+            outputStream.writeObject(color);
+            outputStream.flush();
+
+            outputStream.writeObject(nickname);
+            outputStream.flush();
+
+            handleResponse(inputStream.readObject());
+
+        } else {
+            throw new InvalidColorException("Invalid color.");
+        }
+
+    }
+
 
     private synchronized static void selectColor(CommandLineInterface cli, SkeletonInterface client, String nickname, int id, Scanner s, GameManagerControllerInterface server) throws Exception {
         while (true) {
@@ -985,6 +1011,35 @@ public class ClientMainSocket<T> {
 
     private synchronized static void drawchat() throws Exception{
 
+    }
+
+    private static GameManager getGameManager() throws Exception {
+        outputStream.writeObject("drawLobby");
+        outputStream.flush();
+        GameManager gameManager = new GameManager();
+        ArrayList<Game> games = new ArrayList<>();
+        ArrayList<Integer> ids = new ArrayList<>();
+
+        int gamesize = (int) handleResponse(inputStream.readObject());
+        for(int i=0;i<gamesize;i++){
+            ids.add((int)handleResponse(inputStream.readObject()));
+        }
+
+        HashMap<Player, Game> selectedGame = new HashMap<>();
+        HashMap<GameControllerInterface, Game> gameControllerGameMap = new HashMap<>();
+
+        if(gamesize!=0) {
+            selectedGame = (HashMap<Player, Game>) handleResponse(inputStream.readObject());
+            gameControllerGameMap = (HashMap<GameControllerInterface, Game>) handleResponse(inputStream.readObject());
+            gameManager = (GameManager) handleResponse(inputStream.readObject());
+        }
+        gameManager.setSelectedGame(selectedGame);
+        gameManager.setGameControllerGameMap(gameControllerGameMap);
+        for(int i=0;i<gamesize;i++){
+            games.add(findGameById(ids.get(i)));
+        }
+        gameManager.setGames(games);
+        return gameManager;
     }
 
     private static Game findGameById(int idd) throws Exception {

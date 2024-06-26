@@ -67,7 +67,7 @@ public class GUITCP extends Application {
     //static Registry registry;
     static SkeletonTCP client;
     //static GameManagerControllerInterface server;
-    //static GameControllerInterface gameController;
+    static GameControllerInterface gameController;
     final String CHAT_FILE = "main/resources/chat";
     TextArea chatArea = new TextArea();
     TextArea chatArea1 = new TextArea();
@@ -117,21 +117,16 @@ public class GUITCP extends Application {
             outputStream.writeObject("ok ava");
             outputStream.flush();
 
+            primaryStage.setFullScreen(true);
+            primaryStage.setTitle("Login");
+            LoginWindow loginWindow = new LoginWindow(primaryStage);
+            loginWindow.setFullScreen(true);
+            loginWindow.show();
 
         } catch (Exception e) {
             System.out.println("[System] Server failed: " + e);
             e.printStackTrace();
-        } finally {
-            System.out.println("Client demo finished");
         }
-
-
-        primaryStage.setFullScreen(true);
-        primaryStage.setTitle("Login");
-        LoginWindow loginWindow = new LoginWindow(primaryStage);        loginWindow.setFullScreen(true);
-        loginWindow.show();
-
-
 
     }
 
@@ -168,7 +163,12 @@ public class GUITCP extends Application {
             double originalHeight = 900;
             double aspectRatio = originalWidth / originalHeight;
 
-            gameManager = server.getGameManager();
+            try{
+                gameManager = getGameManager();
+            }catch (Exception e){
+                e.printStackTrace();
+            }
+
             //gameNames.add(gameManager.toString());
 
             Button createButton = new Button("Create Game");
@@ -203,9 +203,18 @@ public class GUITCP extends Application {
             EventHandler<ActionEvent> createButtonHandler = event -> {
                 System.out.println("Button create clicked!");
                 try {
-                    int selectedId = server.createGame(nickname);
+
+                    outputStream.writeObject("createGame");//nogames, alreadyjoined, gameisfull
+                    outputStream.flush();
+                    outputStream.writeObject(nickname);
+                    outputStream.flush();
+
+
+                    int selectedId = (int) handleResponse(inputStream.readObject());
+
                     id.set(selectedId);
-                    gameController = server.getGameManager().findGameControllerByGameId(id.intValue());
+
+                    gameController = getGameManager().findGameControllerByGameId(id.intValue());
 
                     ColorChooserWindow colorChooser = new ColorChooserWindow(stage,nickname, selectedId);
                     colorChooser.show();
@@ -214,6 +223,12 @@ public class GUITCP extends Application {
                     System.out.println(id);
                 } catch (RemoteException e) {
                     System.out.println(e.getMessage());
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                } catch (ClassNotFoundException e) {
+                    throw new RuntimeException(e);
+                } catch (Exception e) {
+                    throw new RuntimeException(e);
                 }
             };
 
@@ -222,12 +237,25 @@ public class GUITCP extends Application {
                 System.out.println("Button start clicked!");
                 try {
                     startButton.setDisable(true);
-                    server.startGame(nickname);
+
+                    outputStream.writeObject("startGame");
+                    outputStream.flush();
+                    outputStream.writeObject(nickname);
+                    outputStream.flush();
+
+                    handleResponse(inputStream.readObject());
+
                 } catch (RemoteException | NotTheHostException | NotEnoughPlayersException |
                          NoPlayersInitializedException | NullPointerException e) {
                     startButton.setDisable(false);
                     System.out.println(e.getMessage());
                     e.printStackTrace();
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                } catch (ClassNotFoundException e) {
+                    throw new RuntimeException(e);
+                } catch (Exception e) {
+                    throw new RuntimeException(e);
                 }
             };
 
@@ -241,13 +269,15 @@ public class GUITCP extends Application {
                 label:
                 while (true) {
                     try {
-                        if (server.getGameManager().findGameById(id.intValue()) != null) {
+                        if (getGameManager().findGameById(id.intValue()) != null) {
                             try {
-                                if (server.getGameManager().findGameById(id.intValue()).isStarted()) {
+                                if (getGameManager().findGameById(id.intValue()).isStarted()) {
                                     Platform.runLater(() -> {
                                         try {
-                                            gameController = server.getGameManager().findGameControllerByGameId(id.intValue());
+                                            gameController = getGameManager().findGameControllerByGameId(id.intValue());
                                         } catch (RemoteException e) {
+                                            throw new RuntimeException(e);
+                                        } catch (Exception e) {
                                             throw new RuntimeException(e);
                                         }
                                         Stage mainGameStage = new Stage();
@@ -256,8 +286,7 @@ public class GUITCP extends Application {
                                         try {
                                             MainGame mainGame = new MainGame(mainGameStage, nickname);
                                             stage.close();
-                                        } catch (DeckIsFinishedException | RemoteException | PlayerUndefinedException |
-                                                 NotPlaceableException e) {
+                                        } catch (Exception e) {
                                             throw new RuntimeException(e);
                                         }
                                     });
@@ -273,6 +302,8 @@ public class GUITCP extends Application {
                             }
                         }
                     } catch (RemoteException e) {
+                        throw new RuntimeException(e);
+                    } catch (Exception e) {
                         throw new RuntimeException(e);
                     }
                 }
@@ -294,12 +325,21 @@ public class GUITCP extends Application {
                         System.out.println("Selected game: " + host);
                         Platform.runLater(() -> {
                             try {
-                                int selectedID = server.getGameIdFromNickname(host);
+                                int selectedID = getGameManager().getSelectedGame(findPlayerByNickname(host)).getId();
+
                                 ColorChooserWindow colorChooser = new ColorChooserWindow(stage,nickname, selectedID);
                                 colorChooser.show();
-                                server.joinGame(selectedID, nickname);
-                                gameController = server.getGameManager().findGameControllerByGameId(id.intValue());
-                                id.set(server.getGameIdFromNickname(host));
+
+                                outputStream.writeObject("joinGame");//nogames, alreadyjoined, gameisfull
+                                outputStream.flush();
+                                outputStream.writeObject(selectedID);
+                                outputStream.flush();
+                                outputStream.writeObject(nickname);
+                                outputStream.flush();
+                                handleResponse(inputStream.readObject());
+
+                                gameController = getGameManager().findGameControllerByGameId(id.intValue());
+                                id.set(getGameManager().getSelectedGame(findPlayerByNickname(host)).getId());
                                 createButton.setDisable(true);
                                 exitButton.setDisable(false);
                                 System.out.println(id);
@@ -307,6 +347,8 @@ public class GUITCP extends Application {
                                      GameAlreadyStartedException | NullPointerException e) {
                                 System.out.println(e.getMessage());
                                 e.printStackTrace();
+                            } catch (Exception e) {
+                                throw new RuntimeException(e);
                             }
                         });
                     } else {
@@ -415,7 +457,7 @@ public class GUITCP extends Application {
                         Platform.runLater(() -> {
                             gameNames.clear();
                             try {
-                                ArrayList<Game> games = server.getGameManager().getGames();
+                                ArrayList<Game> games = getGameManager().getGames();
                                 for (Game game : games) {
                                     Platform.runLater(()->gameNames.add(game.getHost().getNickname()+"'s game "+game.getPlayers().size()+"/4"));
                                 }
@@ -424,6 +466,8 @@ public class GUITCP extends Application {
                                 gameNames.add("Game list is empty.");
                             } catch (RemoteException e) {
                                 System.out.println(e.getMessage());
+                            } catch (Exception e) {
+                                throw new RuntimeException(e);
                             }
                         });
                         Thread.sleep(2500);
@@ -448,7 +492,7 @@ public class GUITCP extends Application {
         String nickname;
         int id;
 
-        public ColorChooserWindow(Stage owner, String nickname, int id) throws RemoteException {
+        public ColorChooserWindow(Stage owner, String nickname, int id) throws Exception {
             // Set the owner stage to make it a modal dialog
             initOwner(owner);
             initModality(Modality.APPLICATION_MODAL);
@@ -459,7 +503,7 @@ public class GUITCP extends Application {
             this.id = id;
             ArrayList<Button> buttons = new ArrayList<>();
             // Create buttons for each color
-            for(main.java.server.model.game.Color c: server.getGameManager().findGameById(id).getAvailableColors()){
+            for(main.java.server.model.game.Color c: getGameManager().findGameById(id).getAvailableColors()){
                 switch (c){
                     case RED -> buttons.add(createColorButton(Color.RED, nickname, owner, id));
                     case BLUE -> buttons.add(createColorButton(Color.BLUE, nickname, owner, id));
@@ -531,7 +575,9 @@ public class GUITCP extends Application {
                     playerColor[0] = main.java.server.model.game.Color.YELLOW;
                 }
                 try {
-                    server.setColor(id, nickname, playerColor[0].getAbbreviation());
+
+                    setColor(id, nickname, playerColor[0].getAbbreviation());
+
                     close();
                 } catch (RemoteException e) {
                     throw new RuntimeException(e);
@@ -544,9 +590,13 @@ public class GUITCP extends Application {
                         close();
                     } catch (RemoteException ex) {
                         throw new RuntimeException(ex);
+                    } catch (Exception ex) {
+                        throw new RuntimeException(ex);
                     }
                     close();
                 } catch (BlackColorException e) {
+                    throw new RuntimeException(e);
+                } catch (Exception e) {
                     throw new RuntimeException(e);
                 }
 
@@ -567,7 +617,7 @@ public class GUITCP extends Application {
     private class MainGame extends Stage {
         int selectedCard;
         double cardX, cardY, paneX, paneY;
-        public MainGame(Stage stage, String nickname) throws DeckIsFinishedException, RemoteException, PlayerUndefinedException, NotPlaceableException {
+        public MainGame(Stage stage, String nickname) throws Exception {
             HBox gold, resource, resourceLine, goldLine, playerHand;
 
             AtomicReference<StackPane> topResource;
@@ -675,7 +725,7 @@ public class GUITCP extends Application {
             HBox hand = new HBox(playerHand, objectiveHand);
             hand.setAlignment(Pos.CENTER);
             hand.setSpacing(20);
-            if(server.getGameManager().findPlayerByNickname(nickname).getGameState() != Player.GameState.OBJECTIVE) {
+            if(getGameManager().findPlayerByNickname(nickname).getGameState() != Player.GameState.OBJECTIVE) {
                 drawHand(playerHand, nickname);
                 drawObjectiveHand(objectiveHand, playerHand, nickname);
 
@@ -727,20 +777,24 @@ public class GUITCP extends Application {
                         throw new RuntimeException(e);
                     }
                     try {
-                        if(server.getGameNotifier(nickname).isFinalScreen()){
+
+
+                        if(getGameManager().findGameById(getGameManager().getSelectedGame(findPlayerByNickname(nickname)).getId()).getGameNotifier().isFinalScreen()){
                             Platform.runLater(()->{
                                 Stage resultsStage = new Stage();
                                 try {
                                     ResultsScreen resultsScreen = new ResultsScreen(resultsStage, nickname);
                                     stage.close();
                                     close();
-                                } catch (RemoteException e) {
+                                } catch (Exception e) {
                                     throw new RuntimeException(e);
                                 }
                             });
                             close();
                         }
                     } catch (RemoteException e) {
+                        throw new RuntimeException(e);
+                    } catch (Exception e) {
                         throw new RuntimeException(e);
                     }
 
@@ -790,8 +844,8 @@ public class GUITCP extends Application {
 
 
 
-        private void setupPlayerTabs(TabPane tabPane, String nickname) throws RemoteException {
-            for(Player player: server.getGameManager().findGameById(server.getGameIdFromNickname(nickname)).getPlayers()){
+        private void setupPlayerTabs(TabPane tabPane, String nickname) throws Exception {
+            for(Player player: getGameManager().findGameById(getGameManager().getSelectedGame(findPlayerByNickname(nickname)).getId()).getPlayers()){
                 GridPane grid = new GridPane();
                 Rectangle2D screenBounds = Screen.getPrimary().getBounds();
                 grid.setTranslateX(-screenBounds.getWidth()/20);
@@ -811,7 +865,7 @@ public class GUITCP extends Application {
                         if (tab.getText().matches(".*'s area")) {
                             try {
                                 drawOthersGrid(grid, player.getNickname());
-                            } catch (RemoteException e) {
+                            } catch (Exception e) {
                                 throw new RuntimeException(e);
                             }
                         }
@@ -822,7 +876,7 @@ public class GUITCP extends Application {
             }
         }
 
-        private void updateTokenPosition(String nickname) throws RemoteException {
+        private void updateTokenPosition(String nickname) throws Exception {
             double[][] coords = {{0.265, 0.925},{0.5,0.925},{0.72,0.925},
                     {0.835,0.825},{0.62,0.825},{0.38,0.825},{0.15,0.825},
                     {0.15, 0.725},{0.38, 0.725},{0.62, 0.725},{0.835, 0.725},
@@ -837,7 +891,7 @@ public class GUITCP extends Application {
             double upperBound = +0.008;
 
 
-            ArrayList<Player> players = server.getGameManager().findGameById(server.getGameIdFromNickname(nickname)).getPlayers();
+            ArrayList<Player> players = getGameManager().findGameById(getGameManager().getSelectedGame(findPlayerByNickname(nickname)).getId()).getPlayers();
             tokenRed.translateXProperty().unbind(); tokenRed.translateYProperty().unbind();
             tokenBlue.translateXProperty().unbind(); tokenBlue.translateYProperty().unbind();
             tokenGreen.translateXProperty().unbind(); tokenGreen.translateYProperty().unbind();
@@ -867,10 +921,10 @@ public class GUITCP extends Application {
             }
         }
 
-        private void drawOthersGrid(GridPane grid, String nickname) throws RemoteException {
+        private void drawOthersGrid(GridPane grid, String nickname) throws Exception {
             grid.getChildren().clear();
             scrollGrid.setVvalue(1);
-            PlayableGrid playableGrid = server.getGameManager().findPlayerByNickname(nickname).getPlayerArea().getGridOfCards();
+            PlayableGrid playableGrid = getGameManager().findPlayerByNickname(nickname).getPlayerArea().getGridOfCards();
             int maxX=0, maxY=0, minX=playableGrid.getWidth(),minY= playableGrid.getHeight();
 
             for(int i=0;i < playableGrid.getWidth();i++){
@@ -923,10 +977,10 @@ public class GUITCP extends Application {
 
 
 
-        private void drawGridPane(GridPane grid, HBox playerHand, String nickname, Stage stage) throws RemoteException {
+        private void drawGridPane(GridPane grid, HBox playerHand, String nickname, Stage stage) throws Exception {
             grid.getChildren().clear();
             scrollGrid.setVvalue(1);
-            PlayableGrid playableGrid = server.getGameManager().findPlayerByNickname(nickname).getPlayerArea().getGridOfCards();
+            PlayableGrid playableGrid = getGameManager().findPlayerByNickname(nickname).getPlayerArea().getGridOfCards();
             int maxX=0, maxY=0, minX=playableGrid.getWidth(),minY= playableGrid.getHeight();
 
             for(int i=0;i < playableGrid.getWidth();i++){
@@ -998,6 +1052,8 @@ public class GUITCP extends Application {
                                         } catch (RemoteException | PlayerUndefinedException | NotPlaceableException |
                                                  DeckIsFinishedException | InterruptedException e) {
                                             throw new RuntimeException(e);
+                                        } catch (Exception e) {
+                                            throw new RuntimeException(e);
                                         }
                                     }else{
                                         systemPopup(stage, "Place the starter card in the middle.");
@@ -1023,13 +1079,15 @@ public class GUITCP extends Application {
                                         systemPopup(stage, "Invalid placement.");
                                     } catch (GoldCostException e) {
                                         systemPopup(stage, "Not enough resources to place gold card.");
-                                    } catch (RemoteException | PlayerUndefinedException | InterruptedException e) {
+                                    } catch (Exception e) {
                                         throw new RuntimeException(e);
                                     }
 
                                     try {
-                                        client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(server.getGameIdFromNickname(nickname)));
+                                        client.drawPlayingScreen(getGameManager().findPlayerByNickname(nickname), getGameManager().findGameById(getGameManager().getSelectedGame(findPlayerByNickname(nickname)).getId()));
                                     } catch (RemoteException e) {
+                                        throw new RuntimeException(e);
+                                    } catch (Exception e) {
                                         throw new RuntimeException(e);
                                     }
                                 }
@@ -1156,13 +1214,13 @@ public class GUITCP extends Application {
             pane.setViewOrder(-numCardPlaced[0]);
         }
 
-        public StackPane getDeckTop(String deckType, String nickname, HBox gold, HBox resource, HBox playerHand, HBox resourceLine, HBox goldLine, Stage stage) throws RemoteException {
+        public StackPane getDeckTop(String deckType, String nickname, HBox gold, HBox resource, HBox playerHand, HBox resourceLine, HBox goldLine, Stage stage) throws Exception {
             ImageView imageView;
 
             Image image = null;
             switch (deckType){
                 case "gold":
-                    Deck<GoldCard> goldDeck = server.getGameManager().findGameById(server.getGameIdFromNickname(nickname)).getCommonArea().getGoldDeck();
+                    Deck<GoldCard> goldDeck = getGameManager().findGameById(getGameManager().getSelectedGame(findPlayerByNickname(nickname)).getId()).getCommonArea().getGoldDeck();
                     GoldCard topGold = goldDeck.getCards().get(goldDeck.getIndexOfTheHeadCard());
                     switch (topGold.getKingdom()){
                         case MUSHROOM -> image = new Image("file:main/resources/Cards/Backs/041.png");
@@ -1173,7 +1231,7 @@ public class GUITCP extends Application {
                     imageView = new ImageView();
                     break;
                 case "resource":
-                    Deck<ResourceCard> resourceDeck = server.getGameManager().findGameById(server.getGameIdFromNickname(nickname)).getCommonArea().getResourceDeck();
+                    Deck<ResourceCard> resourceDeck = getGameManager().findGameById(getGameManager().getSelectedGame(findPlayerByNickname(nickname)).getId()).getCommonArea().getResourceDeck();
                     ResourceCard topRes = resourceDeck.getCards().get(resourceDeck.getIndexOfTheHeadCard());
                     switch (topRes.getKingdom()){
                         case MUSHROOM -> image = new Image("file:main/resources/Cards/Backs/001.png");
@@ -1244,7 +1302,7 @@ public class GUITCP extends Application {
                             gold.getChildren().addAll(newDeckTop, goldLine);
                         }
                     }
-                } catch (RemoteException | PlayerUndefinedException | InterruptedException | DeckIsFinishedException e) {
+                } catch (Exception e) {
                     throw new RuntimeException(e);
                 }
             });
@@ -1255,9 +1313,9 @@ public class GUITCP extends Application {
         }
 
 
-        public void drawCommonCards(HBox gold, HBox resource, AtomicReference<StackPane> topGold, AtomicReference<StackPane> topResource, HBox resourceLine, HBox goldLine, String nickname, HBox playerHand, Stage stage) throws RemoteException {
-            ArrayList<GoldCard> commonGolds = server.getGameManager().findGameById(server.getGameIdFromNickname(nickname)).getCommonArea().getCommonGoldCardsAsList();
-            ArrayList<ResourceCard> commonResources = server.getGameManager().findGameById(server.getGameIdFromNickname(nickname)).getCommonArea().getCommonResourceCardsAsList();
+        public void drawCommonCards(HBox gold, HBox resource, AtomicReference<StackPane> topGold, AtomicReference<StackPane> topResource, HBox resourceLine, HBox goldLine, String nickname, HBox playerHand, Stage stage) throws Exception {
+            ArrayList<GoldCard> commonGolds = getGameManager().findGameById(getGameManager().getSelectedGame(findPlayerByNickname(nickname)).getId()).getCommonArea().getCommonGoldCardsAsList();
+            ArrayList<ResourceCard> commonResources = getGameManager().findGameById(getGameManager().getSelectedGame(findPlayerByNickname(nickname)).getId()).getCommonArea().getCommonResourceCardsAsList();
             goldLine.getChildren().clear();
             resourceLine.getChildren().clear();
             topGold.set(getDeckTop("gold", nickname, gold, resource, playerHand, resourceLine, goldLine, stage));
@@ -1299,6 +1357,8 @@ public class GUITCP extends Application {
                             drawCommonCards(gold, resource, topGold, topResource, resourceLine, goldLine, nickname, playerHand, stage);
                         }
                     } catch (RemoteException | PlayerUndefinedException | InterruptedException e) {
+                        throw new RuntimeException(e);
+                    } catch (Exception e) {
                         throw new RuntimeException(e);
                     }
                 });
@@ -1342,6 +1402,8 @@ public class GUITCP extends Application {
                         }
                     } catch (RemoteException | PlayerUndefinedException | InterruptedException e) {
                         throw new RuntimeException(e);
+                    } catch (Exception e) {
+                        throw new RuntimeException(e);
                     }
                 });
             }
@@ -1350,8 +1412,8 @@ public class GUITCP extends Application {
         }
 
 
-        public void drawObjectiveHand(HBox objectiveHand, HBox playerHand, String nickname) throws RemoteException {
-            ArrayList<ObjectiveCard> hand = server.getGameManager().findPlayerByNickname(nickname).getObjectiveCards();
+        public void drawObjectiveHand(HBox objectiveHand, HBox playerHand, String nickname) throws Exception {
+            ArrayList<ObjectiveCard> hand = getGameManager().findPlayerByNickname(nickname).getObjectiveCards();
             for(ObjectiveCard oc: hand){
                 int cardId = oc.getId();
                 String cardImagePath = "";
@@ -1379,7 +1441,7 @@ public class GUITCP extends Application {
                             objectiveHand.getChildren().clear();
                             drawHand(playerHand, nickname);
                             drawObjectiveHand(objectiveHand, playerHand, nickname);
-                        } catch (RemoteException | PlayerUndefinedException e) {
+                        } catch (Exception e) {
                             throw new RuntimeException(e);
                         }
                     }else{
@@ -1390,9 +1452,9 @@ public class GUITCP extends Application {
             }
         }
 
-        public void drawHand(HBox playerHand, String nickname) throws RemoteException {
+        public void drawHand(HBox playerHand, String nickname) throws Exception {
             playerHand.getChildren().clear();
-            ArrayList<Object> hand = server.getGameManager().findPlayerByNickname(nickname).getObjectHand().getCardsAsList();
+            ArrayList<Object> hand = getGameManager().findPlayerByNickname(nickname).getObjectHand().getCardsAsList();
             for(Object rc: hand){
                 // replace with your image file path
                 int cardId = ((PlayableCard)rc).getPlayingCard().getId();
@@ -1447,7 +1509,7 @@ public class GUITCP extends Application {
                         drawHand(playerHand,nickname);
                     } catch (RemoteException e) {
                         throw new RuntimeException(e);
-                    } catch (PlayerUndefinedException e) {
+                    } catch (Exception e) {
                         throw new RuntimeException(e);
                     }
                 });
@@ -1596,7 +1658,14 @@ public class GUITCP extends Application {
                 String nickname = nameTextField.getText();
                 try {
                     loginButton.setDisable(true);
-                    server.setNickname(nickname,client );
+
+                    outputStream.writeObject("setNickname");
+                    outputStream.flush();
+                    outputStream.writeObject(nickname);
+                    outputStream.flush();
+                    handleResponse(inputStream.readObject());
+
+
                     System.out.println("Logged in with nickname: " + nickname);
                     Stage lobbyStage = new Stage();
                     lobbyStage.setTitle("Lobby");
@@ -1611,7 +1680,7 @@ public class GUITCP extends Application {
                     loginButton.setDisable(false);
                 } catch (CrashedPlayerReturnException e) {
                     try{
-                        Player.GameState gamestate = server.getGameManager().findPlayerByNickname(nickname).getGameState();
+                        Player.GameState gamestate = getGameManager().findPlayerByNickname(nickname).getGameState();
                         switch (gamestate){
                             case Player.GameState.LOBBY, Player.GameState.ENDED:
                                 Stage lobbyStage = new Stage();
@@ -1636,8 +1705,16 @@ public class GUITCP extends Application {
                         throw new RuntimeException(ex);
                     } catch (NotPlaceableException ex) {
                         throw new RuntimeException(ex);
+                    } catch (Exception ex) {
+                        throw new RuntimeException(ex);
                     }
 
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                } catch (ClassNotFoundException e) {
+                    throw new RuntimeException(e);
+                } catch (Exception e) {
+                    throw new RuntimeException(e);
                 }
                 // You can add further logic for login process
             });
@@ -1736,7 +1813,7 @@ public class GUITCP extends Application {
 
     public class ResultsScreen extends Stage{
         private static final double ASPECT_RATIO = 9.0 / 16.0;
-        public ResultsScreen(Stage stage, String nickname) throws RemoteException {
+        public ResultsScreen(Stage stage, String nickname) throws Exception {
             Screen screen = Screen.getPrimary();
             // Half of the screen width for the medals
             double screenWidth = screen.getBounds().getWidth();  // Width of the scene
@@ -1744,7 +1821,7 @@ public class GUITCP extends Application {
             double medalWidth = screenWidth / 5;  // Half the screen width divided by 4 medals
             double medalHeight = medalWidth / ASPECT_RATIO;  // Maintain 9:16 aspect ratio
 
-            ArrayList<Player> playerList = server.getGameManager().findGameById(server.getGameIdFromNickname(nickname)).getPlayers();
+            ArrayList<Player> playerList = getGameManager().findGameById(getGameManager().getSelectedGame(findPlayerByNickname(nickname)).getId()).getPlayers();
             Collections.sort(playerList, new PlayerComparator());
             ArrayList<String> nickPodium = new ArrayList<>();
             for(int i=0;i<playerList.size();i++){
@@ -1823,50 +1900,7 @@ public class GUITCP extends Application {
 
     }
 
-    private synchronized static void selectColor(CommandLineInterface cli, SkeletonInterface client, String nickname, int id, Scanner s, GameManagerControllerInterface server) throws Exception {
-        while (true) {
-            try {
-                System.out.println("Pick a color:");
 
-                outputStream.writeObject("showColors");
-                outputStream.flush();
-                outputStream.writeObject(id);
-                outputStream.flush();
-                System.out.println((String) handleResponse(inputStream.readObject()));
-
-                String color = s.nextLine().trim();
-
-                if (getGameState().equals(Player.GameState.OBJECTIVE)) return;
-
-                if (color.equalsIgnoreCase("blue") || color.equalsIgnoreCase("red") || color.equalsIgnoreCase("yellow") || color.equalsIgnoreCase("green") || color.equalsIgnoreCase("black")) {
-                    outputStream.writeObject("setColor");
-                    outputStream.flush();
-                    outputStream.writeObject(id);
-                    outputStream.flush();
-                    outputStream.writeObject(nickname);
-                    outputStream.flush();
-                    outputStream.writeObject(color);
-                    outputStream.flush();
-
-                    outputStream.writeObject(nickname);
-                    outputStream.flush();
-
-                    handleResponse(inputStream.readObject());
-
-                } else {
-                    throw new InvalidColorException("Invalid color.");
-                }
-                break;
-
-            } catch (Exception e) {
-                //e.printStackTrace();
-                System.out.println(e.getMessage());
-            }
-
-        }
-
-
-    }
 
     private synchronized static Object handleResponse(Object response) throws Exception {
 
@@ -1898,30 +1932,8 @@ public class GUITCP extends Application {
         }
     }
 
-    private synchronized static void setId() throws Exception {
-        outputStream.writeObject("getGameIdFromNickname");
-        outputStream.flush();
-        outputStream.writeObject(nickname);
-        outputStream.flush();
-        id = (int) handleResponse(inputStream.readObject());
 
-    }
 
-    private synchronized static void setGameController() throws Exception {
-        outputStream.writeObject("findGameControllerByGameId");
-        outputStream.flush();
-        outputStream.writeObject(id);
-        outputStream.flush();
-        gameController = (GameControllerInterface) handleResponse(inputStream.readObject());
-
-    }
-
-    private synchronized static Player.GameState getGameState() throws Exception {
-
-        Player player = findPlayerByNickname(nickname);
-        return player.getGameState();
-
-    }
 
     private static Player findPlayerByNickname(String nick) throws Exception {
         outputStream.writeObject("findPlayerByNickname");
@@ -2037,6 +2049,57 @@ public class GUITCP extends Application {
 
         game.setPlayers(players);
         return game;
+    }
+
+    private static GameManager getGameManager() throws Exception {
+        outputStream.writeObject("drawLobby");
+        outputStream.flush();
+        GameManager gameManager = new GameManager();
+        ArrayList<Game> games = new ArrayList<>();
+        ArrayList<Integer> ids = new ArrayList<>();
+
+        int gamesize = (int) handleResponse(inputStream.readObject());
+        for(int i=0;i<gamesize;i++){
+            ids.add((int)handleResponse(inputStream.readObject()));
+        }
+
+        HashMap<Player, Game> selectedGame = new HashMap<>();
+        HashMap<GameControllerInterface, Game> gameControllerGameMap = new HashMap<>();
+
+        if(gamesize!=0) {
+            selectedGame = (HashMap<Player, Game>) handleResponse(inputStream.readObject());
+            gameControllerGameMap = (HashMap<GameControllerInterface, Game>) handleResponse(inputStream.readObject());
+            gameManager = (GameManager) handleResponse(inputStream.readObject());
+        }
+        gameManager.setSelectedGame(selectedGame);
+        gameManager.setGameControllerGameMap(gameControllerGameMap);
+        for(int i=0;i<gamesize;i++){
+            games.add(findGameById(ids.get(i)));
+        }
+        gameManager.setGames(games);
+        return gameManager;
+    }
+
+    private static void setColor(int id, String nickname, String color) throws Exception {
+        if (color.equalsIgnoreCase("blue") || color.equalsIgnoreCase("red") || color.equalsIgnoreCase("yellow") || color.equalsIgnoreCase("green") || color.equalsIgnoreCase("black")) {
+            outputStream.writeObject("setColor");
+            outputStream.flush();
+            outputStream.writeObject(id);
+            outputStream.flush();
+            outputStream.writeObject(nickname);
+            outputStream.flush();
+            outputStream.writeObject(color);
+            outputStream.flush();
+
+            outputStream.writeObject(nickname);
+            outputStream.flush();
+
+            handleResponse(inputStream.readObject());
+
+        } else {
+            throw new InvalidColorException("Invalid color.");
+        }
+
     }
 
     public static void main(String[] args) {
