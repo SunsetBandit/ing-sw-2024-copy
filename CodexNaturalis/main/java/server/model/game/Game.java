@@ -8,6 +8,10 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.util.*;
 
+/**
+ * The class Game represent all the stuff of a classic game
+ * */
+
 public class Game implements Serializable {
     /**
      * A boolean to check if the game is started or not

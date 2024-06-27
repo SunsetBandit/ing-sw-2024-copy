@@ -7,8 +7,12 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
-public class PlayableGrid implements Serializable {
+/**
+ * The class PlayableGrid is used to check lot of parameters that we need to score points and to place cards.
+ * This class has also the playing field of each player. It's a matrix, using a XY coordinate system.
+ * */
 
+public class PlayableGrid implements Serializable {
     /**
      * Max width of the grid.
      */
@@ -36,7 +40,11 @@ public class PlayableGrid implements Serializable {
 
     /**
      * This object is the playing field of each player. It's a matrix, using a XY coordinate system.
+     *  Constructor of PlayableGrid:
+     *  @param height the height of the grid
+     *  @param width the width of the grid
      */
+
     public PlayableGrid(Integer width, Integer height) {
         this.width = width;
         this.height = height;
@@ -56,6 +64,7 @@ public class PlayableGrid implements Serializable {
 
     /**
      * Increments the number of occurrences of a specific item
+     * @param item the item we are going to count the occurrences
      */
     public void incrementCounterItem(Item item) {
         Integer counter = this.counterItem.get(item);
@@ -64,6 +73,7 @@ public class PlayableGrid implements Serializable {
 
     /**
      * Decrements the number of occurrences of a specific item
+     * @param item the item we are going to decrement the occurrences
      */
     private void decrementCounterItem(Item item) {
         Integer counter = this.counterItem.get(item);
@@ -72,8 +82,11 @@ public class PlayableGrid implements Serializable {
 
     /**
      * Counts the number of occurrences of a specific item
+     * @param card the card from which we are going to count the item
+     * @param subGrid the grid where the item is
      */
     private void updateCounter(PlayableCard[] subGrid, PlayableCard card) {
+
         if(card.getPlayingCard() instanceof StarterCard && !card.getPlayingCard().isSide()){
             ArrayList<Item> starterCenter = !card.getPlayingCard().isSide() ?
                     ((StarterCard)card.getPlayingCard()).getFaceUpItem() : new ArrayList<>();
@@ -107,6 +120,8 @@ public class PlayableGrid implements Serializable {
 
     /**
      * Returns the points of the given gold card.
+     * @param card the gold card we are going to check
+     * @return the points of the given gold card
      */
     private int collectPointsOfAGoldCard(GoldCard card) {
         int points = 0;
@@ -128,6 +143,7 @@ public class PlayableGrid implements Serializable {
 
     /**
      * Returns the points of the given card.
+     * @param card the generic card we are going to check
      */
     public Integer collectPointsOfACard(PlayingCard card) {
         if (card instanceof GoldCard)
@@ -137,6 +153,7 @@ public class PlayableGrid implements Serializable {
 
     /**
      * Returns the position of the given card.
+     * @param card the generic card we are going to find
      */
     public PlayableCard findCard(PlayingCard card) {
         for (int row = 0; row < height; row++) {
@@ -152,6 +169,8 @@ public class PlayableGrid implements Serializable {
 
     /**
      * Inserts the given card in the grid. An error is returned if the position is invalid.
+     * @param card the generic card we are going to check
+     * @throws RuntimeException RuntimeException
      */
     public void putCard(PlayableCard card) throws RuntimeException {
         if (this.isPlacementValid(card.getPlacement())) {
@@ -167,6 +186,7 @@ public class PlayableGrid implements Serializable {
 
     /**
      * Gets the card in the specified position of the grid.
+     * @param placement the placement where the card is placed
      */
     public PlayableCard getCard(PlacementCard placement) {
         if (this.isPlacementValid(placement) && this.getOrigin()!=null) {
@@ -176,6 +196,12 @@ public class PlayableGrid implements Serializable {
         return null;
     }
 
+    /**
+     * Finds a card by coordinates
+     * @param x coordinates x
+     * @param y coordinates y
+     * @return the card
+     * */
     public PlayableCard getCardByCoords(int x, int y) {
         PlacementCard placement = new PlacementCard(x, y);
         if (this.isPlacementValid(placement)) {
@@ -197,15 +223,17 @@ public class PlayableGrid implements Serializable {
         return gridCopy;
     }
 
-    //** */
+    /**
+     *  The project of the placement
+     *  @param placement the placement of which we want the projection
+     *  @return the projection
+     *  */
     private PlacementCard projectsPlacement(PlacementCard placement) {
         PlacementCard projection = new PlacementCard(
                 placement.getpositionX() + 49/*origin.getPlacement().getpositionX()*/,
                 placement.getpositionY() - 49)/*origin.getPlacement().getpositionY())*/;
         if (projection.getpositionY() < 0)
             projection.setPositionY((-1) * projection.getpositionY());
-        /*if (projection.getpositionX() < 0)
-            projection.setPositionX((-1) * projection.getpositionX());*/
 
         return projection;
     }
@@ -213,6 +241,7 @@ public class PlayableGrid implements Serializable {
 
     /**
      * Sets the origin of the grid
+     * @param origin the origin we want to set
      */
     public void setOrigin(PlayableCard origin) {
         this.origin = origin;
@@ -222,6 +251,8 @@ public class PlayableGrid implements Serializable {
 
     /**
      * Checks if the placement of a card is a valid position
+     * @param placement The placement we want to check
+     * @return true if is valid, false if not
      */
     private boolean isPlacementValid(PlacementCard placement) {
         return (((placement.getpositionX() < (width / 2)) && (placement.getpositionY() < (height / 2))) &&
@@ -230,12 +261,15 @@ public class PlayableGrid implements Serializable {
 
     /**
      * Get the 4 cards around the given placement
+     * @param placement the placement of the card we want to analyze
+     * @return the 4 cards around the given placement
      */
     public PlayableCard[] getSubGridOfCards(PlacementCard placement) {
+
         PlayableCard[] subGrid = null;
+
         if (this.isPlacementValid(placement)) {
             subGrid = new PlayableCard[4];
-
             PlacementCard p = new PlacementCard(placement.getpositionX() - 1, placement.getpositionY() + 1);
             subGrid[0] = this.getCard(p);
             p.setPositionX(placement.getpositionX() + 1);
@@ -254,6 +288,8 @@ public class PlayableGrid implements Serializable {
 
     /**
      * Returns a list of cards of the same kingdom
+     * @param kingdom the kingdom of the card we want to check
+     * @return list of cards of the same kingdom
      */
     private ArrayList<PlayableCard> getCardsOfTheSameKingdom(Item kingdom) {
         ArrayList<PlayableCard> cards = new ArrayList<>();
@@ -269,14 +305,17 @@ public class PlayableGrid implements Serializable {
     }
 
     /**
-     * Given a card and objective, checks if the card is part of the given objective pattern. In this case the Diagonal pattern.
-     *
+     * Given a card and objective, checks if the card is part of the given objective pattern.
+     * In this case the Diagonal pattern.
      * @param objective the objective card
-     * @param card      the card to check
+     * @param card the card to check
      */
     private boolean isSatisfiesTheObjectiveDiagonal(Objective objective, PlayableCard card) {
+
         boolean occurrenceOfTheObjectiveFound = true;
+
         PlacementCard placementCardToCheck = new PlacementCard(card.getPlacement().getpositionX(), card.getPlacement().getpositionY());
+
         for (int indexOfTheCard = 1; indexOfTheCard < objective.getItem().size() && occurrenceOfTheObjectiveFound; indexOfTheCard++) {
             if (objective.isSymmetricY() && objective.isSymmetricX()) {
                 placementCardToCheck.setPositionY(placementCardToCheck.getpositionY() - indexOfTheCard);
@@ -308,16 +347,19 @@ public class PlayableGrid implements Serializable {
     }
 
     /**
-     * Given a card and objective, checks if the cart is part of the given objective pattern. In this case the L pattern.
-     *
+     * Given a card and objective, checks if the cart is part of the given objective pattern.
+     * In this case the L pattern.
      * @param objective the objective card
      * @param card      the card to check
      */
     private boolean isSatisfiesTheObjectiveLetterL(Objective objective, PlayableCard card) {
+
         boolean occurrenceOfTheObjectiveFound = true;
+
         PlacementCard placementCardToCheck = new PlacementCard(
                 objective.isSymmetricY() ? card.getPlacement().getpositionX() + 1 : card.getPlacement().getpositionX() - 1,
                 card.getPlacement().getpositionY());
+
         for (int indexOfTheCard = 1; indexOfTheCard < objective.getItem().size() && occurrenceOfTheObjectiveFound; indexOfTheCard++) {
             if (objective.isSymmetricX()) {
                 placementCardToCheck.setPositionY(placementCardToCheck.getpositionY() - indexOfTheCard);
@@ -344,6 +386,8 @@ public class PlayableGrid implements Serializable {
 
     /**
      * Counts how many times an objective is reached.
+     * @param objectiveCard the objective we want to count
+     * @return the times we reach the goals of the objective card
      */
     private int numberOfOccurrencesOfTheObjective(ObjectiveCard objectiveCard) {
         Objective objective = objectiveCard.getObjective();
@@ -385,12 +429,14 @@ public class PlayableGrid implements Serializable {
             }
             default -> throw new IllegalStateException("Unexpected value: " + objective.getType());
         }
-        //System.out.println("numberOfOccurrencesOfTheObjective:" + numberOfOccurrencesOfTheObjective);
+
         return numberOfOccurrencesOfTheObjective;
     }
 
     /**
      * Returns the points obtained from an objective card.
+     * @param card objective card we want to analyze
+     * @return the points obtained from an objective card
      */
     public int collectPointsOfAObjectiveCard(ObjectiveCard card) {
         return card.getPoints() * this.numberOfOccurrencesOfTheObjective(card);
@@ -405,6 +451,9 @@ public class PlayableGrid implements Serializable {
         }
     }
 
+    /**
+     * Resets the flags of the objective
+     * */
     private void resetObjectiveFlags() {
         for (int i = 0; i < width; i++) {
             for (int j = 0; j < height; j++) {

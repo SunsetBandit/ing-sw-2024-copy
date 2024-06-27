@@ -15,7 +15,9 @@ import java.rmi.RemoteException;
 import java.util.*;
 import java.util.concurrent.*;
 
-
+/**
+ * The class GameManager manage all the games
+ * */
 
 public class GameManager implements Serializable{
     /**

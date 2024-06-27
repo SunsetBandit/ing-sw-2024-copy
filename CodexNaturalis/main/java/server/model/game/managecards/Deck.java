@@ -8,8 +8,11 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 
-public abstract class Deck<T> implements Serializable {
+/**
+ * The class deck represent a collection of cards
+ * */
 
+public abstract class Deck<T> implements Serializable {
     /**
      * The list of the cards
      * */
@@ -18,7 +21,6 @@ public abstract class Deck<T> implements Serializable {
      * The index of the card
      * */
     Integer indexOfTheHeadCard = 0;
-
     /**
      * Shuffles the deck
      * */
