@@ -46,6 +46,7 @@ public interface SkeletonInterface extends Remote, Serializable {
 
     public void messageToChat(String message)throws RemoteException, IOException;
 
+    public void refreshChat() throws RemoteException;
 
 
 

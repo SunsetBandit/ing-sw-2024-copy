@@ -174,6 +174,11 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
 
     }
 
+    @Override
+    public void refreshChat() throws RemoteException {
+
+    }
+
     public void sendConnectionSignal(String nickname){
         ConnectionSignal task = new ConnectionSignal(nickname, heartbeatSocket);
         task.start();

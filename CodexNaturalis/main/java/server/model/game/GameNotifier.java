@@ -397,10 +397,13 @@ public class GameNotifier implements Serializable {
                }
                //todo cancellare i giocatori, il gioco ed eventualmente tornare a lobby
            }catch(RemoteException e){
-               e.printStackTrace();
+             //  e.printStackTrace();
            }catch(Exception e){
-           e.printStackTrace();
+          // e.printStackTrace();
             }
+           finally {
+               player.setGameState(Player.GameState.ENDED);
+           }
        }
        for (Player player: players){
            player.setGameState(Player.GameState.ENDED);

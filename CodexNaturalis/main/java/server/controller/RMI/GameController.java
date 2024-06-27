@@ -10,9 +10,10 @@ import main.java.server.model.player.playarea.PlacementCard;
 import main.java.server.model.player.playarea.PlayableCard;
 import main.java.server.remoteInterfaces.GameControllerInterface;
 
-import java.io.IOException;
-import java.io.ObjectOutputStream;
-import java.io.Serializable;
+import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 
@@ -28,9 +29,92 @@ public class GameController extends UnicastRemoteObject implements Serializable,
      * @param game the game to which we associate the GameController
      * @throws RemoteException RMI Exception
      */
-    public GameController(Game game)throws RemoteException {
+    public GameController(Game game) throws RemoteException {
         this.game = game;
     }
+
+    public void createChatFile() {
+        try {
+            // Create the directory if it doesn't exist
+            Path chatDirectory = Paths.get("main/resources/chats/" + game.getId());
+            if (!Files.exists(chatDirectory)) {
+                Files.createDirectories(chatDirectory);
+            }
+
+            for (Player p: game.getPlayers()) {
+
+                // Create the chat file if it doesn't exist
+                Path chatFilePath = Paths.get("main/resources/chats/" + game.getId() + "/" +p.getNickname());
+
+                Files.deleteIfExists(chatFilePath);
+                Files.createFile(chatFilePath);
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void deleteChatFile() {
+        try {
+            // Create the directory if it doesn't exist
+            Path chatDirectory = Paths.get("main/resources/chats/" + game.getId() +"/");
+            Files.deleteIfExists(chatDirectory);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void messageToChat(String message)throws RemoteException{
+        //se la prima parola di message è il nome di un giocatore lo mandi solo al suo file
+        String[] array = message.split(" ");
+        String firstWord = array[0];
+        for(Player p:game.getPlayers()){
+            if(p.getNickname()==firstWord){
+                String CHAT_FILE ="main/resources/chats/" + game.getId() + "/" +p.getNickname();
+                try (BufferedWriter writer = new BufferedWriter(new FileWriter(CHAT_FILE, true))) {
+                    writer.write(message);
+                    writer.newLine();
+                    p.getClient().refreshChat();
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+                return;
+            }
+        }
+
+        for (Player p: game.getPlayers()) {
+            String CHAT_FILE ="main/resources/chats/" + game.getId() + "/" +p.getNickname();
+
+            try (BufferedWriter writer = new BufferedWriter(new FileWriter(CHAT_FILE, true))) {
+                writer.write(message);
+                writer.newLine();
+                p.getClient().refreshChat();
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+
+    }
+
+
+    public byte[] getFile(String nickname) throws RemoteException {
+        String filePath = "main/resources/chats/" + game.getId()+"/"+nickname;
+        try (FileInputStream fis = new FileInputStream(filePath);
+             ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[1024];
+            int bytesRead;
+            while ((bytesRead = fis.read(buffer)) != -1) {
+                bos.write(buffer, 0, bytesRead);
+            }
+            return bos.toByteArray();
+        } catch (IOException e) {
+            e.printStackTrace();
+            throw new RemoteException("Error reading file", e);
+        }
+    }
+
+
 
     /**
      * method called to draw a visible card from the common area

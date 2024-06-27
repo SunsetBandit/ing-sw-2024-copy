@@ -193,7 +193,7 @@ public class GameManager implements Serializable{
      * @throws NotTheHostException the player passed is not the host
      * @throws NoPlayersInitializedException no players initialized
      * */
-    public synchronized void startGame(Game game, Player player) throws NotEnoughPlayersException, NotTheHostException, NoPlayersInitializedException {
+    public synchronized void startGame(Game game, Player player) throws NotEnoughPlayersException, NotTheHostException, NoPlayersInitializedException, RemoteException {
         try {
             semaphore.acquire();
         int playersJoined=0;
@@ -208,6 +208,7 @@ public class GameManager implements Serializable{
                     for (Player p: game.getPlayers()){
                         waitingPlayers.remove(p);
                     }
+                    findGameControllerByGameId(game.getId()).createChatFile();//todo check it
                     game.setStarted(true);
                 }else{
                     throw new NotEnoughPlayersException("Not enough players to start.");
@@ -258,6 +259,7 @@ public class GameManager implements Serializable{
                 }
             }else{
                     if(player.getColor()!=null)game.addToAvailableColors(player.getColor());
+                findGameControllerByGameId(game.getId()).deleteChatFile();//todo check it
                     game.removePlayer(player);
                     selectedGame.remove(player,game);
                 games.remove(game);

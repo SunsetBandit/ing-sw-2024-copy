@@ -3,6 +3,7 @@ package main.java.client.RMI;
 import main.java.server.model.game.Game;
 import main.java.server.model.game.GameManager;
 import main.java.server.model.player.Player;
+import main.java.server.remoteInterfaces.GameControllerInterface;
 import main.java.server.remoteInterfaces.GameManagerControllerInterface;
 import main.java.server.remoteInterfaces.SkeletonInterface;
 import main.java.view.CommandLineInterface;
@@ -47,6 +48,7 @@ public class Skeleton extends UnicastRemoteObject implements SkeletonInterface, 
     private boolean drawFlag= false;
     private boolean placeFlag= false;
     String CHAT_FILE = "main/resources/chat";
+    private String nickname;
 
     public Skeleton(GameManagerControllerInterface server)throws RemoteException {
         this.server = server;
@@ -62,7 +64,22 @@ public class Skeleton extends UnicastRemoteObject implements SkeletonInterface, 
 
     }
 
+    public void refreshChat()throws RemoteException {
+
+        GameControllerInterface gameController = server.getGameManager().findGameControllerByGameId(server.getGameIdFromNickname(nickname));
+
+        byte[] fileData = gameController.getFile(nickname);
+        try (FileOutputStream fos = new FileOutputStream("main/resources/chat")) {
+            fos.write(fileData);
+        } catch (FileNotFoundException e) {
+            throw new RuntimeException(e);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     public void sendConnectionSignal(String nickname){
+        this.nickname= nickname;
         ConnectionSignal task = new ConnectionSignal(nickname);
         task.start();
     }

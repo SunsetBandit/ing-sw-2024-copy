@@ -130,7 +130,7 @@ public class Heartbeats implements Serializable {
                                 }
                             }
                         }
-                    }else if (gameManager.findPlayerByNickname(clientId).getGameState() == Player.GameState.ENDED && System.currentTimeMillis() - lastHeartbeatTime > 60000){
+                    }else if (gameManager.findPlayerByNickname(clientId).getGameState() == Player.GameState.ENDED /*&& System.currentTimeMillis() - lastHeartbeatTime > 60000*/){
 
                         if (gameManager.getSelectedGame(gameManager.findPlayerByNickname(clientId)) != null) {
                             try {

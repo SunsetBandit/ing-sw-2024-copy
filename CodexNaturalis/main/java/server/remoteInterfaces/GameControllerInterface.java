@@ -21,4 +21,11 @@ public interface GameControllerInterface extends Remote {
 
     public void flipCard(String nickname, int cardId) throws RemoteException, PlayerUndefinedException;
 
+    public void createChatFile()throws RemoteException;
+
+    public void deleteChatFile()throws RemoteException;
+
+    public void messageToChat(String message)throws RemoteException;
+
+    public byte[] getFile(String nickname) throws RemoteException;
 }

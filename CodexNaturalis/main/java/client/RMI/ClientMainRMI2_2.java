@@ -9,6 +9,7 @@ import main.java.view.CommandLineInterface;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.*;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
@@ -298,6 +299,41 @@ public class ClientMainRMI2_2 {
 
             }
 
+    private static Thread startFileWatcher(String filePath) {
+        Path path = Paths.get(filePath);
+        try {
+            WatchService watchService = FileSystems.getDefault().newWatchService();
+            path.getParent().register(watchService, StandardWatchEventKinds.ENTRY_MODIFY);
+
+            Thread fileWatcherThread = new Thread(() -> {
+                try {
+                    WatchKey key;
+                    while ((key = watchService.take()) != null) {
+                        for (WatchEvent<?> event : key.pollEvents()) {
+                            if (event.kind() == StandardWatchEventKinds.ENTRY_MODIFY) {
+                                File chat = new File("main/resources/chat");
+                                client.drawChat(chat);
+                            }
+                        }
+                        key.reset();
+                    }
+                } catch (InterruptedException e) {
+
+                } catch (RemoteException e) {
+                    throw new RuntimeException(e);
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            });
+            fileWatcherThread.setDaemon(true);
+            fileWatcherThread.start();
+            return fileWatcherThread;
+        } catch (IOException e) {
+            e.printStackTrace();
+            return null; //bo cambiare
+        }
+
+    }
 
             /** Main game loop:*/
 
@@ -318,11 +354,36 @@ public class ClientMainRMI2_2 {
                             break;
                         case "!chat":
                             try {
-                                File chat = new File("main/resources/chat");
-                                client.drawChat(chat);
-                            } catch (IOException e) {
-                                throw new IOException("Cannot open chat file.");
+
+                                Thread filewatcher = startFileWatcher("main/resources/chat");
+                                chat:
+                                while (true){
+                                    client.refreshChat();
+                                    File chat = new File("main/resources/chat");
+                                    //client.drawChat(chat);
+                                    System.out.println("!back to return to the game\n" +
+                                            "write anything else to the chat");
+                                    String input = s.nextLine().trim();
+
+
+
+                                    switch (input){
+                                        case "!back":
+                                            filewatcher.interrupt();
+                                            client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
+                                            break chat;
+
+                                        default:
+                                            gameController.messageToChat(input);
+                                    }
+                                }
+
+
+                            } catch (Exception e) {
+                                e.printStackTrace();
                             }
+
+//
                             break;
 
                         case "!placecard":
