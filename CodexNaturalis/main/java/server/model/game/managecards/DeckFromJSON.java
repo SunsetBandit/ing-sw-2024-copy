@@ -14,6 +14,10 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 
+/**
+ * The class DeckFromJSON extends the class Deck and creates a Deck from the JSON file
+ * */
+
 public class DeckFromJSON<T> extends Deck implements Serializable {
 
     /**

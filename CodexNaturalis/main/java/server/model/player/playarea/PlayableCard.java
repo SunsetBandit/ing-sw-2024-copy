@@ -5,12 +5,30 @@ import main.java.server.model.card.PlayingCard;
 
 import java.io.Serializable;
 
+/**
+ * The class playable card contains all the stuff that a card must have to be playable
+ * */
+
 public class PlayableCard implements Serializable {
+    /**
+     * The effective card
+     * */
     public PlayingCard card;
+    /**
+     * The placement of the card
+     * */
     public PlacementCard placement;
+    /**
+     * A boolean to check the objective*/
     public boolean objectiveChecked;
+    /**
+     * The order of placing of the card
+     * */
     public int orderOfPlacing=0;
 
+    /**
+     * Generic constructor
+     * */
     public PlayableCard() {
     }
 
@@ -20,7 +38,6 @@ public class PlayableCard implements Serializable {
 
     /**
      * This object associates a card to its placement in the playable grid.
-     *
      * @param cardToMakePlayable the PlayingCard to position
      * @param placementOfTheCard where the card is placed
      */
@@ -32,6 +49,7 @@ public class PlayableCard implements Serializable {
     /**
      * Getters and setters:
      */
+
     public PlayingCard getPlayingCard() {
         return card;
     }
@@ -72,6 +90,5 @@ public class PlayableCard implements Serializable {
     public void setOrderOfPlacing(int orderOfPlacing) {
         this.orderOfPlacing = orderOfPlacing;
     }
-
 
 }
