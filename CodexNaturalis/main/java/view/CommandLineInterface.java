@@ -26,6 +26,9 @@ import java.util.*;
 import static main.java.server.model.card.Item.*;
 import static main.java.server.model.card.Objective.Type.*;
 
+
+/** This class is the backbone of the command line clients.
+ * It contains every method for printing the screen to the terminal.*/
 public class CommandLineInterface implements DrawInterface, Serializable {
     public static final String RED = "\u001B[31m";
     public static final String GREEN = "\u001B[32m";
@@ -34,6 +37,10 @@ public class CommandLineInterface implements DrawInterface, Serializable {
     public static final String BLUE = "\u001B[34m";
     public static final String PURPLE = "\u001B[35m";
     public static final String RESET = "\u001B[0m";
+
+
+    /** Prints a command box depending on the context.
+     * @param commands used to select the correct graphics*/
     @Override
     public void drawCommands(int commands) {
         switch (commands){
@@ -94,21 +101,23 @@ public class CommandLineInterface implements DrawInterface, Serializable {
             case 4:
                 System.out.println(
                         """
-                                                                                 ╔═══════════════════════════════════════════════╗
-                                                                                 ║                 COMMAND LIST                  ║
-                                                                                 ║       !back: go back to playing area          ║
-                                                                                 ║                                               ║
-                                                                                 ╚═══════════════════════════════════════════════╝\
+                                                                                 ╔═══════════════════════════════════════════════════════════════════════════╗
+                                                                                 ║                                                                           ║
+                                                                                 ║       Write something to send a message to everyone                       ║
+                                                                                 ║       Write [nickname] [message] to send a private message to someone     ║
+                                                                                 ║       !back: go back to playing area                                      ║
+                                                                                 ║                                                                           ║
+                                                                                 ╚═══════════════════════════════════════════════════════════════════════════╝\
                                 """);
                 break;
             case 5:
                 System.out.println(
                         """
-                                ╔═══════════════════════════════════════════════╗
-                                ║                                               ║
-                                ║       !back: go back to lobby                 ║
-                                ║                                               ║
-                                ╚═══════════════════════════════════════════════╝
+                                ╔══════════════════════════════════════╗
+                                ║                                      ║
+                                ║       !back: go back to lobby        ║
+                                ║                                      ║
+                                ╚══════════════════════════════════════╝
                                 """);
                 break;
             case 6:
@@ -241,13 +250,15 @@ public class CommandLineInterface implements DrawInterface, Serializable {
     }
 
 
-
+    /** Draws the login screen.
+     * @param commands used to select the right command box*/
     @Override
     public void drawStartScreen(int commands) {
         drawLogo();
         drawCommands(commands);
     }
 
+    /** Draws the logo.*/
     @Override
     public void drawLogo() {
         System.out.println(
@@ -262,6 +273,8 @@ public class CommandLineInterface implements DrawInterface, Serializable {
                         """);
     }
 
+    /** Draws the lobby.
+     * @param gameManager used to print the data*/
     @Override
     public void drawLobby(GameManager gameManager, int commands) {
         commands=2;
@@ -374,7 +387,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
 
     @Override
     public void drawChat(File file) throws IOException {
-        for(int i=0;i<=75;i++){System.out.print("=");}
+        for(int i=0;i<=175;i++){System.out.print("=");}
         System.out.print("\n");
         drawCommands(4);
         System.out.print(
@@ -409,7 +422,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
                                                                    \\_/dc__________________________________________________________/.
 
                         """);
-        for(int i=0;i<=75;i++){System.out.print("=");}
+        for(int i=0;i<=175;i++){System.out.print("=");}
         System.out.print("\n");
 
     }
@@ -431,7 +444,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
 
     @Override
     public void drawScoreboard(Game game) {
-        for(int i=0;i<=75;i++){System.out.print("=");}
+        for(int i=0;i<=175;i++){System.out.print("=");}
         System.out.print("\n");
         System.out.print(BLUE+
                 "╔═╗╔═╗╔═╗╦═╗╔═╗╔╗ ╔═╗╔═╗╦═╗╔╦╗\n" +
@@ -461,7 +474,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
         }
 
         System.out.print("\n");
-        for(int i=0;i<=75;i++){System.out.print("=");}
+        for(int i=0;i<=175;i++){System.out.print("=");}
         System.out.print("\n");
     }
 
@@ -471,7 +484,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
         CommonArea commonArea = game.getCommonArea();
         Iterator<ResourceCard> commonResources = commonArea.getCommonResourceCards();
         Iterator<GoldCard> commonGold = commonArea.getCommonGoldCards();
-        for(int i=0;i<=75;i++){System.out.print("=");}
+        for(int i=0;i<=175;i++){System.out.print("=");}
         System.out.println(BLUE+"\n"+
                 "╔═╗╔═╗╔╦╗╔╦╗╔═╗╔╗╔  ╔═╗╔═╗╦═╗╔╦╗╔═╗\n" +
                 "║  ║ ║║║║║║║║ ║║║║  ║  ╠═╣╠╦╝ ║║╚═╗\n" +
@@ -619,7 +632,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
     public void drawHand(Player player) {
         PlacementCard placementCard= new PlacementCard(0,0);
         ArrayList<Object> handFrontBack = new ArrayList<>();
-        for(int i=0;i<=75;i++){System.out.print("=");}
+        for(int i=0;i<=175;i++){System.out.print("=");}
         System.out.print(BLUE+"\n"+
                 "╦ ╦╔═╗╔╗╔╔╦╗\n" +
                 "╠═╣╠═╣║║║ ║║\n" +
@@ -666,7 +679,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
     public void drawObjectiveHand(Player player) {
         PlacementCard placementCard= new PlacementCard(0,0);
         ArrayList<Object> handFrontBack = new ArrayList<>();
-        for(int i=0;i<=75;i++){System.out.print("=");}
+        for(int i=0;i<=175;i++){System.out.print("=");}
         System.out.print(BLUE+"\n"+
                 "╦ ╦╔═╗╔╗╔╔╦╗\n" +
                 "╠═╣╠═╣║║║ ║║\n" +
@@ -749,7 +762,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
                 if(grid.getGrid()[i][j]!=null && i<minY) minY=i;
             }
         }
-        for(int i=0;i<=75;i++){System.out.print("=");}
+        for(int i=0;i<=175;i++){System.out.print("=");}
         System.out.print(BLUE+"\n"+
                 "╔═╗╦  ╔═╗╦ ╦╦╔╗╔╔═╗  ╔═╗╦═╗╦╔╦╗\n" +
                 "╠═╝║  ╠═╣╚╦╝║║║║║ ╦  ║ ╦╠╦╝║ ║║\n" +

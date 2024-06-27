@@ -4,6 +4,7 @@ import main.java.Exceptions.DeckIsFinishedException;
 import main.java.Exceptions.GoldCostException;
 import main.java.Exceptions.NotPlaceableException;
 import main.java.Exceptions.PlayerUndefinedException;
+import main.java.server.model.player.Player;
 
 import java.rmi.*;
 
@@ -28,4 +29,6 @@ public interface GameControllerInterface extends Remote {
     public void messageToChat(String message , String nickname)throws RemoteException;
 
     public byte[] getFile(String nickname) throws RemoteException;
+
+    public void refreshchatTCP(Player p)throws RemoteException;
 }

@@ -3,7 +3,6 @@ package main.java.client.TCP;
 import main.java.Exceptions.*;
 import main.java.server.model.card.GoldCard;
 import main.java.server.model.card.ObjectiveCard;
-import main.java.server.model.card.PlayingCard;
 import main.java.server.model.card.ResourceCard;
 import main.java.server.model.game.Color;
 import main.java.server.model.game.CommonArea;
@@ -22,12 +21,13 @@ import main.java.view.CommandLineInterface;
 
 import java.io.*;
 import java.net.Socket;
+import java.nio.file.*;
 import java.rmi.RemoteException;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
 //FUNCTIONING CLASS CLIENT MAIN RMI non toccare NON Toccare
-public class ClientMainSocket<T> {
+public class ClientMainTCP<T> {
     private static boolean TCPconnection = true;
     private static CommandLineInterface cli = new CommandLineInterface();
     private static String nickname;  // identificatore univoco del giocatore
@@ -40,7 +40,7 @@ public class ClientMainSocket<T> {
     private static ObjectInputStream inputStream;
     private static Object response;
 
-    public ClientMainSocket() throws RemoteException {
+    public ClientMainTCP() throws RemoteException {
     }
 
     public  synchronized static void main(String[] argv) {
@@ -460,6 +460,7 @@ public class ClientMainSocket<T> {
 
         while (gameState != Player.GameState.ENDED) {
             try {
+                drawPlayingScreen();
                 System.out.println("insert a command (!help to see the command list)");
                 String action = s.nextLine().trim();
 
@@ -469,16 +470,6 @@ public class ClientMainSocket<T> {
                         break;
                     case "!playingarea":
                         drawPlayingScreen();
-                        break;
-                    case "!chat":
-                        try {
-                            //TODO: Capire come passare la chat.
-                            File chat = new File("main/resources/chat");
-                            client.drawChat(chat);
-
-                        } catch (IOException e) {
-                            throw new IOException("Cannot open chat file.");
-                        }
                         break;
 
                     case "!placecard":
@@ -725,6 +716,59 @@ public class ClientMainSocket<T> {
                             }
                         }
                         break;
+
+                    case "!chat":
+                        try {
+
+                            Thread filewatcher = startFileWatcher("main/resources/chat");
+
+                            outputStream.writeObject("refreshChat");
+                            outputStream.writeObject(id);
+                            outputStream.writeObject(nickname);
+                            outputStream.flush();
+                            handleResponse(inputStream.readObject());
+
+                            chat:
+                            while (true){
+                               // client.refreshChat();
+
+                                String input = s.nextLine().trim();
+
+
+
+                                switch (input){
+                                    case "!back":
+                                        filewatcher.interrupt();
+
+                                        break chat;
+
+                                    default:
+                                        outputStream.writeObject("messageToChat");
+                                        outputStream.writeObject(id);
+                                        outputStream.writeObject(input);
+                                        outputStream.writeObject(nickname);
+                                        outputStream.flush();
+                                        handleResponse(inputStream.readObject());
+
+                                        outputStream.writeObject("messageToChat");
+                                        outputStream.writeObject(id);
+                                        outputStream.writeObject("");
+                                        outputStream.writeObject("");
+                                        outputStream.flush();
+                                        handleResponse(inputStream.readObject());
+
+
+                                        //gameController.messageToChat(input, nickname);
+                                }
+                            }
+
+
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+
+//
+                        break;
                     default: //todo: write in the chat
                         break;
                 }
@@ -753,6 +797,42 @@ public class ClientMainSocket<T> {
 
     } //fine main game loop
 
+
+    private static Thread startFileWatcher(String filePath) {
+        Path path = Paths.get(filePath);
+        try {
+            WatchService watchService = FileSystems.getDefault().newWatchService();
+            path.getParent().register(watchService, StandardWatchEventKinds.ENTRY_MODIFY);
+
+            Thread fileWatcherThread = new Thread(() -> {
+                try {
+                    WatchKey key;
+                    while ((key = watchService.take()) != null) {
+                        for (WatchEvent<?> event : key.pollEvents()) {
+                            if (event.kind() == StandardWatchEventKinds.ENTRY_MODIFY) {
+                                File chat = new File("main/resources/chat");
+                                client.drawChat(chat);
+                            }
+                        }
+                        key.reset();
+                    }
+                } catch (InterruptedException e) {
+
+                } catch (RemoteException e) {
+                    throw new RuntimeException(e);
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            });
+            fileWatcherThread.setDaemon(true);
+            fileWatcherThread.start();
+            return fileWatcherThread;
+        } catch (IOException e) {
+            e.printStackTrace();
+            return null; //bo cambiare
+        }
+
+    }
     private static void getGameNotifier(String nickname){
 
     }

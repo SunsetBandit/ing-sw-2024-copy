@@ -18,7 +18,7 @@ import java.util.Scanner;
 import java.util.concurrent.TimeUnit;
 
 //FUNCTIONING CLASS CLIENT MAIN RMI non toccare NON Toccare
-public class ClientMainRMI2_2 {
+public class ClientMainRMI {
 
     private static CommandLineInterface cli = new CommandLineInterface();
     private static String nickname;  // identificatore univoco del giocatore
@@ -28,7 +28,7 @@ public class ClientMainRMI2_2 {
     private static SkeletonInterface client ;
     private static GameManagerControllerInterface server;
 
-    public ClientMainRMI2_2() throws RemoteException {
+    public ClientMainRMI() throws RemoteException {
     }
 
     public static void main(String[] argv) {
@@ -342,7 +342,7 @@ public class ClientMainRMI2_2 {
 
             while (server.getGameManager().findPlayerByNickname(nickname).getGameState()!= Player.GameState.ENDED) {
                 try {
-                    System.out.println("insert a command (!help to see commands");
+                    System.out.println("insert a command (!help to see commands)");
                     String action = s.nextLine().trim();
 
                     switch (action) {
@@ -352,37 +352,7 @@ public class ClientMainRMI2_2 {
                         case "!playingarea":
                             client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
                             break;
-                        case "!chat":
-                            try {
 
-                                Thread filewatcher = startFileWatcher("main/resources/chat");
-                                chat:
-                                while (true){
-                                    client.refreshChat();
-                                    File chat = new File("main/resources/chat");
-                                    //client.drawChat(chat);
-                                    String input = s.nextLine().trim();
-
-
-
-                                    switch (input){
-                                        case "!back":
-                                            filewatcher.interrupt();
-                                            client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
-                                            break chat;
-
-                                        default:
-                                            gameController.messageToChat(input, nickname);
-                                    }
-                                }
-
-
-                            } catch (Exception e) {
-                                e.printStackTrace();
-                            }
-
-//
-                            break;
 
                         case "!placecard":
                             client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
@@ -570,6 +540,37 @@ public class ClientMainRMI2_2 {
                                     default: System.out.println("Invalid command.");
                                 }
                             }
+                            break;
+                        case "!chat":
+                            try {
+
+                                Thread filewatcher = startFileWatcher("main/resources/chat");
+                                chat:
+                                while (true){
+                                    client.refreshChat();
+                                    File chat = new File("main/resources/chat");
+                                    //client.drawChat(chat);
+                                    String input = s.nextLine().trim();
+
+
+
+                                    switch (input){
+                                        case "!back":
+                                            filewatcher.interrupt();
+                                            client.drawPlayingScreen(server.getGameManager().findPlayerByNickname(nickname), server.getGameManager().findGameById(id));
+                                            break chat;
+
+                                        default:
+                                            gameController.messageToChat(input, nickname);
+                                    }
+                                }
+
+
+                            } catch (Exception e) {
+                                e.printStackTrace();
+                            }
+
+//
                             break;
                         default: //todo: write in the chat
                             break;

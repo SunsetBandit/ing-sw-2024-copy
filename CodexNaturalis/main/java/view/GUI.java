@@ -75,15 +75,8 @@ public class GUI extends Application {
     Pane scoreBoardPane = new Pane();
 
 
-    static {
-        try {
-            registry = LocateRegistry.getRegistry(1099);
-            server = (GameManagerControllerInterface) registry.lookup("GameManager");
-            client = new Skeleton(server);
-        } catch (RemoteException | NotBoundException e) {
-            throw new RuntimeException(e);
-        }
-    }
+
+
 
     ArrayList<Game> games;
 
@@ -92,7 +85,17 @@ public class GUI extends Application {
 
     @Override
     public void start(Stage primaryStage) throws NoGamesException, InterruptedException, IOException, DeckIsFinishedException, PlayerUndefinedException, NotPlaceableException {
-
+            Parameters params = getParameters();
+            List<String> args = params.getRaw();
+            String serverIp = args.get(2);
+            int port = Integer.parseInt(args.get(3));
+            try {
+                registry = LocateRegistry.getRegistry(serverIp, port);
+                server = (GameManagerControllerInterface) registry.lookup("GameManager");
+                client = new Skeleton(server);
+            } catch (RemoteException | NotBoundException e) {
+                throw new RuntimeException(e);
+            }
 
         primaryStage.setFullScreen(true);
         primaryStage.setTitle("Login");

@@ -329,6 +329,19 @@ public  class TCPhandler extends Thread {
                             out.writeObject("ok");
                             break;
 
+                        case "messageToChat":
+                            server.getGameManager().findGameControllerByGameId((int) in.readObject()).
+                            messageToChat((String) in.readObject(), (String) in.readObject());
+                            out.writeObject("ok");
+                            break;
+                        case "refreshChat":
+                            server.getGameManager().findGameControllerByGameId((int) in.readObject()).
+                                    refreshchatTCP(server.getGameManager().findPlayerByNickname((String) in.readObject()));
+
+                            out.writeObject("ok");
+                            break;
+
+
                         default:
                            // System.out.println("non valido il comando porcavacca: "+ clientMessage);
 

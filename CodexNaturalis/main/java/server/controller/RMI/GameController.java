@@ -96,14 +96,22 @@ public class GameController extends UnicastRemoteObject implements Serializable,
                 try (BufferedWriter writer = new BufferedWriter(new FileWriter(CHAT_FILE, true))) {
                     writer.write("["+ nickname+"]: "+ message);
                     writer.newLine();
-                    p.getClient().refreshChat();
+                    if(p.getClient()!=null) {
+                        p.getClient().refreshChat();
+                    } else {
+                        refreshchatTCP(p);
+                    }
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
                 try (BufferedWriter writer = new BufferedWriter(new FileWriter(chatown, true))) {
                     writer.write("["+ nickname+"]: "+ message);
                     writer.newLine();
-                    p.getClient().refreshChat();
+                    if(p.getClient()!=null) {
+                        p.getClient().refreshChat();
+                    } else {
+                        refreshchatTCP(p);
+                    }
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
@@ -115,13 +123,32 @@ public class GameController extends UnicastRemoteObject implements Serializable,
             String CHAT_FILE ="main/resources/chats/" + game.getId() + "/" +p.getNickname();
 
             try (BufferedWriter writer = new BufferedWriter(new FileWriter(CHAT_FILE, true))) {
-                writer.write("["+ nickname+"]: "+ message);
-                writer.newLine();
-                p.getClient().refreshChat();
+                if (message.equals("")){
+                    writer.write("");
+                } else {
+                    writer.write("[" + nickname + "]: " + message);
+                    writer.newLine();
+                }
+                if(p.getClient()!=null) {
+                    p.getClient().refreshChat();
+                } else {
+                    refreshchatTCP(p);
+                }
             } catch (IOException e) {
                 e.printStackTrace();
             }
         }
+
+    }
+
+    public void refreshchatTCP(Player p)throws RemoteException{
+        try {
+            p.getOut().writeObject("refreshChat");
+            p.getOut().writeObject(getFile(p.getNickname()));
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
 
     }
 

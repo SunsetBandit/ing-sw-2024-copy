@@ -16,20 +16,30 @@ import java.rmi.registry.Registry;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class DemoFinalServerMain {
+public class ServerMain {
     private static volatile boolean running = true;
 
     public static void main(String[] args) {
+
+
+
+        String serverIp = args[1];
+        int portRMI = Integer.parseInt(args[2]);
+        int portTCP = Integer.parseInt(args[3]);
+
         String workingDirectory = System.getProperty("user.dir");
         System.out.println("Working Directory: " + workingDirectory);
 
+        System.setProperty("java.rmi.server.hostname", serverIp);
         // Initialize RMI
         GameManagerControllerInterface server;
         try {
             server = new GameManagerController();
-            Registry registry = LocateRegistry.createRegistry(1099);
+            Registry registry = LocateRegistry.createRegistry(portRMI);
             registry.rebind("GameManager", server);
             Naming.rebind("GameManager", server);
+
+            System.out.println("Server RMI Object is ready at " + serverIp + ":" + portRMI);
             System.out.println("Server RMI Object is ready!");
         } catch (RemoteException | MalformedURLException e) {
             throw new RuntimeException("Failed to create GameManagerControllerRMI", e);
@@ -39,8 +49,8 @@ public class DemoFinalServerMain {
 
         // Heartbeat communication server
         new Thread(() -> {
-            try (ServerSocket heartbeatListener = new ServerSocket(5091);
-                 ServerSocket heartbeatListener2 = new ServerSocket(5092)) {
+            try (ServerSocket heartbeatListener = new ServerSocket(portTCP+1);
+                 ServerSocket heartbeatListener2 = new ServerSocket(portTCP+2)) {
                 System.out.println("Server TCP for Heartbeat 1 e 2 is ready!");
 
                 while (running) {
@@ -61,7 +71,7 @@ public class DemoFinalServerMain {
 
         // Data communication server
         new Thread(() -> {
-            try (ServerSocket dataListener = new ServerSocket(5090)) {
+            try (ServerSocket dataListener = new ServerSocket(portTCP)) {
                 System.out.println("Server TCP for Data Communication is ready!");
 
                 while (running) {
