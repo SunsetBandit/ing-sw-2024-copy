@@ -182,7 +182,7 @@ public class GameNotifier implements Serializable {
                 }
                 for(Player p:players){
                     if(p!= player){
-                        ObjectOutputStream out2 = player.getOut();
+                        ObjectOutputStream out2 = p.getOut();
                         out2.writeObject("send");
                         out2.writeObject("\nIT'S " + player.getNickname() + "'s TURN");
                     }
