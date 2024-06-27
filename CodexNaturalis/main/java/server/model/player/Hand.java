@@ -6,18 +6,36 @@ import main.java.server.model.player.playarea.PlayableCard;
 import java.io.Serializable;
 import java.util.*;
 
-public class Hand<T> implements Serializable {
+/**
+ * The public class Hand represents the hand of a player and the card inside it
+ * */
 
+public class Hand<T> implements Serializable {
+    /**
+     * List of the cards in the hand
+     * */
     private ArrayList<T> cards;
+    /**
+     * Max number of cards
+     * */
     private final Integer maximumNumOfCards;
 
-    /** The hand of the player.*/
+    /**
+     * The hand of the player.
+     * Constructor:
+     * @param maximumNumOfCards Max number of cards
+     * */
+
     public Hand(Integer maximumNumOfCards) {
         this.maximumNumOfCards = maximumNumOfCards;
         cards = new ArrayList<>();
     }
 
-    /** Adds a card to the hand.*/
+    /**
+     * Adds a card to the hand.
+     * @param card the card to add
+     * @return true if the action went good, false if not
+     * */
     public boolean putCard(T card) {
         if (cards.toArray().length < maximumNumOfCards) {
             cards.add(card);
