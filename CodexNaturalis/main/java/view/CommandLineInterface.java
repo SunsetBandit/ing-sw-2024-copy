@@ -30,6 +30,8 @@ import static main.java.server.model.card.Objective.Type.*;
 /** This class is the backbone of the command line clients.
  * It contains every method for printing the screen to the terminal.*/
 public class CommandLineInterface implements DrawInterface, Serializable {
+
+    /** Escape codes used to colour the text*/
     public static final String RED = "\u001B[31m";
     public static final String GREEN = "\u001B[32m";
     public static final String YELLOW = "\u001B[33m";
@@ -251,7 +253,7 @@ public class CommandLineInterface implements DrawInterface, Serializable {
 
 
     /** Draws the login screen.
-     * @param commands used to select the right command box*/
+     * @param commands used to print the right command box*/
     @Override
     public void drawStartScreen(int commands) {
         drawLogo();
@@ -274,7 +276,8 @@ public class CommandLineInterface implements DrawInterface, Serializable {
     }
 
     /** Draws the lobby.
-     * @param gameManager used to print the data*/
+     * @param gameManager used to get the data to print
+     * @param commands used to print the right command box*/
     @Override
     public void drawLobby(GameManager gameManager, int commands) {
         commands=2;
@@ -284,6 +287,8 @@ public class CommandLineInterface implements DrawInterface, Serializable {
 
     }
 
+    /** Draws the game list. If there are no games it prints the empty ASCII art.
+     *  @param gameManager used to get the data to print*/
     @Override
     public void drawGameList(GameManager gameManager) {
         try{
@@ -352,6 +357,10 @@ public class CommandLineInterface implements DrawInterface, Serializable {
         }
     }
 
+    /** Draws a single game on the game list.
+     * @param game the game to draw
+     * @param gameManager used to get the data to print
+     * @param index the game id to print*/
     @Override
     public void drawGame(Game game, GameManager gameManager, int index) {
         int spacing=33-game.getHost().getNickname().length()-22;
@@ -368,6 +377,9 @@ public class CommandLineInterface implements DrawInterface, Serializable {
         System.out.println("    |.");
     }
 
+    /** Draws the number of players that selected the specified game.
+     * @param game the specified game
+     * @param gameManager used to get the data to print*/
     @Override
     public void drawPlayers(Game game, GameManager gameManager) {
         int numberOfPlayers = 0;
@@ -385,6 +397,8 @@ public class CommandLineInterface implements DrawInterface, Serializable {
 
     }
 
+    /** Draws the chat.
+     * @param file the chat file to display*/
     @Override
     public void drawChat(File file) throws IOException {
         for(int i=0;i<=175;i++){System.out.print("=");}
@@ -426,6 +440,8 @@ public class CommandLineInterface implements DrawInterface, Serializable {
         System.out.print("\n");
 
     }
+    /** Draws a single line of the chat.
+     * @param text the text to print*/
     @Override
     public void drawText(String text) {
         int spacing = 57-text.length();
@@ -434,6 +450,10 @@ public class CommandLineInterface implements DrawInterface, Serializable {
         System.out.print("|.\n");
     }
 
+    /** Draws the main game screen composed of:
+     * the grid of cards, the item counter, the hand and the scoreboard.
+     * @param player the player
+     * @param game the game in which the player is in*/
     @Override
     public void drawPlayingScreen(Player player, Game game) {
         drawGrid(player.getPlayerArea().getGridOfCards());
@@ -442,6 +462,8 @@ public class CommandLineInterface implements DrawInterface, Serializable {
         drawScoreboard(game);
     }
 
+    /** Draws the scoreboard. It shows a coloured dot corresponding to each player in the game.
+     * @param game used to get the scores of each player*/
     @Override
     public void drawScoreboard(Game game) {
         for(int i=0;i<=175;i++){System.out.print("=");}
@@ -478,6 +500,9 @@ public class CommandLineInterface implements DrawInterface, Serializable {
         System.out.print("\n");
     }
 
+    /** Draws the common area.
+     * @param game used to get the common area
+     * @param player used to draw their hand*/
     @Override
     public void drawCommonArea(Game game, Player player) {
         PlacementCard placementCard= new PlacementCard(0,0);
@@ -522,6 +547,8 @@ public class CommandLineInterface implements DrawInterface, Serializable {
         drawScoreboard(game);
     }
 
+    /** Draws a single card, deprecated.
+     * @param card the card to draw*/
     @Override
     public void drawCard(PlayableCard card) {
         ArrayList<String> string = new ArrayList<>();
@@ -589,11 +616,14 @@ public class CommandLineInterface implements DrawInterface, Serializable {
         }
     }
 
+    /** In the interface, never implemented.*/
     @Override
     public void drawDeck(Deck deck) {
 
     }
 
+    /** Draws the common objective.
+     * @param objectiveCards the objective cards to display*/
     @Override
     public void drawObjective(ArrayList<Object> objectiveCards) {
         PlacementCard placementCard= new PlacementCard(0,0);
@@ -609,6 +639,9 @@ public class CommandLineInterface implements DrawInterface, Serializable {
         }
     }
 
+    /** Draws the item counter. Since the corners of the cards aren't overlapping,
+     *  this is crucial to know the number of items in the playing grid.
+     *  @param player used to get the item counter*/
     @Override
     public void drawItemCounter(Player player) {
         System.out.print(" \uD83C\uDF44"+"x");
@@ -628,6 +661,9 @@ public class CommandLineInterface implements DrawInterface, Serializable {
         System.out.print("\n");
     }
 
+    /** Draws the player hand. The cards are drawn on the front and back.
+     *  The secret objective is also shown.
+     * @param player used to get te hand*/
     @Override
     public void drawHand(Player player) {
         PlacementCard placementCard= new PlacementCard(0,0);
@@ -676,6 +712,8 @@ public class CommandLineInterface implements DrawInterface, Serializable {
 
     }
 
+    /** Draws the two objectives at the start of the game.
+     * @param player used to get the objectives*/
     public void drawObjectiveHand(Player player) {
         PlacementCard placementCard= new PlacementCard(0,0);
         ArrayList<Object> handFrontBack = new ArrayList<>();
@@ -707,6 +745,15 @@ public class CommandLineInterface implements DrawInterface, Serializable {
 
     }
 
+    /** Draws a single line of the card grid. This method is used to print horizontally the cards.
+     * The line is read five times to create one of each layer that composes the graphics of a card.
+     * The card info is sent to a method that saves the corresponding graphics.
+     * If the space is empty, nothing is drawn. If the space is empty but playable,
+     * the coordinates of the space are drawn.
+     * @param minX the position of the leftmost card in the grid
+     * @param length the length of the line, including the empty spaces
+     * @param currY the vertical position of the line in the grid
+     * @param grid the grid of cards*/
     @Override
     public void drawGridLine (int minX, int length, int currY, PlayableGrid grid) {
             ArrayList<Object> row = new ArrayList<>();
@@ -738,6 +785,9 @@ public class CommandLineInterface implements DrawInterface, Serializable {
 
     }
 
+    /** Draws the entire player grid. Firstly we calculate the current dimensions of the grid.
+     * Then, each line is saved and printed.
+     * @param grid the grid of cards to print*/
     @Override
     public void drawGrid(PlayableGrid grid) {
         int maxX=0, maxY=0, minX=grid.getWidth(),minY= grid.getHeight();
@@ -773,6 +823,14 @@ public class CommandLineInterface implements DrawInterface, Serializable {
         }
     }
 
+    /** This method is responsible for saving a single layer of the card. Each card has five layers.
+     * @param artList each line is saved here. It's an array list of maps.
+     *                Each map contains the graphics of a single layer, mapped to its corresponding number (1 to 5).
+     *                The array represents an entire row of cards
+     * @param card the card to process
+     * @param x unused, the X position of the card is calculated another way
+     * @param y the Y position of the card in the grid, used to print the coordinates if on an empty placeable space
+     * @param starterPlacement the position of the starter card, used to calculate the X coordinate of an empty space*/
     private void saveLine(ArrayList<Map<Integer, String>> artList, Object card, int x, int y, PlacementCard starterPlacement) {
         Map<Integer, String> artMap = new HashMap<>();
         ArrayList<String> string = new ArrayList<>();
@@ -1098,7 +1156,8 @@ public class CommandLineInterface implements DrawInterface, Serializable {
 
 
 
-
+    /** Draws the final screen: a podium ASCII art and the scoreboard.
+     * @param game used to get the data to print*/
     @Override
     public void drawFinalScreen(Game game) {
         drawLogo();
@@ -1106,13 +1165,20 @@ public class CommandLineInterface implements DrawInterface, Serializable {
         drawScoreboard(game);
     }
 
+    /** Class used at the end of the game to sort the player list based on the score.*/
     private class PlayerComparator implements Comparator<Player>{
+
+        /** Compares two players based on their score.
+         * @param p1 the first player
+         * @param p2 the second player*/
         @Override
         public int compare(Player p1, Player p2) {
             return p2.getScore().compareTo(p1.getScore());
         }
     }
 
+    /** Draws the podium ASCII art, with the player names in their final position.
+     * @param players the list of players in the game */
     @Override
     public void drawFinalRanking(ArrayList<Player> players) {
         Collections.sort(players, new PlayerComparator());
@@ -1139,11 +1205,13 @@ public class CommandLineInterface implements DrawInterface, Serializable {
                 "                                        │           │           │            │           │|           │           │     "+nickPodium.get(3));
     }
 
+    /** Prints 50 new lines to create space between screens.*/
     @Override
     public void clear(){
         for(int i=0;i<50;i++){System.out.println("\n");}
     }
 
+    /** Used for testing.*/
     public static void main(String[] args) throws InterruptedException, AlreadyJoinedException, GoldCostException, DeckIsFinishedException {
         int commands;
         GameManager gameManager = new GameManager();

@@ -56,7 +56,12 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
+
+/** This graphical user interface is made in JavaFX.*/
 public class GUI extends Application {
+
+
+    /** Globals used to make some processes easier.*/
     public GameManager gameManager;
     ObservableList<String> gameNames = FXCollections.observableArrayList();
     static Registry registry;
@@ -83,6 +88,8 @@ public class GUI extends Application {
     public GUI() throws RemoteException, NotBoundException {
     }
 
+    /** The GUI starts here where we set up the connection.
+     * @param primaryStage the main stage to show*/
     @Override
     public void start(Stage primaryStage) throws NoGamesException, InterruptedException, IOException, DeckIsFinishedException, PlayerUndefinedException, NotPlaceableException {
             Parameters params = getParameters();
@@ -101,12 +108,13 @@ public class GUI extends Application {
         primaryStage.setTitle("Login");
         LoginWindow loginWindow = new LoginWindow(primaryStage);
         loginWindow.setFullScreen(true);
+        loginWindow.setAlwaysOnTop(true);
         loginWindow.show();
 
 
     }
 
-
+    /** Unused, originally used to get the host name of a game*/
     public static String getSubstringBeforeApostrophe(String input) {
         int index = input.indexOf('\'');
         if (index != -1) {
@@ -115,10 +123,18 @@ public class GUI extends Application {
         return input;
     }
 
-
+    /** The lobby. This screen contains the list of all available games and the player can create, exit or start one.*/
     public class Lobby extends Stage {
         String nickname;
 
+        /**
+         * Constructs a Lobby instance.
+         *
+         * @param stage the stage to show
+         * @param nickname the nickname of the client
+         * @throws RemoteException if a remote exception occurs
+         * @throws InterruptedException if the thread is interrupted
+         */
         public Lobby(Stage stage, String nickname) throws RemoteException, InterruptedException {
             AtomicInteger id = new AtomicInteger();
             id.set(-1);
@@ -368,6 +384,9 @@ public class GUI extends Application {
             gameListUpdater();
         }
 
+        /**
+         * Updates the game list view periodically.
+         */
         private void gameListUpdater() {
             Thread thread = new Thread(() -> {
                 while (true) {
@@ -396,17 +415,33 @@ public class GUI extends Application {
             thread.start();
         }
 
+        /**
+         * Extracts the substring before the first apostrophe in a string. Used to get the host of a game.
+         *
+         * @param str the input string
+         * @return the substring before the first apostrophe
+         */
         private String getSubstringBeforeApostrophe(String str) {
             int index = str.indexOf("'");
             return (index == -1) ? str : str.substring(0, index);
         }
     }
 
-
+    /**
+     * Class to create a color picker dialog. It updates dynamically.
+     */
     public class ColorChooserWindow extends Stage {
         String nickname;
         int id;
 
+        /**
+         * Constructs a ColorChooserWindow instance.
+         *
+         * @param owner the owner stage
+         * @param nickname the nickname of the client
+         * @param id the game ID
+         * @throws RemoteException if a remote exception occurs
+         */
         public ColorChooserWindow(Stage owner, String nickname, int id) throws RemoteException {
             // Set the owner stage to make it a modal dialog
             initOwner(owner);
@@ -454,6 +489,13 @@ public class GUI extends Application {
             setStagePosition(owner, root);
         }
 
+        /**
+         * Used to center the color chooser window.
+         *
+         * @param owner the owner stage
+         * @param root the root HBox
+         */
+
         private void setStagePosition(Stage owner, HBox root) {
             // Get the bounds of the primary screen
             Screen screen = Screen.getPrimary();
@@ -473,6 +515,15 @@ public class GUI extends Application {
             });
         }
 
+        /**
+         * Creates a color button.
+         *
+         * @param color the color for the button
+         * @param nickname the nickname of the client
+         * @param stage the stage to show
+         * @param id the game ID
+         * @return the created color button
+         */
         private Button createColorButton(Color color, String nickname, Stage stage, int id) {
             Button button = new Button();
             final main.java.server.model.game.Color[] playerColor = new main.java.server.model.game.Color[1];
@@ -514,6 +565,13 @@ public class GUI extends Application {
             return button;
         }
 
+        /**
+         * Converts a Color object to an RGB code string.
+         * Used to find which color the player pressed.
+         *
+         * @param color the color to convert
+         * @return the RGB code string
+         */
         // Helper method to convert Color object to RGB code
         private String toRGBCode(Color color) {
             return String.format("#%02X%02X%02X",
@@ -746,12 +804,27 @@ public class GUI extends Application {
             checkEndGame.start();
         }
 
+        /**
+         * Reads new messages from a specified file and displays the last message in a popup window.
+         *
+         * @param path  The path to the file containing messages.
+         * @param stage The stage on which to display the popup window.
+         * @throws IOException If an I/O error occurs reading from the file.
+         */
         private void readNewMessages(Path path, Stage stage) throws IOException {
             List<String> lines = Files.readAllLines(path);
             String lastMessage = lines.getLast();
             systemPopup(stage, lastMessage);
         }
 
+
+        /**
+         * Starts a file watcher on a specified file path to monitor for modifications.
+         * When a modification is detected, it reads new messages and displays them in a popup window.
+         *
+         * @param filePath The path of the file to watch.
+         * @param stage    The stage on which to display the popup window.
+         */
         private void startSystemFileWatcher(String filePath, Stage stage) {
             Path path = Paths.get(filePath);
             try {
@@ -781,10 +854,13 @@ public class GUI extends Application {
             }
         }
 
+        /**
+         * Displays a system popup message.
+         *
+         * @param ownerStage The owner stage of the popup.
+         * @param message The message to be displayed in the popup.
+         */
         private void systemPopup(Stage ownerStage, String message) {
-            Rectangle2D screenBounds = Screen.getPrimary().getVisualBounds();
-            double popupWidth = screenBounds.getWidth() * 0.3;
-            // Create a Label to display the message
             Label messageLabel = new Label(message);
             messageLabel.setStyle(
                     "-fx-background-color: white; " +
@@ -795,31 +871,45 @@ public class GUI extends Application {
                             "-fx-border-radius: 10px;" +
                             "-fx-font-size: 20px;"
             );
+
             StackPane pane = new StackPane(messageLabel);
             pane.setStyle("-fx-background-color: transparent;");
-            pane.setMinWidth(popupWidth);
-            pane.setMaxWidth(popupWidth);
-            // Create a Popup to display the Label
-            Popup popup = new Popup();
-            popup.getContent().add(pane);
-            popup.setAutoHide(true);
 
-            popup.show(ownerStage);
-            popup.setX(ownerStage.getX() + (ownerStage.getWidth() - messageLabel.getWidth()) / 2);
-            popup.setY(ownerStage.getY() + (ownerStage.getHeight() - messageLabel.getHeight()) / 2);
+            Stage popupStage = new Stage();
+            popupStage.initOwner(ownerStage);
+            popupStage.initModality(Modality.NONE);
+            popupStage.initStyle(javafx.stage.StageStyle.TRANSPARENT);
+            popupStage.setAlwaysOnTop(true);
 
-            // Create a FadeTransition to fade out the popup after 3 seconds
-            FadeTransition fadeOut = new FadeTransition(Duration.seconds(1), messageLabel);
+            Scene scene = new Scene(pane, Color.TRANSPARENT);
+            popupStage.setScene(scene);
+
+            popupStage.show();
+
+            Platform.runLater(() -> {
+                double x = ownerStage.getX() + (ownerStage.getWidth() - pane.getWidth()) / 2;
+                double y = ownerStage.getY() + (ownerStage.getHeight() - pane.getHeight()) / 2;
+                popupStage.setX(x);
+                popupStage.setY(y);
+            });
+
+            FadeTransition fadeOut = new FadeTransition(Duration.seconds(1), pane);
             fadeOut.setFromValue(1.0);
             fadeOut.setToValue(0.0);
-            fadeOut.setOnFinished(event -> popup.hide());
+            fadeOut.setOnFinished(event -> popupStage.close());
 
-            // Create a Timeline to delay the fade out transition
             Timeline delay = new Timeline(new KeyFrame(Duration.seconds(2), e -> fadeOut.play()));
             delay.play();
         }
 
-
+        /**
+         * Sets up player tabs in a TabPane based on the given nickname.
+         * Each tab shows the grid of cards of the other players.
+         *
+         * @param tabPane The TabPane where player tabs will be added.
+         * @param nickname The nickname of the player for whom tabs are set up.
+         * @throws RemoteException If a remote communication error occurs during tab setup.
+         */
         private void setupPlayerTabs(TabPane tabPane, String nickname) throws RemoteException {
             for (Player player : server.getGameManager().findGameById(server.getGameIdFromNickname(nickname)).getPlayers()) {
                 if (player.getNickname() != nickname) {
@@ -854,6 +944,14 @@ public class GUI extends Application {
             }
         }
 
+
+        /**
+         * Updates the position of the tokens of each player on the scoreboard.
+         * Each position is saved in a matrix, then a random translation is applied to show every token and add variety.
+         *
+         * @param nickname The nickname of the player whose token's position is being updated.
+         * @throws RemoteException If a remote communication error occurs during token position update.
+         */
         private void updateTokenPosition(String nickname) throws RemoteException {
             double[][] coords = {{0.265, 0.925}, {0.5, 0.925}, {0.72, 0.925},
                     {0.835, 0.825}, {0.62, 0.825}, {0.38, 0.825}, {0.15, 0.825},
@@ -905,6 +1003,14 @@ public class GUI extends Application {
             }
         }
 
+        /**
+         * Draws the grid of cards in a GridPane based on the player's nickname.
+         * When the grid updates a new grid is shown.
+         *
+         * @param grid The GridPane where cards are displayed.
+         * @param nickname The nickname of the player whose grid of cards is being drawn.
+         * @throws RemoteException If a remote communication error occurs during grid drawing.
+         */
         private void drawOthersGrid(GridPane grid, String nickname) throws RemoteException {
             grid.getChildren().clear();
             scrollGrid.setVvalue(1);
@@ -958,7 +1064,17 @@ public class GUI extends Application {
             }
         }
 
-
+        /**
+         * Draws the grid of cards on the provided GridPane based on the player's playable area.
+         * Each cell in the grid corresponds to a card from the playable grid.
+         * Allows dragging and dropping cards onto the grid for placement.
+         *
+         * @param grid       The GridPane where the cards are to be drawn.
+         * @param playerHand The HBox representing the player's hand of cards.
+         * @param nickname   The nickname of the player whose grid is being drawn.
+         * @param stage      The main stage of the application for system pop-ups.
+         * @throws RemoteException If a remote communication error occurs.
+         */
         private void drawGridPane(GridPane grid, HBox playerHand, String nickname, Stage stage) throws RemoteException {
             grid.getChildren().clear();
             scrollGrid.setVvalue(1);
@@ -1081,6 +1197,15 @@ public class GUI extends Application {
             }
         }
 
+        /**
+         * Creates and returns a VBox containing a chat area, input field, and send button.
+         * Configures the chat UI elements such as styling, size, and interaction behavior.
+         * Initializes chat with existing messages and starts watching for new messages.
+         *
+         * @param chatArea The TextArea where chat messages are displayed.
+         * @param nickname The nickname of the player using the chat.
+         * @return A VBox containing the chat UI elements.
+         */
         public VBox createChat(TextArea chatArea, String nickname) {
             Rectangle2D screenBounds = Screen.getPrimary().getVisualBounds();
 
@@ -1125,7 +1250,14 @@ public class GUI extends Application {
             return chatBox;
         }
 
-
+        /**
+         * Adds a graphical representation of a dropped card to the specified Pane.
+         * The card is displayed centered within the Pane and its position adjusts
+         * dynamically with changes in the Pane's size.
+         *
+         * @param pane         The Pane where the card will be added.
+         * @param droppedCard  The PlayableCard object representing the dropped card.
+         */
         public void addCardToPane(Pane pane, PlayableCard droppedCard) {
             int cardId = droppedCard.getPlayingCard().getId();
             int[] numCardPlaced = new int[]{droppedCard.getOrderOfPlacing()};
@@ -1195,6 +1327,22 @@ public class GUI extends Application {
             pane.setViewOrder(-numCardPlaced[0]);
         }
 
+        /**
+         * Creates a StackPane containing the top card image of the specified deck type
+         * (gold or resource) for the given player. This method handles mouse hover,
+         * click events, and specific card drawing logic based on the deckType.
+         *
+         * @param deckType      Type of deck ("gold" or "resource").
+         * @param nickname      Player's nickname.
+         * @param gold          HBox container for gold cards.
+         * @param resource      HBox container for resource cards.
+         * @param playerHand    HBox container for player's hand.
+         * @param resourceLine  HBox container for the two common resource cards.
+         * @param goldLine      HBox container for the two common gold cards.
+         * @param stage         JavaFX Stage for UI operations.
+         * @return StackPane    StackPane containing the top card image of the specified deck.
+         * @throws RemoteException If a remote communication error occurs.
+         */
         public StackPane getDeckTop(String deckType, String nickname, HBox gold, HBox resource, HBox playerHand, HBox resourceLine, HBox goldLine, Stage stage) throws RemoteException {
             ImageView imageView;
 
@@ -1294,7 +1442,22 @@ public class GUI extends Application {
             //return finalImageView[0];
         }
 
-
+        /**
+         * Draws and manages the display of common cards (gold and resource) in their respective
+         * HBox containers. This method sets up event handlers for mouse interactions such as drawing
+         * cards when clicked.
+         *
+         * @param gold           HBox container for gold cards.
+         * @param resource       HBox container for resource cards.
+         * @param topGold        AtomicReference to hold the StackPane of the top gold card.
+         * @param topResource    AtomicReference to hold the StackPane of the top resource card.
+         * @param resourceLine  HBox container for the two common resource cards.
+         * @param goldLine      HBox container for the two common gold cards.
+         * @param nickname       Player's nickname.
+         * @param playerHand     HBox container for player's hand.
+         * @param stage          JavaFX Stage for UI operations.
+         * @throws RemoteException If a remote communication error occurs.
+         */
         public void drawCommonCards(HBox gold, HBox resource, AtomicReference<StackPane> topGold, AtomicReference<StackPane> topResource, HBox resourceLine, HBox goldLine, String nickname, HBox playerHand, Stage stage) throws RemoteException {
             ArrayList<GoldCard> commonGolds = server.getGameManager().findGameById(server.getGameIdFromNickname(nickname)).getCommonArea().getCommonGoldCardsAsList();
             ArrayList<ResourceCard> commonResources = server.getGameManager().findGameById(server.getGameIdFromNickname(nickname)).getCommonArea().getCommonResourceCardsAsList();
@@ -1389,7 +1552,16 @@ public class GUI extends Application {
             resource.getChildren().addAll(topResource.get(), resourceLine);
         }
 
-
+        /**
+         * Draws and manages the display of objective cards in the specified HBox container.
+         * This method sets up event handlers for mouse interactions such as choosing objective
+         * cards when clicked.
+         *
+         * @param objectiveHand  HBox container for objective cards.
+         * @param playerHand     HBox container for player's hand.
+         * @param nickname       Player's nickname.
+         * @throws RemoteException If a remote communication error occurs.
+         */
         public void drawObjectiveHand(HBox objectiveHand, HBox playerHand, String nickname) throws RemoteException {
             ArrayList<ObjectiveCard> hand = server.getGameManager().findPlayerByNickname(nickname).getObjectiveCards();
             for (ObjectiveCard oc : hand) {
@@ -1430,6 +1602,14 @@ public class GUI extends Application {
             }
         }
 
+        /**
+         * Draws and manages the display of player's hand cards in the specified HBox container.
+         * This method sets up event handlers for mouse interactions such as flipping and dragging cards.
+         *
+         * @param playerHand  HBox container for player's hand.
+         * @param nickname    Player's nickname.
+         * @throws RemoteException If a remote communication error occurs.
+         */
         public void drawHand(HBox playerHand, String nickname) throws RemoteException {
             playerHand.getChildren().clear();
             ArrayList<Object> hand = server.getGameManager().findPlayerByNickname(nickname).getObjectHand().getCardsAsList();
@@ -1514,6 +1694,8 @@ public class GUI extends Application {
             }
         }
 
+        /**
+         * This class represents each card as its data and a corresponding image.*/
         public class CardView extends StackPane {
             private PlayableCard playableCard;
             private ImageView imageView;
@@ -1523,7 +1705,7 @@ public class GUI extends Application {
                 this.imageView = imageView;
                 getChildren().add(imageView);
             }
-
+            /** Getters */
             public PlayableCard getAssociatedObject() {
                 return playableCard;
             }
@@ -1533,6 +1715,15 @@ public class GUI extends Application {
             }
         }
 
+        /**
+         * Sends a chat message from the input field to the game chat and updates the chat area
+         * immediately after sending the message.
+         *
+         * @param inputField  TextField containing the chat message.
+         * @param chatArea    TextArea where chat messages are displayed.
+         * @param nickname    Player's nickname.
+         * @throws RemoteException If a remote communication error occurs.
+         */
         private void sendMessage(TextField inputField, TextArea chatArea, String nickname) throws RemoteException {
             String message = inputField.getText().trim();
             if (!message.isEmpty()) {
@@ -1542,6 +1733,14 @@ public class GUI extends Application {
             }
         }
 
+        /**
+         * Loads chat messages from a file into the specified TextArea for the player's chat area.
+         * This method scrolls the chat area to the bottom after loading messages.
+         *
+         * @param filePath   Path to the file containing chat messages.
+         * @param chatArea   TextArea where chat messages are displayed.
+         * @param nickname   Player's nickname.
+         */
         private void loadMessages(String filePath, TextArea chatArea, String nickname) {
             try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
                 List<String> lines = reader.lines().collect(Collectors.toList());
@@ -1555,6 +1754,14 @@ public class GUI extends Application {
             }
         }
 
+        /**
+         * Starts a file watcher that monitors changes to the specified file and updates the chat area
+         * immediately after a modification is detected.
+         *
+         * @param filePath   Path to the file to monitor for changes.
+         * @param chatArea   TextArea where chat messages are displayed.
+         * @param nickname   Player's nickname.
+         */
         private void startFileWatcher(String filePath, TextArea chatArea, String nickname) {
             Path path = Paths.get(filePath);
             try {
@@ -1585,10 +1792,19 @@ public class GUI extends Application {
         }
     }
 
-
+    /**
+     * The login window.
+     */
     private class LoginWindow extends Stage {
 
+
+        /**
+         * Constructs a new LoginWindow instance.
+         *
+         * @param primaryStage The primary Stage of the application.
+         */
         public LoginWindow(Stage primaryStage) {
+
 
             Screen screen = Screen.getPrimary();
             Rectangle2D bounds = screen.getBounds();
@@ -1721,8 +1937,13 @@ public class GUI extends Application {
 
         }
 
-        private void systemPopup(Stage ownerStage, String message) {
-            // Create a Label to display the message
+        /**
+         * Displays a system popup with a message.
+         *
+         * @param ownerStage The Stage to center the popup on.
+         * @param message    The message to display in the popup.
+         */
+        public static void systemPopup(Stage ownerStage, String message) {
             Label messageLabel = new Label(message);
             messageLabel.setStyle(
                     "-fx-background-color: white; " +
@@ -1734,47 +1955,49 @@ public class GUI extends Application {
                             "-fx-font-size: 20px;"
             );
 
-            // Create a StackPane to hold the Label
             StackPane pane = new StackPane(messageLabel);
             pane.setStyle("-fx-background-color: transparent;");
 
-            // Create a Popup to display the Label
-            Popup popup = new Popup();
-            popup.getContent().add(pane);
-            popup.setAutoHide(true);
+            Stage popupStage = new Stage();
+            popupStage.initOwner(ownerStage);
+            popupStage.initModality(Modality.NONE);
+            popupStage.initStyle(javafx.stage.StageStyle.TRANSPARENT);
+            popupStage.setAlwaysOnTop(true);
 
-            // Show the popup
-            popup.show(ownerStage);
+            Scene scene = new Scene(pane, Color.TRANSPARENT);
+            popupStage.setScene(scene);
 
-            // Position the popup
-            double popupWidth = 300; // Fixed width for the popup
-            pane.setMinWidth(popupWidth);
-            pane.setMaxWidth(popupWidth);
+            popupStage.show();
 
-            // Use the layout bounds to get the proper size after it is laid out
             Platform.runLater(() -> {
                 double x = ownerStage.getX() + (ownerStage.getWidth() - pane.getWidth()) / 2;
                 double y = ownerStage.getY() + (ownerStage.getHeight() - pane.getHeight()) / 2;
-                popup.setX(x);
-                popup.setY(y);
+                popupStage.setX(x);
+                popupStage.setY(y);
             });
 
-            // Create a FadeTransition to fade out the popup after 3 seconds
             FadeTransition fadeOut = new FadeTransition(Duration.seconds(1), pane);
             fadeOut.setFromValue(1.0);
             fadeOut.setToValue(0.0);
-            fadeOut.setOnFinished(event -> popup.hide());
+            fadeOut.setOnFinished(event -> popupStage.close());
 
-            // Create a Timeline to delay the fade-out transition
             Timeline delay = new Timeline(new KeyFrame(Duration.seconds(2), e -> fadeOut.play()));
             delay.play();
         }
-
     }
-
+    /**
+     * Represents a screen displaying game results with medals and player nicknames.
+     */
     public class ResultsScreen extends Stage {
         private static final double ASPECT_RATIO = 9.0 / 16.0;
 
+        /**
+         * Constructs a ResultsScreen instance to display game results.
+         *
+         * @param stage    The primary Stage to display the results screen on.
+         * @param nickname The nickname of the player whose results are displayed.
+         * @throws RemoteException If there's an issue with remote communication.
+         */
         public ResultsScreen(Stage stage, String nickname) throws RemoteException {
             Screen screen = Screen.getPrimary();
             // Half of the screen width for the medals
@@ -1826,6 +2049,9 @@ public class GUI extends Application {
             stage.show();
         }
 
+        /**
+         * Comparator for sorting Player objects based on their scores in descending order.
+         */
         private class PlayerComparator implements Comparator<Player> {
             @Override
             public int compare(Player p1, Player p2) {
@@ -1833,6 +2059,15 @@ public class GUI extends Application {
             }
         }
 
+        /**
+         * Creates a StackPane containing a medal image and player's name label.
+         *
+         * @param imageName  The filename of the medal image.
+         * @param playerName The nickname of the player.
+         * @param width      The width of the medal pane.
+         * @param height     The height of the medal pane.
+         * @return StackPane containing the medal image and player's name.
+         */
         private StackPane createMedalPane(String imageName, String playerName, double width, double height) {
             ImageView medalImage = new ImageView(new Image(imageName));
             medalImage.setFitWidth(width);
@@ -1859,6 +2094,7 @@ public class GUI extends Application {
 
 
     }
+
 }
 
 

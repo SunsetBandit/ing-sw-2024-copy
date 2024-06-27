@@ -11,6 +11,7 @@ module PSP43 {
     requires org.testng;
     requires com.google.gson;
     requires jdk.xml.dom;
+    requires org.slf4j;
 
 
     exports main.java.view;
