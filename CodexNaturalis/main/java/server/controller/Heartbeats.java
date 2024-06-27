@@ -20,11 +20,29 @@ import java.util.concurrent.*;
  */
 
 public class Heartbeats implements Serializable {
+    /**
+     * The game manager associated
+     * */
     private final GameManager gameManager;
+    /**
+     * A map that associate unity of time to the client
+     * */
     private final Map<String, Long> lastHeartbeatMap = new ConcurrentHashMap<>();
+    /**
+     * threads
+     * */
     private transient final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
-    private final long heartbeatInterval; // Intervallo di heartbeat in millisecondi
-    private final long timeout; // Timeout per considerare un client disconnesso
+    /**
+     * Interval of heartbeat in milliseconds
+     * */
+    private final long heartbeatInterval;
+    /**
+     * Timeout to consider a disconnected client
+     * */
+    private final long timeout;
+    /**
+     * A map that associate a task to a client
+     * */
     private transient final Map<String, ScheduledFuture<?>> heartbeatTasks = new ConcurrentHashMap<>();
 
     /**

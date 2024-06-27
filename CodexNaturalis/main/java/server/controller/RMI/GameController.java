@@ -18,10 +18,14 @@ import java.rmi.server.UnicastRemoteObject;
 import java.util.Objects;
 
 /** The class GameController ensures the communication through client controller and server model, it contains the possible
- * actions that a player may take during a game*/
+ * actions that a player may take during a game
+ * */
+
 public class GameController extends UnicastRemoteObject implements Serializable, GameControllerInterface {
 
-    /** Each GameController affects a specific game, saved here*/
+    /**
+     * Each GameController affects a specific game, saved here
+     * */
     private Game game;
 
     /**

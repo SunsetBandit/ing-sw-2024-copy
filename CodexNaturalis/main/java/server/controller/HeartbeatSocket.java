@@ -9,8 +9,17 @@ import java.net.Socket;
  * It runs in a separate thread to continuously listen for heartbeat messages from the client.
  */
 public class HeartbeatSocket implements Runnable {
+    /**
+     * The first heartbeat socket
+     * */
     private Socket heartbeatSocket;
+    /**
+     * The second heartbeat socket
+     * */
     private Socket heartbeatSocket2;
+    /**
+     * The server associated
+     * */
     private GameManagerControllerInterface server;
 
     /**

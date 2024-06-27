@@ -16,7 +16,7 @@ public class PlayerArea implements Serializable {
     /**
      * Grid where we are going to place all the cards
      * */
-    private PlayableGrid gridOfCards;
+    private  PlayableGrid gridOfCards;
     /**
      * A verifier that will verify if the card are placeable on the grid or not with his methods
      * */
@@ -88,6 +88,9 @@ public class PlayerArea implements Serializable {
     public PlayableGrid getGridOfCards() {
         return gridOfCards;
     }
+    public void setGridOfCards(PlayableGrid pg) {
+        this.gridOfCards=pg;
+    }
 
     /**
      * Updates the score, given an objective card.
@@ -99,8 +102,5 @@ public class PlayerArea implements Serializable {
         return gridOfCards.collectPointsOfAObjectiveCard(card);
     }
 
-    public void setGridOfCards(PlayableGrid pg) {
-        this.gridOfCards = pg;
-    }
 }
 
