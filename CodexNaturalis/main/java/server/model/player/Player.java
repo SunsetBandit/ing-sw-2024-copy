@@ -17,57 +17,90 @@ import java.util.Iterator;
 
 public class Player implements Serializable {
     @Serial
+    /**
+     * Identifies the class serializable
+     * */
     private static final long serialVersionUID = 1L;
-   int maxWidthOfThePlayerArea = 100;
+    /**
+     * Max width of the player Area
+     * */
+    int maxWidthOfThePlayerArea = 100;
+    /**
+     * Max height of the player area
+     * */
     int maxHeightOfThePlayerArea = 100;
-   int maxNumOfPlayableCards = 50;
+    /**
+     * Max number of playable cards
+     * */
+    int maxNumOfPlayableCards = 50;
+    /**
+     * Max number of objectives
+     * */
     int maxNumOfObjectives = 50;
-  private  transient Socket heartbeatSocket; //transient?
-  private  transient Socket heartbeatSocket2;
-  private  transient ObjectOutputStream out ;
-  private  transient ObjectInputStream in;
-
-
+    /**
+     * First heart beat for the socket
+     * */
+    private  transient Socket heartbeatSocket; //transient?
+    /**
+     * Second heart beat for the socket
+     * */
+    private  transient Socket heartbeatSocket2;
+    /**
+     * Object output stream to communicate for socket
+     * */
+    private  transient ObjectOutputStream out ;
+    /**
+     * Object input stream to communicate for socket
+     * */
+    private  transient ObjectInputStream in;
+    /**
+     * Boolean check to see if the player is crashed
+     * */
     boolean crashed = false;
+    /**
+     * Initializing the state of the player as lobby
+     * */
     GameState gameState = GameState.LOBBY;
-
+    /**
+     * Number of placed cards
+     * */
     private int placedcards=0;
-
-
+    /**
+     * Client associated to the player
+     * */
     private SkeletonInterface client = null;
-
     /**
      * Identifies the player in the game.
      */
     private String nickname;
-
     /**
      * Color associates to a player in the score track.
      */
     private Color color;
-
     /**
      * Own area of the player to locate cards.
      */
     private PlayerArea playerArea;
-
     /**
      * Own hand, maximum 3 cards to place in the grid.
      */
     private Hand<PlayableCard> hand;
-
     /**
      * Secret ObjectiveCard card to choose at the beginning of the game
      * between 2 ObjectiveCard cards.
      */
     private Hand<ObjectiveCard> secretObjective;
-
+    /**
+     * The common area associated to the player
+     * */
     private CommonArea commonArea;
-
 
     /**
      * Each player has a nickname, a colour, a hand and a playing area.
+     * Down here there are some constructors that they will initialize all the attributes
+     * of a player following the needs of the case.
      */
+
     public Player(String nickname) {
         this.nickname = nickname;
     }
@@ -84,7 +117,6 @@ public class Player implements Serializable {
         hand = new Hand<>(maxNumOfPlayableCards);
         secretObjective = new Hand<>(maxNumOfObjectives);
     }
-
 
     public Player(CommonArea commonArea,
                   Integer maxWidthOfThePlayerArea, Integer maxHeightOfThePlayerArea,
@@ -109,6 +141,7 @@ public class Player implements Serializable {
     /**
      * Getters and setters:
      */
+
     public String getNickname() {
         return nickname;
     }
@@ -140,8 +173,6 @@ public class Player implements Serializable {
     public ArrayList<ObjectiveCard> getObjectiveCards() {
         return secretObjective.getCardsAsList();
     }
-
-
 
     public CommonArea getCommonArea() {
         return commonArea;
@@ -176,6 +207,10 @@ public class Player implements Serializable {
         hand.putCard(cardPlayable);
     }
 
+    /**
+     * Places the starter card on the Player area
+     * @param card the card we will place
+     * */
     public void placeStarterCard(PlayableCard card) {
         playerArea.placeStarterCard(card);
         hand.dropCard(card);
@@ -183,6 +218,9 @@ public class Player implements Serializable {
 
     /**
      * Place a card
+     * @param card  the card that we will place
+     * @throws RuntimeException Runtime exception
+     * @throws  GoldCostException in the case where the cost of the gold card isn't reached
      */
     public boolean place(PlayableCard card) throws RuntimeException, GoldCostException {
         try {
@@ -200,6 +238,7 @@ public class Player implements Serializable {
 
     /**
      * Set the chosen objective from the two.
+     * @param card the objective card that we choose to take
      */
     public void setSecretObjective(ObjectiveCard card) {
         Iterator<ObjectiveCard> iterator = secretObjective.getCards();
@@ -211,18 +250,26 @@ public class Player implements Serializable {
         }
     }
 
+    /**
+     * Getter of secret objective
+     * */
     public ObjectiveCard getSecretObjective() {
         if (!secretObjective.isEmpty())
             return secretObjective.getCards().next();
         return null;
     }
 
+    /**
+     * Calls a method from the player's area and checks whether the parameters of the objective card
+     * are respected so has to add points to the player
+     * @param card the objective card
+     * */
     public int verifyObjectiveCard(ObjectiveCard card) {
        return playerArea.verifyObjectiveCard(card);
     }
 
     /**
-     * Draw a card from a specific deck:
+     * Draw a card from a specific deck: resource deck orr gold deck
      */
     public void DrawResourceCardFromResourceDeck() throws DeckIsFinishedException {
         this.draw(Draw.RESOURCE_FROM_DECK, null);
@@ -233,9 +280,9 @@ public class Player implements Serializable {
     }
 
     /**
-     * Choose a card between the exposed ones:
+     * Choose a card between the exposed ones: resource common deck or gold common deck.
+     * They will throw IndexOutOfBoundException in case the Index of the card to draw is not correct
      */
-    //they throw get(index) exception: IndexOutOfBoundException
     public void DrawResourceCardFromCommonResource(Integer indexOfTheCommonCard)   {
         try {
             this.draw(Draw.RESOURCE_FROM_COMMON_AREA, indexOfTheCommonCard);
@@ -243,7 +290,7 @@ public class Player implements Serializable {
             throw new RuntimeException(e);
         }
     }
-    //they throw get(index) exception: IndexOutOfBoundException
+
     public void DrawGoldCardFromCommonGold(Integer indexOfTheCommonCard)  {
         try {
             this.draw(Draw.GOLD_FROM_COMMON_AREA, indexOfTheCommonCard);
@@ -253,10 +300,10 @@ public class Player implements Serializable {
     }
 
     /**
-     * Draw a card
-     *
+     * Draw a card from the deck or from the two card, gold or resource,on the field.
      * @param typeDraw    which deck to draw from
      * @param indexCommon which exposed card to choose
+     * @throws DeckIsFinishedException when the deck is finisched
      */
     private void draw(Draw typeDraw, Integer indexCommon) throws DeckIsFinishedException {
         PlayableCard cardPlayable = new PlayableCard();
@@ -278,13 +325,19 @@ public class Player implements Serializable {
         hand.putCard(cardPlayable);
     }
 
-    public void setObjectiveCards(ArrayList<ObjectiveCard> obejectiveCards) {
-        for (ObjectiveCard card : obejectiveCards) {
+    /**
+     * Setter of the secret objective card
+     * @param objectiveCards the options of the objective cards
+     * */
+    public void setObjectiveCards(ArrayList<ObjectiveCard> objectiveCards) {
+        for (ObjectiveCard card : objectiveCards) {
             secretObjective.putCard(card);
         }
     }
 
-
+    /**
+     * The enum draw is used to understand the type of player's draw
+     * */
     enum Draw {
         RESOURCE_FROM_DECK,
         GOLD_FROM_DECK,
@@ -298,6 +351,10 @@ public class Player implements Serializable {
                       ", Color: " + color;
 
   }
+
+    /**
+     * Getter and Setters
+     * */
 
     public SkeletonInterface getClient() {
         return client;
@@ -315,6 +372,9 @@ public class Player implements Serializable {
         this.crashed = crashed;
     }
 
+    /**
+     * The public enum GameState is used to keep track of the state of the game
+     * */
     public enum GameState{
         LOBBY,
         STARTERCARD,
@@ -323,6 +383,10 @@ public class Player implements Serializable {
         MIDTURN,
         ENDED
     }
+
+    /**
+     * Getters and Setters
+     * */
 
     public GameState getGameState() {
         return gameState;
