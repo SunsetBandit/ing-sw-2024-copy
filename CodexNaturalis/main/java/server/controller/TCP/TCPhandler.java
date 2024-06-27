@@ -219,20 +219,58 @@ public  class TCPhandler extends Thread {
                         case "send":
                             server.send((String) in.readObject());
                             break;
+
+                        case "getGameManager1":
+                            //System.out.println("dentro drawLobby");
+
+                            GameManager gameManager1 = server.getGameManager();
+                            Map<Player, Game> selectedGame1 = new HashMap<>();
+                            Map<GameControllerInterface, Game> gameControllerGameMap1 = new HashMap<>();
+                            ArrayList<Game> games1 = new ArrayList<>();
+                            try{
+                                games1=gameManager1.getGames();
+
+                                out.writeObject(games1.size());
+                                int allpsize = gameManager1.getAllPlayers().size();
+                                out.writeObject(allpsize);
+                                for(Player p: gameManager1.getAllPlayers()){
+                                    out.writeObject(p);
+                                }
+
+                                selectedGame1 = gameManager1.getSelectedGame();
+                                gameControllerGameMap1 = gameManager1.getGameControllerGameMap();
+                                //gameManager.setCancelledGames(100); //test
+
+                                for(Game g: games1){
+                                    out.writeObject(g.getId());
+                                }
+
+                                out.writeObject(selectedGame1);
+                                out.writeObject(gameControllerGameMap1);
+                                out.writeObject(gameManager1);
+                            }catch (NoGamesException e){
+                                out.writeObject(games1.size());
+                                int allpsize = gameManager1.getAllPlayers().size();
+                                out.writeObject(allpsize);
+                                for(Player p: gameManager1.getAllPlayers()){
+                                    out.writeObject(p);
+                                }
+                            }
+
+                            //out.writeObject(gameManager);
+                            //if (!server.getGameManager().getGames().isEmpty()) System.out.println(server.getGameManager().getGames());
+
+                            out.flush();
+                            break;
                         case "drawLobby":
                             //System.out.println("dentro drawLobby");
-                            GameManager gameManager = server.getGameManager();
+                            GameManager gameManager= server.getGameManager();
                             Map<Player, Game> selectedGame = new HashMap<>();
                             Map<GameControllerInterface, Game> gameControllerGameMap = new HashMap<>();
                             ArrayList<Game> games = new ArrayList<>();
                             try{
                                 games=gameManager.getGames();
-                                int allpsize = gameManager.getAllPlayers().size();
                                 out.writeObject(games.size());
-                                out.writeObject(allpsize);
-                                for(Player p: gameManager.getAllPlayers()){
-                                    out.writeObject(p);
-                                }
                                 selectedGame = gameManager.getSelectedGame();
                                 gameControllerGameMap = gameManager.getGameControllerGameMap();
                                 //gameManager.setCancelledGames(100); //test
@@ -256,6 +294,7 @@ public  class TCPhandler extends Thread {
 
                             out.flush();
                             break;
+
                         case "startercard":
                             server.getGameManager().findGameControllerByGameId((int) in.readObject()).
                                     placeStarterCard(0, (String) in.readObject(), (boolean) in.readObject());

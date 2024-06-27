@@ -57,22 +57,22 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 public class GUI extends Application {
-        public GameManager gameManager;
-        ObservableList<String> gameNames = FXCollections.observableArrayList();
-        static Registry registry;
-        static SkeletonInterface client;
-        static GameManagerControllerInterface server;
-        static GameControllerInterface gameController;
-        final String CHAT_FILE = "main/resources/chat";
-        TextArea chatArea = new TextArea();
-        TextArea chatArea1 = new TextArea();
+    public GameManager gameManager;
+    ObservableList<String> gameNames = FXCollections.observableArrayList();
+    static Registry registry;
+    static SkeletonInterface client;
+    static GameManagerControllerInterface server;
+    static GameControllerInterface gameController;
+    final String CHAT_FILE = "main/resources/chat";
+    final String SYSTEM_CHAT = "main/resources/systemchat";
+    TextArea chatArea = new TextArea();
+    TextArea chatArea1 = new TextArea();
     ScrollPane scrollGrid = new ScrollPane();
     Circle tokenRed = new Circle(30, Color.RED);
     Circle tokenBlue = new Circle(30, Color.BLUE);
     Circle tokenGreen = new Circle(30, Color.GREEN);
     Circle tokenYellow = new Circle(30, Color.YELLOW);
     Pane scoreBoardPane = new Pane();
-
 
 
     static {
@@ -87,24 +87,21 @@ public class GUI extends Application {
 
     ArrayList<Game> games;
 
-        public GUI() throws RemoteException, NotBoundException {
-        }
+    public GUI() throws RemoteException, NotBoundException {
+    }
 
-        @Override
-        public void start(Stage primaryStage) throws NoGamesException, InterruptedException, IOException, DeckIsFinishedException, PlayerUndefinedException, NotPlaceableException {
-
-
-
-            primaryStage.setFullScreen(true);
-            primaryStage.setTitle("Login");
-            LoginWindow loginWindow = new LoginWindow(primaryStage);
-            loginWindow.setFullScreen(true);
-            loginWindow.show();
+    @Override
+    public void start(Stage primaryStage) throws NoGamesException, InterruptedException, IOException, DeckIsFinishedException, PlayerUndefinedException, NotPlaceableException {
 
 
+        primaryStage.setFullScreen(true);
+        primaryStage.setTitle("Login");
+        LoginWindow loginWindow = new LoginWindow(primaryStage);
+        loginWindow.setFullScreen(true);
+        loginWindow.show();
 
-        }
 
+    }
 
 
     public static String getSubstringBeforeApostrophe(String input) {
@@ -166,7 +163,7 @@ public class GUI extends Application {
                     id.set(selectedId);
                     gameController = server.getGameManager().findGameControllerByGameId(id.intValue());
 
-                    ColorChooserWindow colorChooser = new ColorChooserWindow(stage,nickname, selectedId);
+                    ColorChooserWindow colorChooser = new ColorChooserWindow(stage, nickname, selectedId);
                     colorChooser.show();
                     createButton.setDisable(true);
                     exitButton.setDisable(false);
@@ -177,19 +174,18 @@ public class GUI extends Application {
             };
 
 
-                EventHandler<ActionEvent> startButtonHandler = event -> {
-                    System.out.println("Button start clicked!");
-                    try {
-                        startButton.setDisable(true);
-                        server.startGame(nickname);
-                    } catch (RemoteException | NotTheHostException | NotEnoughPlayersException |
-                             NoPlayersInitializedException | NullPointerException e) {
-                        startButton.setDisable(false);
-                        System.out.println(e.getMessage());
-                        e.printStackTrace();
-                    }
-                };
-
+            EventHandler<ActionEvent> startButtonHandler = event -> {
+                System.out.println("Button start clicked!");
+                try {
+                    startButton.setDisable(true);
+                    server.startGame(nickname);
+                } catch (RemoteException | NotTheHostException | NotEnoughPlayersException |
+                         NoPlayersInitializedException | NullPointerException e) {
+                    startButton.setDisable(false);
+                    System.out.println(e.getMessage());
+                    e.printStackTrace();
+                }
+            };
 
 
             createButton.setOnAction(createButtonHandler);
@@ -254,7 +250,7 @@ public class GUI extends Application {
                         Platform.runLater(() -> {
                             try {
                                 int selectedID = server.getGameIdFromNickname(host);
-                                ColorChooserWindow colorChooser = new ColorChooserWindow(stage,nickname, selectedID);
+                                ColorChooserWindow colorChooser = new ColorChooserWindow(stage, nickname, selectedID);
                                 colorChooser.show();
                                 server.joinGame(selectedID, nickname);
                                 gameController = server.getGameManager().findGameControllerByGameId(id.intValue());
@@ -282,7 +278,7 @@ public class GUI extends Application {
             // Setting the background for VBox to an ancient paper scroll image
             Image scrollImage = new Image("scroll (2).png");
             double screenWidth = screenBounds.getWidth();
-            double screenHeight = screenBounds.getHeight()-100;
+            double screenHeight = screenBounds.getHeight() - 100;
 
 // Calculate the aspect ratio
             double aspectRatio1 = 700.0 / 900.0;
@@ -323,12 +319,12 @@ public class GUI extends Application {
             mainPane.getChildren().add(root);
 
             // Load the background image
-            Image backgroundImage = new Image("tableTop.jpg");
+            Image backgroundImage = new Image("spruce-plank.png");
 
             // Set the background image as the background of the mainPane
             BackgroundImage background = new BackgroundImage(backgroundImage,
-                    BackgroundRepeat.NO_REPEAT, BackgroundRepeat.NO_REPEAT, BackgroundPosition.CENTER,
-                    new BackgroundSize(1.0, 1.0, true, true, false, false));
+                    BackgroundRepeat.REPEAT, BackgroundRepeat.REPEAT, BackgroundPosition.CENTER,
+                    BackgroundSize.DEFAULT);
             mainPane.setBackground(new Background(background));
 
             Scene lobby = new Scene(mainPane);
@@ -358,7 +354,6 @@ public class GUI extends Application {
             });
 
 
-
             stage.setScene(lobby);
             stage.setFullScreen(true);
             stage.setTitle("Game Lobby");
@@ -369,14 +364,14 @@ public class GUI extends Application {
 
         private void gameListUpdater() {
             Thread thread = new Thread(() -> {
-                while(true) {
+                while (true) {
                     try {
                         Platform.runLater(() -> {
                             gameNames.clear();
                             try {
                                 ArrayList<Game> games = server.getGameManager().getGames();
                                 for (Game game : games) {
-                                    Platform.runLater(()->gameNames.add(game.getHost().getNickname()+"'s game "+game.getPlayers().size()+"/4"));
+                                    Platform.runLater(() -> gameNames.add(game.getHost().getNickname() + "'s game " + game.getPlayers().size() + "/4"));
                                 }
                             } catch (NoGamesException e) {
                                 games = new ArrayList<>();
@@ -402,7 +397,6 @@ public class GUI extends Application {
     }
 
 
-
     public class ColorChooserWindow extends Stage {
         String nickname;
         int id;
@@ -418,8 +412,8 @@ public class GUI extends Application {
             this.id = id;
             ArrayList<Button> buttons = new ArrayList<>();
             // Create buttons for each color
-            for(main.java.server.model.game.Color c: server.getGameManager().findGameById(id).getAvailableColors()){
-                switch (c){
+            for (main.java.server.model.game.Color c : server.getGameManager().findGameById(id).getAvailableColors()) {
+                switch (c) {
                     case RED -> buttons.add(createColorButton(Color.RED, nickname, owner, id));
                     case BLUE -> buttons.add(createColorButton(Color.BLUE, nickname, owner, id));
                     case YELLOW -> buttons.add(createColorButton(Color.YELLOW, nickname, owner, id));
@@ -428,7 +422,7 @@ public class GUI extends Application {
             }
 
             HBox root = new HBox();
-            for(Button b: buttons){
+            for (Button b : buttons) {
                 root.getChildren().add(b);
             }
             root.setSpacing(10);
@@ -468,7 +462,7 @@ public class GUI extends Application {
 
             // Add an event handler to update the x-coordinate after the stage is shown
             setOnShowing(event -> {
-                double updatedX = bounds.getMaxX() - bounds.getWidth()*0.5 - (root.getChildren().size()*60 + 20)*0.5;
+                double updatedX = bounds.getMaxX() - bounds.getWidth() * 0.5 - (root.getChildren().size() * 60 + 20) * 0.5;
                 setX(updatedX);
             });
         }
@@ -480,13 +474,13 @@ public class GUI extends Application {
             button.setOnAction(event -> {
                 // Handle color selection
                 System.out.println("Selected color: " + color);
-                if(color.getRed()==1){
+                if (color.getRed() == 1) {
                     playerColor[0] = main.java.server.model.game.Color.RED;
-                } else if (color.getBlue()==1) {
+                } else if (color.getBlue() == 1) {
                     playerColor[0] = main.java.server.model.game.Color.BLUE;
-                }else if (color.getGreen()==0.5019608){
+                } else if (color.getGreen() == 0.5019608) {
                     playerColor[0] = main.java.server.model.game.Color.GREEN;
-                }else{
+                } else {
                     playerColor[0] = main.java.server.model.game.Color.YELLOW;
                 }
                 try {
@@ -526,6 +520,7 @@ public class GUI extends Application {
     private class MainGame extends Stage {
         int selectedCard;
         double cardX, cardY, paneX, paneY;
+
         public MainGame(Stage stage, String nickname) throws DeckIsFinishedException, RemoteException, PlayerUndefinedException, NotPlaceableException {
             HBox gold, resource, resourceLine, goldLine, playerHand;
 
@@ -570,22 +565,21 @@ public class GUI extends Application {
             commonTab.setStyle("-fx-background-color: transparent; -fx-background: none; -fx-background-image: url('birch-plank.png'); -fx-background-repeat: repeat;");
 
 
-
             playerHand = new HBox();
 
             goldLine = new HBox();
-            resourceLine= new HBox();
+            resourceLine = new HBox();
 
             playerHand.setSpacing(5);
             grid.setHgap(5); // Horizontal padding
             grid.setVgap(5); // Vertical padding
-            grid.setTranslateX(-screenX/19);
+            grid.setTranslateX(-screenX / 19);
 
             playerHand.setAlignment(Pos.CENTER);
             grid.setAlignment(Pos.CENTER);
 
             // Create a GridPane
-            drawGridPane(grid,playerHand,nickname, stage);
+            drawGridPane(grid, playerHand, nickname, stage);
 
 
             topResource = new AtomicReference<>();
@@ -593,8 +587,8 @@ public class GUI extends Application {
             gold = new HBox(goldLine);
             resource = new HBox(resourceLine);
 
-            topResource.set(getDeckTop("resource", nickname, gold, resource, playerHand,resourceLine, goldLine, stage));
-            topGold.set(getDeckTop("gold", nickname, gold, resource, playerHand,resourceLine, goldLine, stage));
+            topResource.set(getDeckTop("resource", nickname, gold, resource, playerHand, resourceLine, goldLine, stage));
+            topGold.set(getDeckTop("gold", nickname, gold, resource, playerHand, resourceLine, goldLine, stage));
 
             goldLine.setSpacing(50);
             resourceLine.setSpacing(50);
@@ -609,6 +603,7 @@ public class GUI extends Application {
             scoreBoardView.setPreserveRatio(true);
             scoreBoardPane.getChildren().add(scoreBoardView);
 
+            startSystemFileWatcher(SYSTEM_CHAT, stage);
 
             tokenRed.setViewOrder(-1);
             tokenBlue.setViewOrder(-2);
@@ -616,11 +611,47 @@ public class GUI extends Application {
             tokenYellow.setViewOrder(-4);
 
 
-            tokenRed.translateXProperty().bind(scoreBoardPane.widthProperty().multiply(0.27)); tokenRed.translateYProperty().bind(scoreBoardPane.heightProperty().multiply(0.925));
-            tokenBlue.translateXProperty().bind(scoreBoardPane.widthProperty().multiply(0.27));tokenBlue.translateYProperty().bind(scoreBoardPane.heightProperty().multiply(0.92));
-            tokenGreen.translateXProperty().bind(scoreBoardPane.widthProperty().multiply(0.27));tokenGreen.translateYProperty().bind(scoreBoardPane.heightProperty().multiply(0.915));
-            tokenYellow.translateXProperty().bind(scoreBoardPane.widthProperty().multiply(0.27));tokenYellow.translateYProperty().bind(scoreBoardPane.heightProperty().multiply(0.91));
+            tokenRed.translateXProperty().bind(scoreBoardPane.widthProperty().multiply(0.27));
+            tokenRed.translateYProperty().bind(scoreBoardPane.heightProperty().multiply(0.925));
+            tokenBlue.translateXProperty().bind(scoreBoardPane.widthProperty().multiply(0.27));
+            tokenBlue.translateYProperty().bind(scoreBoardPane.heightProperty().multiply(0.92));
+            tokenGreen.translateXProperty().bind(scoreBoardPane.widthProperty().multiply(0.27));
+            tokenGreen.translateYProperty().bind(scoreBoardPane.heightProperty().multiply(0.915));
+            tokenYellow.translateXProperty().bind(scoreBoardPane.widthProperty().multiply(0.27));
+            tokenYellow.translateYProperty().bind(scoreBoardPane.heightProperty().multiply(0.91));
             scoreBoardPane.getChildren().addAll(tokenRed, tokenBlue, tokenGreen, tokenYellow);
+
+            ArrayList<Player> players = server.getGameManager().findGameById(server.getGameIdFromNickname(nickname)).getPlayers();
+            ArrayList<main.java.server.model.game.Color> presentColors = new ArrayList<>();
+            ArrayList<main.java.server.model.game.Color> allColors = new ArrayList<>();
+            allColors.add(main.java.server.model.game.Color.RED);
+            allColors.add(main.java.server.model.game.Color.BLUE);
+            allColors.add(main.java.server.model.game.Color.GREEN);
+            allColors.add(main.java.server.model.game.Color.YELLOW);
+            for (Player p : players) {
+                presentColors.add(p.getColor());
+            }
+            for (main.java.server.model.game.Color c : allColors) {
+                if (!presentColors.contains(c)) {
+                    switch (c) {
+                        case RED:
+                            tokenRed.setOpacity(0);
+
+                            break;
+                        case BLUE:
+                            tokenBlue.setOpacity(0);
+
+                            break;
+                        case YELLOW:
+                            tokenYellow.setOpacity(0);
+
+                            break;
+                        case GREEN:
+                            tokenGreen.setOpacity(0);
+                            break;
+                    }
+                }
+            }
 
 
             VBox chat = createChat(chatArea, nickname);
@@ -634,15 +665,15 @@ public class GUI extends Application {
             HBox hand = new HBox(playerHand, objectiveHand);
             hand.setAlignment(Pos.CENTER);
             hand.setSpacing(20);
-            if(server.getGameManager().findPlayerByNickname(nickname).getGameState() != Player.GameState.OBJECTIVE) {
+            if (server.getGameManager().findPlayerByNickname(nickname).getGameState() != Player.GameState.OBJECTIVE) {
                 drawHand(playerHand, nickname);
                 drawObjectiveHand(objectiveHand, playerHand, nickname);
 
-            }else{
+            } else {
                 drawObjectiveHand(objectiveHand, playerHand, nickname);
             }
 
-            drawCommonCards(gold,resource,topGold,topResource,resourceLine, goldLine, nickname, playerHand, stage);
+            drawCommonCards(gold, resource, topGold, topResource, resourceLine, goldLine, nickname, playerHand, stage);
 
             grid.setPadding(new Insets(80));
             scrollGrid.setContent(grid);
@@ -651,10 +682,10 @@ public class GUI extends Application {
 
             scrollGrid.setFitToHeight(true);
             scrollGrid.setFitToWidth(true);
-            scrollGrid.setPrefHeight(0.7*screenY);
+            scrollGrid.setPrefHeight(0.7 * screenY);
             grid.setAlignment(Pos.TOP_CENTER);
             HBox chatHand = new HBox(chat, hand);
-            chatHand.setSpacing(screenX/18);
+            chatHand.setSpacing(screenX / 18);
 
             VBox commonCards = new VBox(resource, gold, chat1);
             commonCards.setSpacing(50);
@@ -674,20 +705,20 @@ public class GUI extends Application {
             setupPlayerTabs(tabPane, nickname);
             VBox root = new VBox(tabPane);
             root.setAlignment(Pos.TOP_CENTER);
-            Scene scene = new Scene(root, screenX-200, screenY-200);
+            Scene scene = new Scene(root, screenX - 200, screenY - 200);
             stage.setScene(scene);
             stage.show();
 
-            Thread checkEndGame = new Thread(()->{
-                while (true){
+            Thread checkEndGame = new Thread(() -> {
+                while (true) {
                     try {
                         Thread.sleep(5000);
                     } catch (InterruptedException e) {
                         throw new RuntimeException(e);
                     }
                     try {
-                        if(server.getGameNotifier(nickname).isFinalScreen()){
-                            Platform.runLater(()->{
+                        if (server.getGameNotifier(nickname).isFinalScreen()) {
+                            Platform.runLater(() -> {
                                 Stage resultsStage = new Stage();
                                 try {
                                     ResultsScreen resultsScreen = new ResultsScreen(resultsStage, nickname);
@@ -709,6 +740,41 @@ public class GUI extends Application {
             checkEndGame.start();
         }
 
+        private void readNewMessages(Path path, Stage stage) throws IOException {
+            List<String> lines = Files.readAllLines(path);
+            String lastMessage = lines.getLast();
+            systemPopup(stage, lastMessage);
+        }
+
+        private void startSystemFileWatcher(String filePath, Stage stage) {
+            Path path = Paths.get(filePath);
+            try {
+                WatchService watchService = FileSystems.getDefault().newWatchService();
+                path.getParent().register(watchService, StandardWatchEventKinds.ENTRY_MODIFY);
+
+                Thread fileWatcherThread = new Thread(() -> {
+                    try {
+                        WatchKey key;
+                        while ((key = watchService.take()) != null) {
+                            for (WatchEvent<?> event : key.pollEvents()) {
+                                if (event.kind() == StandardWatchEventKinds.ENTRY_MODIFY) {
+
+                                    readNewMessages(path, stage);
+                                }
+                            }
+                            key.reset();
+                        }
+                    } catch (InterruptedException | IOException e) {
+                        e.printStackTrace();
+                    }
+                });
+                fileWatcherThread.setDaemon(true);
+                fileWatcherThread.start();
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+
         private void systemPopup(Stage ownerStage, String message) {
             Rectangle2D screenBounds = Screen.getPrimary().getVisualBounds();
             double popupWidth = screenBounds.getWidth() * 0.3;
@@ -720,7 +786,7 @@ public class GUI extends Application {
                             "-fx-border-color: black; " +
                             "-fx-border-width: 1px; " +
                             "-fx-background-radius: 10px; " +
-                            "-fx-border-radius: 10px;"+
+                            "-fx-border-radius: 10px;" +
                             "-fx-font-size: 20px;"
             );
             StackPane pane = new StackPane(messageLabel);
@@ -748,48 +814,49 @@ public class GUI extends Application {
         }
 
 
-
         private void setupPlayerTabs(TabPane tabPane, String nickname) throws RemoteException {
-            for(Player player: server.getGameManager().findGameById(server.getGameIdFromNickname(nickname)).getPlayers()){
-                GridPane grid = new GridPane();
-                Rectangle2D screenBounds = Screen.getPrimary().getBounds();
-                grid.setTranslateX(-screenBounds.getWidth()/20);
-                grid.setHgap(5);
-                grid.setVgap(5);
-                grid.setPadding(new Insets(80));
-                grid.setAlignment(Pos.TOP_CENTER);
-                drawOthersGrid(grid, player.getNickname());
-                ScrollPane scrollPane = new ScrollPane(grid);
-                scrollPane.setFitToHeight(true);
-                scrollPane.setFitToWidth(true);
-                Tab playerTab = new Tab(player.getNickname()+"'s area");
-                playerTab.setContent(scrollPane);
-                playerTab.setClosable(false);
-                tabPane.addEventFilter(MouseEvent.MOUSE_CLICKED, event -> {
-                    for (Tab tab : tabPane.getTabs()) {
-                        if (tab.getText().matches(".*'s area")) {
-                            try {
-                                drawOthersGrid(grid, player.getNickname());
-                            } catch (RemoteException e) {
-                                throw new RuntimeException(e);
+            for (Player player : server.getGameManager().findGameById(server.getGameIdFromNickname(nickname)).getPlayers()) {
+                if (player.getNickname() != nickname) {
+                    GridPane grid = new GridPane();
+                    Rectangle2D screenBounds = Screen.getPrimary().getBounds();
+                    grid.setTranslateX(-screenBounds.getWidth() / 20);
+                    grid.setHgap(5);
+                    grid.setVgap(5);
+                    grid.setPadding(new Insets(80));
+                    grid.setAlignment(Pos.TOP_CENTER);
+                    drawOthersGrid(grid, player.getNickname());
+                    ScrollPane scrollPane = new ScrollPane(grid);
+                    scrollPane.setFitToHeight(true);
+                    scrollPane.setFitToWidth(true);
+                    Tab playerTab = new Tab(player.getNickname() + "'s area");
+                    playerTab.setContent(scrollPane);
+                    playerTab.setClosable(false);
+                    tabPane.addEventFilter(MouseEvent.MOUSE_CLICKED, event -> {
+                        for (Tab tab : tabPane.getTabs()) {
+                            if (tab.getText().matches(".*'s area")) {
+                                try {
+                                    drawOthersGrid(grid, player.getNickname());
+                                } catch (RemoteException e) {
+                                    throw new RuntimeException(e);
+                                }
                             }
                         }
-                    }
-                });
-                playerTab.setStyle("-fx-text-color: white ;-fx-background-color: transparent; -fx-background: none; -fx-background-image: url('birch-plank.png'); -fx-background-repeat: repeat;");
-                tabPane.getTabs().add(playerTab);
+                    });
+                    playerTab.setStyle("-fx-text-color: white ;-fx-background-color: transparent; -fx-background: none; -fx-background-image: url('birch-plank.png'); -fx-background-repeat: repeat;");
+                    tabPane.getTabs().add(playerTab);
+                }
             }
         }
 
         private void updateTokenPosition(String nickname) throws RemoteException {
-            double[][] coords = {{0.265, 0.925},{0.5,0.925},{0.72,0.925},
-                                {0.835,0.825},{0.62,0.825},{0.38,0.825},{0.15,0.825},
-                                {0.15, 0.725},{0.38, 0.725},{0.62, 0.725},{0.835, 0.725},
-                                {0.835,0.6},{0.62,0.6},{0.38,0.6},{0.15,0.6},
-                                {0.15, 0.5},{0.38, 0.5},{0.62, 0.5},{0.835, 0.5},
-                                {0.835,0.39},{0.5,0.34},{0.15,0.39},{0.15,0.28},{0.15,0.175},
-                                {0.28, 0.09},{0.5, 0.07},{0.72,0.09},
-                                {0.835, 0.175},{0.835,0.28},{0.5,0.2}};
+            double[][] coords = {{0.265, 0.925}, {0.5, 0.925}, {0.72, 0.925},
+                    {0.835, 0.825}, {0.62, 0.825}, {0.38, 0.825}, {0.15, 0.825},
+                    {0.15, 0.725}, {0.38, 0.725}, {0.62, 0.725}, {0.835, 0.725},
+                    {0.835, 0.6}, {0.62, 0.6}, {0.38, 0.6}, {0.15, 0.6},
+                    {0.15, 0.5}, {0.38, 0.5}, {0.62, 0.5}, {0.835, 0.5},
+                    {0.835, 0.39}, {0.5, 0.34}, {0.15, 0.39}, {0.15, 0.28}, {0.15, 0.175},
+                    {0.28, 0.09}, {0.5, 0.07}, {0.72, 0.09},
+                    {0.835, 0.175}, {0.835, 0.28}, {0.5, 0.2}};
 
             Random random = new Random();
             double lowerBound = -0.008;
@@ -797,30 +864,36 @@ public class GUI extends Application {
 
 
             ArrayList<Player> players = server.getGameManager().findGameById(server.getGameIdFromNickname(nickname)).getPlayers();
-            tokenRed.translateXProperty().unbind(); tokenRed.translateYProperty().unbind();
-            tokenBlue.translateXProperty().unbind(); tokenBlue.translateYProperty().unbind();
-            tokenGreen.translateXProperty().unbind(); tokenGreen.translateYProperty().unbind();
-            tokenYellow.translateXProperty().unbind(); tokenYellow.translateYProperty().unbind();
-            for(Player p : players) {
+
+
+            tokenRed.translateXProperty().unbind();
+            tokenRed.translateYProperty().unbind();
+            tokenBlue.translateXProperty().unbind();
+            tokenBlue.translateYProperty().unbind();
+            tokenGreen.translateXProperty().unbind();
+            tokenGreen.translateYProperty().unbind();
+            tokenYellow.translateXProperty().unbind();
+            tokenYellow.translateYProperty().unbind();
+            for (Player p : players) {
                 double deltaX = lowerBound + (upperBound - lowerBound) * random.nextDouble();
                 double deltaY = lowerBound + (upperBound - lowerBound) * random.nextDouble();
                 int score = p.getScore();
-                switch (p.getColor()){
+                switch (p.getColor()) {
                     case RED:
-                        tokenRed.translateXProperty().bind(scoreBoardPane.widthProperty().multiply((coords[score][0]+deltaX)));
-                        tokenRed.translateYProperty().bind(scoreBoardPane.heightProperty().multiply((coords[score][1]+deltaY)));
+                        tokenRed.translateXProperty().bind(scoreBoardPane.widthProperty().multiply((coords[score][0] + deltaX)));
+                        tokenRed.translateYProperty().bind(scoreBoardPane.heightProperty().multiply((coords[score][1] + deltaY)));
                         break;
                     case BLUE:
-                        tokenBlue.translateXProperty().bind(scoreBoardPane.widthProperty().multiply((coords[score][0]+deltaX)));
-                        tokenBlue.translateYProperty().bind(scoreBoardPane.heightProperty().multiply((coords[score][1]+(deltaY))));
+                        tokenBlue.translateXProperty().bind(scoreBoardPane.widthProperty().multiply((coords[score][0] + deltaX)));
+                        tokenBlue.translateYProperty().bind(scoreBoardPane.heightProperty().multiply((coords[score][1] + (deltaY))));
                         break;
                     case YELLOW:
-                        tokenYellow.translateXProperty().bind(scoreBoardPane.widthProperty().multiply((coords[score][0]+deltaX)));
-                        tokenYellow.translateYProperty().bind(scoreBoardPane.heightProperty().multiply((coords[score][1]+deltaY)));
+                        tokenYellow.translateXProperty().bind(scoreBoardPane.widthProperty().multiply((coords[score][0] + deltaX)));
+                        tokenYellow.translateYProperty().bind(scoreBoardPane.heightProperty().multiply((coords[score][1] + deltaY)));
                         break;
                     case GREEN:
-                        tokenGreen.translateXProperty().bind(scoreBoardPane.widthProperty().multiply((coords[score][0]+deltaX)));
-                        tokenGreen.translateYProperty().bind(scoreBoardPane.heightProperty().multiply((coords[score][1]+deltaY)));
+                        tokenGreen.translateXProperty().bind(scoreBoardPane.widthProperty().multiply((coords[score][0] + deltaX)));
+                        tokenGreen.translateYProperty().bind(scoreBoardPane.heightProperty().multiply((coords[score][1] + deltaY)));
                         break;
                 }
             }
@@ -830,48 +903,47 @@ public class GUI extends Application {
             grid.getChildren().clear();
             scrollGrid.setVvalue(1);
             PlayableGrid playableGrid = server.getGameManager().findPlayerByNickname(nickname).getPlayerArea().getGridOfCards();
-            int maxX=0, maxY=0, minX=playableGrid.getWidth(),minY= playableGrid.getHeight();
+            int maxX = 0, maxY = 0, minX = playableGrid.getWidth(), minY = playableGrid.getHeight();
 
-            for(int i=0;i < playableGrid.getWidth();i++){
-                for(int j=0;j < playableGrid.getHeight();j++){
-                    if(playableGrid.getGrid()[i][j]!=null && j>maxX) maxX=j;
+            for (int i = 0; i < playableGrid.getWidth(); i++) {
+                for (int j = 0; j < playableGrid.getHeight(); j++) {
+                    if (playableGrid.getGrid()[i][j] != null && j > maxX) maxX = j;
                 }
             }
-            for(int j=0;j < playableGrid.getHeight();j++){
-                for(int i=0;i < playableGrid.getWidth();i++){
-                    if(playableGrid.getGrid()[i][j]!=null && i>maxY) maxY=i;
+            for (int j = 0; j < playableGrid.getHeight(); j++) {
+                for (int i = 0; i < playableGrid.getWidth(); i++) {
+                    if (playableGrid.getGrid()[i][j] != null && i > maxY) maxY = i;
                 }
             }
-            for(int i=playableGrid.getWidth()-1;i >=0 ;i--){
-                for(int j=playableGrid.getHeight()-1;j >=0 ;j--){
-                    if(playableGrid.getGrid()[i][j]!=null && j<minX) minX=j;
+            for (int i = playableGrid.getWidth() - 1; i >= 0; i--) {
+                for (int j = playableGrid.getHeight() - 1; j >= 0; j--) {
+                    if (playableGrid.getGrid()[i][j] != null && j < minX) minX = j;
                 }
             }
-            for(int j=playableGrid.getHeight()-1;j >=0 ;j--){
-                for(int i=playableGrid.getWidth()-1;i >=0 ;i--){
-                    if(playableGrid.getGrid()[i][j]!=null && i<minY) minY=i;
+            for (int j = playableGrid.getHeight() - 1; j >= 0; j--) {
+                for (int i = playableGrid.getWidth() - 1; i >= 0; i--) {
+                    if (playableGrid.getGrid()[i][j] != null && i < minY) minY = i;
                 }
             }
 
-            if(maxX < minX){
-                minX = maxX = (playableGrid.getWidth()/2)-1;
-                minY = maxY = (playableGrid.getHeight()/2)-1;
+            if (maxX < minX) {
+                minX = maxX = (playableGrid.getWidth() / 2) - 1;
+                minY = maxY = (playableGrid.getHeight() / 2) - 1;
             }
 
 
-
-            for (int i = maxX+1;i>=minX-1; i--) {
-                for (int j=maxY+1;j>=minY-1;j--) {
+            for (int i = maxX + 1; i >= minX - 1; i--) {
+                for (int j = maxY + 1; j >= minY - 1; j--) {
                     Pane pane = new Pane();
                     pane.setPrefSize(paneX, paneY);
                     pane.setMinSize(paneX, paneY);
                     pane.setStyle("-fx-background-color: transparent;");
                     pane.setViewOrder(100);
 
-                    int finalI = i-49;
-                    int finalJ = (j-49)*-1;
+                    int finalI = i - 49;
+                    int finalJ = (j - 49) * -1;
 
-                    if(playableGrid.getCardByCoords(finalI, finalJ)!=null){
+                    if (playableGrid.getCardByCoords(finalI, finalJ) != null) {
                         pane.getChildren().clear();
                         addCardToPane(pane, playableGrid.getCardByCoords(finalI, finalJ));
                     }
@@ -881,51 +953,50 @@ public class GUI extends Application {
         }
 
 
-
         private void drawGridPane(GridPane grid, HBox playerHand, String nickname, Stage stage) throws RemoteException {
             grid.getChildren().clear();
             scrollGrid.setVvalue(1);
             PlayableGrid playableGrid = server.getGameManager().findPlayerByNickname(nickname).getPlayerArea().getGridOfCards();
-            int maxX=0, maxY=0, minX=playableGrid.getWidth(),minY= playableGrid.getHeight();
+            int maxX = 0, maxY = 0, minX = playableGrid.getWidth(), minY = playableGrid.getHeight();
 
-            for(int i=0;i < playableGrid.getWidth();i++){
-                for(int j=0;j < playableGrid.getHeight();j++){
-                    if(playableGrid.getGrid()[i][j]!=null && j>maxX) maxX=j;
+            for (int i = 0; i < playableGrid.getWidth(); i++) {
+                for (int j = 0; j < playableGrid.getHeight(); j++) {
+                    if (playableGrid.getGrid()[i][j] != null && j > maxX) maxX = j;
                 }
             }
-            for(int j=0;j < playableGrid.getHeight();j++){
-                for(int i=0;i < playableGrid.getWidth();i++){
-                    if(playableGrid.getGrid()[i][j]!=null && i>maxY) maxY=i;
+            for (int j = 0; j < playableGrid.getHeight(); j++) {
+                for (int i = 0; i < playableGrid.getWidth(); i++) {
+                    if (playableGrid.getGrid()[i][j] != null && i > maxY) maxY = i;
                 }
             }
-            for(int i=playableGrid.getWidth()-1;i >=0 ;i--){
-                for(int j=playableGrid.getHeight()-1;j >=0 ;j--){
-                    if(playableGrid.getGrid()[i][j]!=null && j<minX) minX=j;
+            for (int i = playableGrid.getWidth() - 1; i >= 0; i--) {
+                for (int j = playableGrid.getHeight() - 1; j >= 0; j--) {
+                    if (playableGrid.getGrid()[i][j] != null && j < minX) minX = j;
                 }
             }
-            for(int j=playableGrid.getHeight()-1;j >=0 ;j--){
-                for(int i=playableGrid.getWidth()-1;i >=0 ;i--){
-                    if(playableGrid.getGrid()[i][j]!=null && i<minY) minY=i;
+            for (int j = playableGrid.getHeight() - 1; j >= 0; j--) {
+                for (int i = playableGrid.getWidth() - 1; i >= 0; i--) {
+                    if (playableGrid.getGrid()[i][j] != null && i < minY) minY = i;
                 }
-            }
-
-            if(maxX < minX){
-                minX = maxX = (playableGrid.getWidth()/2)-1;
-                minY = maxY = (playableGrid.getHeight()/2)-1;
             }
 
-            for (int i = maxX+1;i>=minX-1; i--) {
-                for (int j=maxY+1;j>=minY-1;j--) {
+            if (maxX < minX) {
+                minX = maxX = (playableGrid.getWidth() / 2) - 1;
+                minY = maxY = (playableGrid.getHeight() / 2) - 1;
+            }
+
+            for (int i = maxX + 1; i >= minX - 1; i--) {
+                for (int j = maxY + 1; j >= minY - 1; j--) {
                     Pane pane = new Pane();
                     pane.setPrefSize(paneX, paneY);
                     pane.setMinSize(paneX, paneY);
                     pane.setStyle("-fx-background-color: rgba(255, 255, 255, 0.5);"); // Sets background color to grey with 50% opacity
                     pane.setViewOrder(100);
 
-                    int finalI = i-49;
-                    int finalJ = (j-49)*-1;
+                    int finalI = i - 49;
+                    int finalJ = (j - 49) * -1;
 
-                    if(playableGrid.getCardByCoords(finalI, finalJ)!=null){
+                    if (playableGrid.getCardByCoords(finalI, finalJ) != null) {
                         pane.getChildren().clear();
                         addCardToPane(pane, playableGrid.getCardByCoords(finalI, finalJ));
                     }
@@ -938,12 +1009,11 @@ public class GUI extends Application {
                     });
 
 
-
                     pane.setOnDragDropped(event -> {
                         Dragboard db = event.getDragboard();
                         boolean success = false;
                         if (db.hasString()) {
-                            if ((finalI%2!=0 && finalJ%2!=0) || (finalI%2==0 && finalJ%2==0)) {
+                            if ((finalI % 2 != 0 && finalJ % 2 != 0) || (finalI % 2 == 0 && finalJ % 2 == 0)) {
                                 PlayableCard droppedCard = new Gson().fromJson(db.getString(), PlayableCard.class);
                                 int cardId = droppedCard.getPlayingCard().getId();
                                 if (droppedCard.getPlayingCard().getId() > 80 && droppedCard.getPlayingCard().getId() < 87) {
@@ -958,7 +1028,7 @@ public class GUI extends Application {
                                                  DeckIsFinishedException | InterruptedException e) {
                                             throw new RuntimeException(e);
                                         }
-                                    }else{
+                                    } else {
                                         systemPopup(stage, "Place the starter card in the middle.");
                                     }
                                 } else {
@@ -966,8 +1036,7 @@ public class GUI extends Application {
                                         if (!client.isTurnFlag()) {
                                             systemPopup(stage, "It is not your turn.");
 
-                                        }
-                                        else if (!client.isPlaceFlag()) {
+                                        } else if (!client.isPlaceFlag()) {
                                             systemPopup(stage, "You already placed a card this turn.");
 
                                         } else if (client.isDrawFlag()) {
@@ -992,7 +1061,7 @@ public class GUI extends Application {
                                         throw new RuntimeException(e);
                                     }
                                 }
-                            }else{
+                            } else {
                                 systemPopup(stage, "Not a valid position.");
                             }
 
@@ -1021,12 +1090,11 @@ public class GUI extends Application {
             loadMessages(CHAT_FILE, chatArea, nickname);
             startFileWatcher(CHAT_FILE, chatArea, nickname);
 
+
             // Set border styles for the input field and send button
             // Set background color, border styles, and rounded corners for the input field and send button
             inputField.setStyle(" -fx-border-color: gray; -fx-border-width: 1px; -fx-background-radius: 5px; -fx-border-radius: 5px;");
             sendButton.setStyle("-fx-border-color: gray; -fx-border-width: 1px; -fx-background-radius: 5px; -fx-border-radius: 5px;");
-
-
 
 
             HBox textSend = new HBox(inputField, sendButton);
@@ -1051,7 +1119,7 @@ public class GUI extends Application {
 
 
             String cardImagePath = "";
-            if(!droppedCard.getPlayingCard().isSide()){
+            if (!droppedCard.getPlayingCard().isSide()) {
                 if (cardId < 10) {
                     cardImagePath = "file:main/resources/Cards/Fronts/00" + cardId + ".png";
                 } else if (cardId < 100) {
@@ -1059,33 +1127,32 @@ public class GUI extends Application {
                 } else {
                     cardImagePath = "file:main/resources/Cards/Fronts/" + cardId + ".png";
                 }
-            }else {
+            } else {
 
-                if(cardId<11){
+                if (cardId < 11) {
                     cardImagePath = "file:main/resources/Cards/Backs/001.png";
-                }else if(cardId<21){
+                } else if (cardId < 21) {
                     cardImagePath = "file:main/resources/Cards/Backs/011.png";
-                }else if(cardId<31){
+                } else if (cardId < 31) {
                     cardImagePath = "file:main/resources/Cards/Backs/021.png";
-                }else if(cardId<41){
+                } else if (cardId < 41) {
                     cardImagePath = "file:main/resources/Cards/Backs/031.png";
-                }else if(cardId<51){
+                } else if (cardId < 51) {
                     cardImagePath = "file:main/resources/Cards/Backs/041.png";
-                }else if(cardId<61){
+                } else if (cardId < 61) {
                     cardImagePath = "file:main/resources/Cards/Backs/051.png";
-                }else if(cardId<71){
+                } else if (cardId < 71) {
                     cardImagePath = "file:main/resources/Cards/Backs/061.png";
-                }else if(cardId<81){
+                } else if (cardId < 81) {
                     cardImagePath = "file:main/resources/Cards/Backs/071.png";
-                }else if(cardId<87){
-                    cardImagePath = "file:main/resources/Cards/Backs/0"+ cardId+".png";
-                }else if(cardId<102){
+                } else if (cardId < 87) {
+                    cardImagePath = "file:main/resources/Cards/Backs/0" + cardId + ".png";
+                } else if (cardId < 102) {
                     cardImagePath = "file:main/resources/Cards/Backs/087.png";
-                }else {
-                    cardImagePath = "file:main/resources/Cards/Backs/"+cardId+".png";
+                } else {
+                    cardImagePath = "file:main/resources/Cards/Backs/" + cardId + ".png";
                 }
-        }
-
+            }
 
 
             ImageView imageView = new ImageView(new Image(cardImagePath, cardX, cardY, false, false));
@@ -1119,11 +1186,11 @@ public class GUI extends Application {
             ImageView imageView;
 
             Image image = null;
-            switch (deckType){
+            switch (deckType) {
                 case "gold":
                     Deck<GoldCard> goldDeck = server.getGameManager().findGameById(server.getGameIdFromNickname(nickname)).getCommonArea().getGoldDeck();
                     GoldCard topGold = goldDeck.getCards().get(goldDeck.getIndexOfTheHeadCard());
-                    switch (topGold.getKingdom()){
+                    switch (topGold.getKingdom()) {
                         case MUSHROOM -> image = new Image("file:main/resources/Cards/Backs/041.png");
                         case PLANT -> image = new Image("file:main/resources/Cards/Backs/051.png");
                         case ANIMAL -> image = new Image("file:main/resources/Cards/Backs/061.png");
@@ -1134,7 +1201,7 @@ public class GUI extends Application {
                 case "resource":
                     Deck<ResourceCard> resourceDeck = server.getGameManager().findGameById(server.getGameIdFromNickname(nickname)).getCommonArea().getResourceDeck();
                     ResourceCard topRes = resourceDeck.getCards().get(resourceDeck.getIndexOfTheHeadCard());
-                    switch (topRes.getKingdom()){
+                    switch (topRes.getKingdom()) {
                         case MUSHROOM -> image = new Image("file:main/resources/Cards/Backs/001.png");
                         case PLANT -> image = new Image("file:main/resources/Cards/Backs/011.png");
                         case ANIMAL -> image = new Image("file:main/resources/Cards/Backs/021.png");
@@ -1152,15 +1219,15 @@ public class GUI extends Application {
             });
 
             Rectangle rightBorder = new Rectangle(10, cardY, Color.DARKGREEN);
-            Rectangle bottomBorder = new Rectangle(cardX+10, 10, Color.DARKGREEN);
+            Rectangle bottomBorder = new Rectangle(cardX + 10, 10, Color.DARKGREEN);
 
             // StackPane to hold the image and the borders
             StackPane stackPane = new StackPane();
-            stackPane.getChildren().addAll( rightBorder, bottomBorder, imageView);
+            stackPane.getChildren().addAll(rightBorder, bottomBorder, imageView);
 
             // Adjust border positions
-            StackPane.setMargin(rightBorder, new Insets(0, 0, 0, cardX-15));
-            StackPane.setMargin(bottomBorder, new Insets(cardY-3, 0, 0, 0));
+            StackPane.setMargin(rightBorder, new Insets(0, 0, 0, cardX - 15));
+            StackPane.setMargin(bottomBorder, new Insets(cardY - 3, 0, 0, 0));
 
             // Adjust alignment of borders
             StackPane.setAlignment(rightBorder, Pos.BOTTOM_RIGHT); // Adjust alignment as needed
@@ -1182,19 +1249,19 @@ public class GUI extends Application {
                 finalImageView[0].setOpacity(1.0); // Reset opacity
                 finalImageView[0].setEffect(null); // Remove border
             });
-            finalImageView[0].setOnMouseClicked(mouseEvent->{
+            finalImageView[0].setOnMouseClicked(mouseEvent -> {
                 try {
-                    if (!client.isTurnFlag())  systemPopup(stage, "It is not your turn.");
+                    if (!client.isTurnFlag()) systemPopup(stage, "It is not your turn.");
                     else if (!client.isDrawFlag()) systemPopup(stage, "Place a card before drawing");
                     else {
-                        if(deckType=="resource"){
+                        if (deckType == "resource") {
                             gameController.drawDeckCard("resource", nickname);
                             StackPane newDeckTop = getDeckTop("resource", nickname, gold, resource, playerHand, resourceLine, goldLine, stage);
                             playerHand.getChildren().clear();
                             drawHand(playerHand, nickname);
                             resource.getChildren().clear();
                             resource.getChildren().addAll(newDeckTop, resourceLine);
-                        }else{
+                        } else {
                             gameController.drawDeckCard("gold", nickname);
                             StackPane newDeckTop = getDeckTop("gold", nickname, gold, resource, playerHand, resourceLine, goldLine, stage);
                             playerHand.getChildren().clear();
@@ -1203,7 +1270,8 @@ public class GUI extends Application {
                             gold.getChildren().addAll(newDeckTop, goldLine);
                         }
                     }
-                } catch (RemoteException | PlayerUndefinedException | InterruptedException | DeckIsFinishedException e) {
+                } catch (RemoteException | PlayerUndefinedException | InterruptedException |
+                         DeckIsFinishedException e) {
                     throw new RuntimeException(e);
                 }
             });
@@ -1311,37 +1379,37 @@ public class GUI extends Application {
 
         public void drawObjectiveHand(HBox objectiveHand, HBox playerHand, String nickname) throws RemoteException {
             ArrayList<ObjectiveCard> hand = server.getGameManager().findPlayerByNickname(nickname).getObjectiveCards();
-            for(ObjectiveCard oc: hand){
+            for (ObjectiveCard oc : hand) {
                 int cardId = oc.getId();
                 String cardImagePath = "";
-                if(cardId<10){
-                    cardImagePath = "file:main/resources/Cards/Fronts/00"+cardId+".png";
-                }else if(cardId<100){
-                    cardImagePath = "file:main/resources/Cards/Fronts/0"+cardId+".png";
-                }else {
-                    cardImagePath = "file:main/resources/Cards/Fronts/"+cardId+".png";
+                if (cardId < 10) {
+                    cardImagePath = "file:main/resources/Cards/Fronts/00" + cardId + ".png";
+                } else if (cardId < 100) {
+                    cardImagePath = "file:main/resources/Cards/Fronts/0" + cardId + ".png";
+                } else {
+                    cardImagePath = "file:main/resources/Cards/Fronts/" + cardId + ".png";
                 }
-                Image cardImage = new Image(cardImagePath,cardX,cardY,false,false);
+                Image cardImage = new Image(cardImagePath, cardX, cardY, false, false);
                 ImageView card = new ImageView(cardImage);
                 objectiveHand.getChildren().add(card);
 
-                if(hand.size()>1){
+                if (hand.size() > 1) {
                     card.setOnMouseEntered(mouseEvent -> {
                         card.setCursor(Cursor.HAND);
                     });
                 }
 
                 card.setOnMouseClicked(mouseEvent -> {
-                    if(hand.size()>1){
+                    if (hand.size() > 1) {
                         try {
-                            gameController.chooseObjective(hand.indexOf(oc),nickname);
+                            gameController.chooseObjective(hand.indexOf(oc), nickname);
                             objectiveHand.getChildren().clear();
                             drawHand(playerHand, nickname);
                             drawObjectiveHand(objectiveHand, playerHand, nickname);
                         } catch (RemoteException | PlayerUndefinedException e) {
                             throw new RuntimeException(e);
                         }
-                    }else{
+                    } else {
                         card.setCursor(Cursor.DEFAULT);
                     }
                 });
@@ -1352,45 +1420,45 @@ public class GUI extends Application {
         public void drawHand(HBox playerHand, String nickname) throws RemoteException {
             playerHand.getChildren().clear();
             ArrayList<Object> hand = server.getGameManager().findPlayerByNickname(nickname).getObjectHand().getCardsAsList();
-            for(Object rc: hand){
+            for (Object rc : hand) {
                 // replace with your image file path
-                int cardId = ((PlayableCard)rc).getPlayingCard().getId();
+                int cardId = ((PlayableCard) rc).getPlayingCard().getId();
                 String cardImagePath = "";
-                if(!((PlayableCard) rc).getPlayingCard().isSide()){
-                    if(cardId<10){
-                        cardImagePath = "file:main/resources/Cards/Fronts/00"+cardId+".png";
-                    }else if(cardId<100){
-                        cardImagePath = "file:main/resources/Cards/Fronts/0"+cardId+".png";
-                    }else {
-                        cardImagePath = "file:main/resources/Cards/Fronts/"+cardId+".png";
+                if (!((PlayableCard) rc).getPlayingCard().isSide()) {
+                    if (cardId < 10) {
+                        cardImagePath = "file:main/resources/Cards/Fronts/00" + cardId + ".png";
+                    } else if (cardId < 100) {
+                        cardImagePath = "file:main/resources/Cards/Fronts/0" + cardId + ".png";
+                    } else {
+                        cardImagePath = "file:main/resources/Cards/Fronts/" + cardId + ".png";
                     }
-                }else{
-                    if(cardId<11){
+                } else {
+                    if (cardId < 11) {
                         cardImagePath = "file:main/resources/Cards/Backs/001.png";
-                    }else if(cardId<21){
+                    } else if (cardId < 21) {
                         cardImagePath = "file:main/resources/Cards/Backs/011.png";
-                    }else if(cardId<31){
+                    } else if (cardId < 31) {
                         cardImagePath = "file:main/resources/Cards/Backs/021.png";
-                    }else if(cardId<41){
+                    } else if (cardId < 41) {
                         cardImagePath = "file:main/resources/Cards/Backs/031.png";
-                    }else if(cardId<51){
+                    } else if (cardId < 51) {
                         cardImagePath = "file:main/resources/Cards/Backs/041.png";
-                    }else if(cardId<61){
+                    } else if (cardId < 61) {
                         cardImagePath = "file:main/resources/Cards/Backs/051.png";
-                    }else if(cardId<71){
+                    } else if (cardId < 71) {
                         cardImagePath = "file:main/resources/Cards/Backs/061.png";
-                    }else if(cardId<81){
+                    } else if (cardId < 81) {
                         cardImagePath = "file:main/resources/Cards/Backs/071.png";
-                    }else if(cardId<87){
-                        cardImagePath = "file:main/resources/Cards/Backs/0"+ cardId+".png";
-                    }else if(cardId<102){
+                    } else if (cardId < 87) {
+                        cardImagePath = "file:main/resources/Cards/Backs/0" + cardId + ".png";
+                    } else if (cardId < 102) {
                         cardImagePath = "file:main/resources/Cards/Backs/087.png";
-                    }else {
-                        cardImagePath = "file:main/resources/Cards/Backs/"+cardId+".png";
+                    } else {
+                        cardImagePath = "file:main/resources/Cards/Backs/" + cardId + ".png";
                     }
                 }
-                Image cardImage = new Image(cardImagePath,cardX,cardY,false,false);
-                CardView card = new CardView ((PlayableCard)rc, new ImageView(cardImage));
+                Image cardImage = new Image(cardImagePath, cardX, cardY, false, false);
+                CardView card = new CardView((PlayableCard) rc, new ImageView(cardImage));
                 card.getImageView().setFitWidth(cardX);
                 card.getImageView().setFitHeight(cardY);
                 playerHand.getChildren().add(card);
@@ -1402,8 +1470,8 @@ public class GUI extends Application {
 
                 card.setOnMouseClicked(mouseEvent -> {
                     try {
-                       gameController.flipCard(nickname, card.getAssociatedObject().getPlayingCard().getId());//todo check
-                        drawHand(playerHand,nickname);
+                        gameController.flipCard(nickname, card.getAssociatedObject().getPlayingCard().getId());//todo check
+                        drawHand(playerHand, nickname);
                     } catch (RemoteException e) {
                         throw new RuntimeException(e);
                     } catch (PlayerUndefinedException e) {
@@ -1412,7 +1480,7 @@ public class GUI extends Application {
                 });
 
                 card.setOnDragDetected(event -> {
-                    String serializedCard = new Gson().toJson((PlayableCard)rc);
+                    String serializedCard = new Gson().toJson((PlayableCard) rc);
                     selectedCard = hand.indexOf(rc);
                     Dragboard db = card.startDragAndDrop(TransferMode.ANY);
                     ClipboardContent content = new ClipboardContent();
@@ -1446,7 +1514,8 @@ public class GUI extends Application {
             public PlayableCard getAssociatedObject() {
                 return playableCard;
             }
-            public ImageView getImageView(){
+
+            public ImageView getImageView() {
                 return imageView;
             }
         }
@@ -1455,22 +1524,22 @@ public class GUI extends Application {
             String message = inputField.getText().trim();
             if (!message.isEmpty()) {
                 try (BufferedWriter writer = new BufferedWriter(new FileWriter(CHAT_FILE, true))) {
-                    writer.write(nickname+": "+message);
+                    writer.write(nickname + ": " + message);
                     writer.newLine();
                     inputField.clear();
-                    loadMessages(CHAT_FILE,chatArea, nickname); // Update chat area immediately after sending a message
+                    loadMessages(CHAT_FILE, chatArea, nickname); // Update chat area immediately after sending a message
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
             }
         }
 
-        private void loadMessages(String filePath,TextArea chatArea, String nickname) {
+        private void loadMessages(String filePath, TextArea chatArea, String nickname) {
             try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
                 List<String> lines = reader.lines().collect(Collectors.toList());
                 Platform.runLater(() -> {
                     chatArea.clear();
-                    lines.forEach(line -> chatArea.appendText(line+ "\n"));
+                    lines.forEach(line -> chatArea.appendText(line + "\n"));
                     chatArea.setScrollTop(Double.MAX_VALUE); // Scroll to the bottom
                 });
             } catch (IOException e) {
@@ -1491,7 +1560,7 @@ public class GUI extends Application {
                             for (WatchEvent<?> event : key.pollEvents()) {
                                 if (event.kind() == StandardWatchEventKinds.ENTRY_MODIFY) {
 
-                                    loadMessages(filePath,chatArea, nickname);
+                                    loadMessages(filePath, chatArea, nickname);
                                 }
                             }
                             key.reset();
@@ -1509,9 +1578,9 @@ public class GUI extends Application {
     }
 
 
-        private class LoginWindow extends Stage {
+    private class LoginWindow extends Stage {
 
-        public LoginWindow(Stage primaryStage){
+        public LoginWindow(Stage primaryStage) {
 
             Screen screen = Screen.getPrimary();
             Rectangle2D bounds = screen.getBounds();
@@ -1538,8 +1607,8 @@ public class GUI extends Application {
             ImageView imageView = new ImageView(image);
 
             // Bind image dimensions to stage dimensions for resizing
-            imageView.setFitWidth(screenWidth/1.5);
-            imageView.setFitHeight(screenHeight/1.5);
+            imageView.setFitWidth(screenWidth / 1.5);
+            imageView.setFitHeight(screenHeight / 1.5);
             imageView.setPreserveRatio(true);
 
             // Create a label and text field for nickname
@@ -1555,7 +1624,7 @@ public class GUI extends Application {
                 String nickname = nameTextField.getText();
                 try {
                     loginButton.setDisable(true);
-                    server.setNickname(nickname,client );
+                    server.setNickname(nickname, client);
                     System.out.println("Logged in with nickname: " + nickname);
                     Stage lobbyStage = new Stage();
                     lobbyStage.setTitle("Lobby");
@@ -1565,19 +1634,21 @@ public class GUI extends Application {
                     throw new RuntimeException(e);
                 } catch (InterruptedException e) {
                     throw new RuntimeException(e);
-                }catch (NicknameAlreadyTakenException e){
+                } catch (NicknameAlreadyTakenException e) {
                     systemPopup(primaryStage, e.getMessage());
                     loginButton.setDisable(false);
                 } catch (CrashedPlayerReturnException e) {
-                    try{
+                    try {
+                        systemPopup(primaryStage, e.getMessage());
                         Player.GameState gamestate = server.getGameManager().findPlayerByNickname(nickname).getGameState();
-                        switch (gamestate){
+                        switch (gamestate) {
                             case Player.GameState.LOBBY, Player.GameState.ENDED:
                                 Stage lobbyStage = new Stage();
                                 lobbyStage.setTitle("Lobby");
                                 Lobby lobby = new Lobby(lobbyStage, nickname);
                                 primaryStage.close();
-                            case Player.GameState.STARTERCARD, Player.GameState.OBJECTIVE, Player.GameState.MAINGAME, Player.GameState.MIDTURN:
+                            case Player.GameState.STARTERCARD, Player.GameState.OBJECTIVE, Player.GameState.MAINGAME,
+                                 Player.GameState.MIDTURN:
                                 Stage mainGameStage = new Stage();
                                 mainGameStage.setFullScreen(true);
                                 mainGameStage.setTitle("Codex Naturalis");
@@ -1610,7 +1681,7 @@ public class GUI extends Application {
             loginLayout.getChildren().addAll(imageView, textAndButton);
             loginLayout.setAlignment(Pos.TOP_CENTER);
             nameTextField.setPrefWidth(500);
-            textAndButton.getChildren().addAll(nameTextField,loginButton);
+            textAndButton.getChildren().addAll(nameTextField, loginButton);
 
 
             loginLayout.setPadding(new Insets(50));
@@ -1642,109 +1713,110 @@ public class GUI extends Application {
 
         }
 
-            private void systemPopup(Stage ownerStage, String message) {
-                // Create a Label to display the message
-                Label messageLabel = new Label(message);
-                messageLabel.setStyle(
-                        "-fx-background-color: white; " +
-                                "-fx-padding: 10px; " +
-                                "-fx-border-color: black; " +
-                                "-fx-border-width: 1px; " +
-                                "-fx-background-radius: 10px; " +
-                                "-fx-border-radius: 10px;"+
-                                "-fx-font-size: 20px;"
-                );
+        private void systemPopup(Stage ownerStage, String message) {
+            // Create a Label to display the message
+            Label messageLabel = new Label(message);
+            messageLabel.setStyle(
+                    "-fx-background-color: white; " +
+                            "-fx-padding: 10px; " +
+                            "-fx-border-color: black; " +
+                            "-fx-border-width: 1px; " +
+                            "-fx-background-radius: 10px; " +
+                            "-fx-border-radius: 10px;" +
+                            "-fx-font-size: 20px;"
+            );
 
-                // Create a StackPane to hold the Label
-                StackPane pane = new StackPane(messageLabel);
-                pane.setStyle("-fx-background-color: transparent;");
+            // Create a StackPane to hold the Label
+            StackPane pane = new StackPane(messageLabel);
+            pane.setStyle("-fx-background-color: transparent;");
 
-                // Create a Popup to display the Label
-                Popup popup = new Popup();
-                popup.getContent().add(pane);
-                popup.setAutoHide(true);
+            // Create a Popup to display the Label
+            Popup popup = new Popup();
+            popup.getContent().add(pane);
+            popup.setAutoHide(true);
 
-                // Show the popup
-                popup.show(ownerStage);
+            // Show the popup
+            popup.show(ownerStage);
 
-                // Position the popup
-                double popupWidth = 300; // Fixed width for the popup
-                pane.setMinWidth(popupWidth);
-                pane.setMaxWidth(popupWidth);
+            // Position the popup
+            double popupWidth = 300; // Fixed width for the popup
+            pane.setMinWidth(popupWidth);
+            pane.setMaxWidth(popupWidth);
 
-                // Use the layout bounds to get the proper size after it is laid out
-                Platform.runLater(() -> {
-                    double x = ownerStage.getX() + (ownerStage.getWidth() - pane.getWidth()) / 2;
-                    double y = ownerStage.getY() + (ownerStage.getHeight() - pane.getHeight()) / 2;
-                    popup.setX(x);
-                    popup.setY(y);
-                });
+            // Use the layout bounds to get the proper size after it is laid out
+            Platform.runLater(() -> {
+                double x = ownerStage.getX() + (ownerStage.getWidth() - pane.getWidth()) / 2;
+                double y = ownerStage.getY() + (ownerStage.getHeight() - pane.getHeight()) / 2;
+                popup.setX(x);
+                popup.setY(y);
+            });
 
-                // Create a FadeTransition to fade out the popup after 3 seconds
-                FadeTransition fadeOut = new FadeTransition(Duration.seconds(1), pane);
-                fadeOut.setFromValue(1.0);
-                fadeOut.setToValue(0.0);
-                fadeOut.setOnFinished(event -> popup.hide());
+            // Create a FadeTransition to fade out the popup after 3 seconds
+            FadeTransition fadeOut = new FadeTransition(Duration.seconds(1), pane);
+            fadeOut.setFromValue(1.0);
+            fadeOut.setToValue(0.0);
+            fadeOut.setOnFinished(event -> popup.hide());
 
-                // Create a Timeline to delay the fade-out transition
-                Timeline delay = new Timeline(new KeyFrame(Duration.seconds(2), e -> fadeOut.play()));
-                delay.play();
-            }
-
+            // Create a Timeline to delay the fade-out transition
+            Timeline delay = new Timeline(new KeyFrame(Duration.seconds(2), e -> fadeOut.play()));
+            delay.play();
         }
 
-    public class ResultsScreen extends Stage{
+    }
+
+    public class ResultsScreen extends Stage {
         private static final double ASPECT_RATIO = 9.0 / 16.0;
-            public ResultsScreen(Stage stage, String nickname) throws RemoteException {
-                Screen screen = Screen.getPrimary();
-                // Half of the screen width for the medals
-                double screenWidth = screen.getBounds().getWidth();  // Width of the scene
-                double screenHeight = screen.getBounds().getHeight();  // Height of the scene
-                double medalWidth = screenWidth / 5;  // Half the screen width divided by 4 medals
-                double medalHeight = medalWidth / ASPECT_RATIO;  // Maintain 9:16 aspect ratio
 
-                ArrayList<Player> playerList = server.getGameManager().findGameById(server.getGameIdFromNickname(nickname)).getPlayers();
-                Collections.sort(playerList, new PlayerComparator());
-                ArrayList<String> nickPodium = new ArrayList<>();
-                for(int i=0;i<playerList.size();i++){
-                    nickPodium.add(playerList.get(i).getNickname());
-                }
-                for(int i=0;i<=4-playerList.size();i++){
-                    nickPodium.add("");
-                }
+        public ResultsScreen(Stage stage, String nickname) throws RemoteException {
+            Screen screen = Screen.getPrimary();
+            // Half of the screen width for the medals
+            double screenWidth = screen.getBounds().getWidth();  // Width of the scene
+            double screenHeight = screen.getBounds().getHeight();  // Height of the scene
+            double medalWidth = screenWidth / 5;  // Half the screen width divided by 4 medals
+            double medalHeight = medalWidth / ASPECT_RATIO;  // Maintain 9:16 aspect ratio
 
-                StackPane goldMedalPane = createMedalPane("goldMedal.png", nickPodium.get(0), medalWidth, medalHeight);
-                StackPane silverMedalPane = createMedalPane("silverMedal.png", nickPodium.get(1), medalWidth, medalHeight);
-                StackPane bronzeMedalPane = createMedalPane("bronzeMedal.png", nickPodium.get(2), medalWidth, medalHeight);
-                StackPane woodMedalPane = createMedalPane("ironMedal.png", nickPodium.get(3), medalWidth, medalHeight);
-
-                // Creating an HBox to hold the medal StackPanes horizontally
-                HBox hbox = new HBox(20);
-                hbox.getChildren().addAll(
-                        goldMedalPane,
-                        silverMedalPane,
-                        bronzeMedalPane,
-                        woodMedalPane
-                );
-                hbox.setPadding(new Insets(20));
-
-                // Creating a generic background
-                BackgroundImage backgroundImage = new BackgroundImage(
-                        new Image("tableTop.jpg", screenWidth, screenHeight, false, true),
-                        BackgroundRepeat.REPEAT, BackgroundRepeat.REPEAT,
-                        BackgroundPosition.DEFAULT, BackgroundSize.DEFAULT);
-                Background background = new Background(backgroundImage);
-                hbox.setBackground(background);
-                hbox.setAlignment(Pos.CENTER);
-                // Setting up the scene
-                Scene scene = new Scene(hbox, screenWidth, screenHeight);
-
-                // Setting up the stage
-                stage.setTitle("Results Screen");
-                stage.setScene(scene);
-                stage.setFullScreen(true);
-                stage.show();
+            ArrayList<Player> playerList = server.getGameManager().findGameById(server.getGameIdFromNickname(nickname)).getPlayers();
+            Collections.sort(playerList, new PlayerComparator());
+            ArrayList<String> nickPodium = new ArrayList<>();
+            for (int i = 0; i < playerList.size(); i++) {
+                nickPodium.add(playerList.get(i).getNickname());
             }
+            for (int i = 0; i <= 4 - playerList.size(); i++) {
+                nickPodium.add("");
+            }
+
+            StackPane goldMedalPane = createMedalPane("goldMedal.png", nickPodium.get(0), medalWidth, medalHeight);
+            StackPane silverMedalPane = createMedalPane("silverMedal.png", nickPodium.get(1), medalWidth, medalHeight);
+            StackPane bronzeMedalPane = createMedalPane("bronzeMedal.png", nickPodium.get(2), medalWidth, medalHeight);
+            StackPane woodMedalPane = createMedalPane("ironMedal.png", nickPodium.get(3), medalWidth, medalHeight);
+
+            // Creating an HBox to hold the medal StackPanes horizontally
+            HBox hbox = new HBox(20);
+            hbox.getChildren().addAll(
+                    goldMedalPane,
+                    silverMedalPane,
+                    bronzeMedalPane,
+                    woodMedalPane
+            );
+            hbox.setPadding(new Insets(20));
+
+            // Creating a generic background
+            BackgroundImage backgroundImage = new BackgroundImage(
+                    new Image("spruce-plank.png", screenWidth, screenHeight, false, true),
+                    BackgroundRepeat.REPEAT, BackgroundRepeat.REPEAT,
+                    BackgroundPosition.DEFAULT, BackgroundSize.DEFAULT);
+            Background background = new Background(backgroundImage);
+            hbox.setBackground(background);
+            hbox.setAlignment(Pos.CENTER);
+            // Setting up the scene
+            Scene scene = new Scene(hbox, screenWidth, screenHeight);
+
+            // Setting up the stage
+            stage.setTitle("Results Screen");
+            stage.setScene(scene);
+            stage.setFullScreen(true);
+            stage.show();
+        }
 
         private class PlayerComparator implements Comparator<Player> {
             @Override
@@ -1773,18 +1845,15 @@ public class GUI extends Application {
         }
 
 
+        public static void main(String[] args) {
+            launch(args);
+        }
 
 
-
-
-
-
-
-    }
-
-
-    public static void main(String[] args) {
-        launch(args);
     }
 }
+
+
+
+
 

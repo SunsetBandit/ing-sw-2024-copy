@@ -1904,7 +1904,7 @@ public class GUITCP extends Application {
 
 
 
-    private synchronized static Object handleResponse(Object response) throws Exception {
+    private  static Object handleResponse(Object response) throws Exception {
 
         if (response instanceof Exception receivedException) {
 
@@ -2054,7 +2054,7 @@ public class GUITCP extends Application {
     }
 
     private synchronized static GameManager getGameManager() throws Exception {
-        outputStream.writeObject("drawLobby");
+        outputStream.writeObject("getGameManager1");
         outputStream.flush();
         GameManager gameManager = new GameManager();
         ArrayList<Game> games = new ArrayList<>();
