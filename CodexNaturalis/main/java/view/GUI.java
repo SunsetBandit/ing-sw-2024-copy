@@ -63,7 +63,7 @@ public class GUI extends Application {
     static SkeletonInterface client;
     static GameManagerControllerInterface server;
     static GameControllerInterface gameController;
-    final String CHAT_FILE = "main/resources/chat";
+    String CHAT_FILE = "main/resources/chat";
     final String SYSTEM_CHAT = "main/resources/systemchat";
     TextArea chatArea = new TextArea();
     TextArea chatArea1 = new TextArea();
@@ -179,6 +179,9 @@ public class GUI extends Application {
                 try {
                     startButton.setDisable(true);
                     server.startGame(nickname);
+                    gameController.createChatFile(); //new
+                    CHAT_FILE = "main/resources/chats/" + "/" + id + "/"+nickname;
+
                 } catch (RemoteException | NotTheHostException | NotEnoughPlayersException |
                          NoPlayersInitializedException | NullPointerException e) {
                     startButton.setDisable(false);
@@ -1086,9 +1089,16 @@ public class GUI extends Application {
             inputField.setPrefWidth((screenBounds.getWidth() / 4));
 
             Button sendButton = new Button("Send");
-            sendButton.setOnAction(e -> sendMessage(inputField, chatArea, nickname));
-            loadMessages(CHAT_FILE, chatArea, nickname);
+            sendButton.setOnAction(e -> {
+                try {
+                    sendMessage(inputField, chatArea, nickname);
+                } catch (RemoteException ex) {
+                    throw new RuntimeException(ex);
+                }
+            });
             startFileWatcher(CHAT_FILE, chatArea, nickname);
+            loadMessages(CHAT_FILE, chatArea, nickname);
+
 
 
             // Set border styles for the input field and send button
@@ -1520,17 +1530,12 @@ public class GUI extends Application {
             }
         }
 
-        private void sendMessage(TextField inputField, TextArea chatArea, String nickname) {
+        private void sendMessage(TextField inputField, TextArea chatArea, String nickname) throws RemoteException {
             String message = inputField.getText().trim();
             if (!message.isEmpty()) {
-                try (BufferedWriter writer = new BufferedWriter(new FileWriter(CHAT_FILE, true))) {
-                    writer.write(nickname + ": " + message);
-                    writer.newLine();
-                    inputField.clear();
+                    gameController.messageToChat(message, nickname);
                     loadMessages(CHAT_FILE, chatArea, nickname); // Update chat area immediately after sending a message
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
+
             }
         }
 

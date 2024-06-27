@@ -25,7 +25,7 @@ public interface GameControllerInterface extends Remote {
 
     public void deleteChatFile()throws RemoteException;
 
-    public void messageToChat(String message)throws RemoteException;
+    public void messageToChat(String message , String nickname)throws RemoteException;
 
     public byte[] getFile(String nickname) throws RemoteException;
 }

@@ -361,8 +361,6 @@ public class ClientMainRMI2_2 {
                                     client.refreshChat();
                                     File chat = new File("main/resources/chat");
                                     //client.drawChat(chat);
-                                    System.out.println("!back to return to the game\n" +
-                                            "write anything else to the chat");
                                     String input = s.nextLine().trim();
 
 
@@ -374,7 +372,7 @@ public class ClientMainRMI2_2 {
                                             break chat;
 
                                         default:
-                                            gameController.messageToChat(input);
+                                            gameController.messageToChat(input, nickname);
                                     }
                                 }
 

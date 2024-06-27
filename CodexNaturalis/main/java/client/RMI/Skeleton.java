@@ -47,7 +47,7 @@ public class Skeleton extends UnicastRemoteObject implements SkeletonInterface, 
     private boolean turnFlag = false;
     private boolean drawFlag= false;
     private boolean placeFlag= false;
-    String CHAT_FILE = "main/resources/chat";
+    String CHAT_FILE = "main/resources/systemchat";
     private String nickname;
 
     public Skeleton(GameManagerControllerInterface server)throws RemoteException {

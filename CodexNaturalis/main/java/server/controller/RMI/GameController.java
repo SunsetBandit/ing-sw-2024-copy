@@ -11,11 +11,11 @@ import main.java.server.model.player.playarea.PlayableCard;
 import main.java.server.remoteInterfaces.GameControllerInterface;
 
 import java.io.*;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
+import java.nio.file.*;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
+import java.util.Objects;
 
 /** The class GameController ensures the communication through client controller and server model, it contains the possible
  * actions that a player may take during a game*/
@@ -35,6 +35,7 @@ public class GameController extends UnicastRemoteObject implements Serializable,
 
     public void createChatFile() {
         try {
+            deleteChatFile();
             // Create the directory if it doesn't exist
             Path chatDirectory = Paths.get("main/resources/chats/" + game.getId());
             if (!Files.exists(chatDirectory)) {
@@ -55,25 +56,48 @@ public class GameController extends UnicastRemoteObject implements Serializable,
     }
 
     public void deleteChatFile() {
+        Path chatDirectory = Paths.get("main/resources/chats/" + game.getId());
         try {
-            // Create the directory if it doesn't exist
-            Path chatDirectory = Paths.get("main/resources/chats/" + game.getId() +"/");
-            Files.deleteIfExists(chatDirectory);
+            if (Files.exists(chatDirectory)) {
+                Files.walkFileTree(chatDirectory, new SimpleFileVisitor<Path>() {
+                    @Override
+                    public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
+                        Files.delete(file);
+                        return FileVisitResult.CONTINUE;
+                    }
 
+                    @Override
+                    public FileVisitResult postVisitDirectory(Path dir, IOException exc) throws IOException {
+                        Files.delete(dir);
+                        return FileVisitResult.CONTINUE;
+                    }
+                });
+            }
         } catch (IOException e) {
             e.printStackTrace();
         }
     }
 
-    public void messageToChat(String message)throws RemoteException{
+
+
+
+    public void messageToChat(String message, String nickname)throws RemoteException{
         //se la prima parola di message è il nome di un giocatore lo mandi solo al suo file
         String[] array = message.split(" ");
         String firstWord = array[0];
         for(Player p:game.getPlayers()){
-            if(p.getNickname()==firstWord){
+            if(Objects.equals(p.getNickname(), firstWord)){
                 String CHAT_FILE ="main/resources/chats/" + game.getId() + "/" +p.getNickname();
+                String chatown = "main/resources/chats/" + game.getId() + "/" +nickname;
                 try (BufferedWriter writer = new BufferedWriter(new FileWriter(CHAT_FILE, true))) {
-                    writer.write(message);
+                    writer.write("["+ nickname+"]: "+ message);
+                    writer.newLine();
+                    p.getClient().refreshChat();
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+                try (BufferedWriter writer = new BufferedWriter(new FileWriter(chatown, true))) {
+                    writer.write("["+ nickname+"]: "+ message);
                     writer.newLine();
                     p.getClient().refreshChat();
                 } catch (IOException e) {
@@ -87,7 +111,7 @@ public class GameController extends UnicastRemoteObject implements Serializable,
             String CHAT_FILE ="main/resources/chats/" + game.getId() + "/" +p.getNickname();
 
             try (BufferedWriter writer = new BufferedWriter(new FileWriter(CHAT_FILE, true))) {
-                writer.write(message);
+                writer.write("["+ nickname+"]: "+ message);
                 writer.newLine();
                 p.getClient().refreshChat();
             } catch (IOException e) {
