@@ -37,6 +37,9 @@ public class GameController extends UnicastRemoteObject implements Serializable,
         this.game = game;
     }
 
+    /**
+     * Creates a chat file for each player in the game.
+     */
     public void createChatFile() {
         try {
             deleteChatFile();
@@ -59,6 +62,9 @@ public class GameController extends UnicastRemoteObject implements Serializable,
         }
     }
 
+    /**
+     * Deletes the chat file for each player in the game.
+     */
     public void deleteChatFile() {
         Path chatDirectory = Paths.get("main/resources/chats/" + game.getId());
         try {
@@ -82,7 +88,14 @@ public class GameController extends UnicastRemoteObject implements Serializable,
         }
     }
 
-
+    /**
+     * Sends a message to the chat. The message is for a specific player if it starts with is name, or
+     * is broadcasted to everyoneelse instead.
+     *
+     * @param message  the message to be sent
+     * @param nickname the nickname of the player
+     * @throws RemoteException RMI Exception
+     */
 
 
     public void messageToChat(String message, String nickname)throws RemoteException{
@@ -141,6 +154,12 @@ public class GameController extends UnicastRemoteObject implements Serializable,
 
     }
 
+    /**
+     * Sends, using TCP, a signal to the client to update his local copy of file chat.
+     *
+     * @param p the player
+     * @throws RemoteException RMI Exception
+     */
     public void refreshchatTCP(Player p)throws RemoteException{
         try {
             p.getOut().writeObject("refreshChat");
@@ -152,6 +171,13 @@ public class GameController extends UnicastRemoteObject implements Serializable,
 
     }
 
+    /**
+     * Gets the chat file of a specific player.
+     *
+     * @param nickname the nickname of the player
+     * @return the chat file as a byte array
+     * @throws RemoteException RMI Exception
+     */
 
     public byte[] getFile(String nickname) throws RemoteException {
         String filePath = "main/resources/chats/" + game.getId()+"/"+nickname;

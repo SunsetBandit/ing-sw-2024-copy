@@ -17,7 +17,11 @@ import java.util.InputMismatchException;
 import java.util.Scanner;
 import java.util.concurrent.TimeUnit;
 
-//FUNCTIONING CLASS CLIENT MAIN RMI non toccare NON Toccare
+/**
+ * Main client class for the RMI-based game application.
+ * This class handles the client-side interactions, including connecting to the server,
+ * managing game states, and processing user inputs.
+ */
 public class ClientMainRMI {
 
     private static CommandLineInterface cli = new CommandLineInterface();
@@ -28,9 +32,22 @@ public class ClientMainRMI {
     private static SkeletonInterface client ;
     private static GameManagerControllerInterface server;
 
+
+
+    /**
+     * Default constructor for the ClientMainRMI class.
+     *
+     * @throws RemoteException if an RMI error occurs
+     */
     public ClientMainRMI() throws RemoteException {
     }
 
+    /**
+     * Main method that starts the client application.
+     * Initializes the scanner, connects to the server, and manages the main game flow.
+     *
+     * @param argv command line arguments
+     */
     public static void main(String[] argv) {
 
         try {
@@ -60,13 +77,17 @@ public class ClientMainRMI {
             e.printStackTrace();
         }
         //keep sending msgs
-        System.out.println("fine demo");
+        System.out.println("End of the game");
     }
 
 
 
-
-            /** Choosing a nickname: */
+    /**
+     * Prompts the user to choose a nickname and handles potential exceptions.
+     *
+     * @throws RemoteException if an RMI error occurs
+     * @throws InterruptedException if the thread is interrupted
+     */
             private static void chooseNickname() throws RemoteException, InterruptedException {
                 while (true) {
                     try {
@@ -128,7 +149,12 @@ public class ClientMainRMI {
 
             }
 
-            /** Lobby loop: */
+    /**
+     * Handles the lobby where the player can join or create a game.
+     *
+     * @throws RemoteException if an RMI error occurs
+     * @throws InterruptedException if the thread is interrupted
+     */
             private static void lobby() throws RemoteException, InterruptedException {
                 label:
                 while (true) {
@@ -183,6 +209,13 @@ public class ClientMainRMI {
                 preGame();
             }
 
+    /**
+     * Manages the pre-game state where the host can start the game, or exit the current game he is logged in.
+     *
+     * @throws RemoteException if an RMI error occurs
+     * @throws InterruptedException if the thread is interrupted
+     */
+
             private static void preGame() throws RemoteException, InterruptedException {
 
                 cicle:
@@ -229,7 +262,11 @@ public class ClientMainRMI {
             }
 
 
-            /** First turn: */
+    /**
+     * Manages the objective selection phase.
+     *
+     * @throws RemoteException if an RMI error occurs
+     */
             private static void objective() throws RemoteException {
                 label:
                 while (true) {
@@ -259,7 +296,11 @@ public class ClientMainRMI {
                 startercard();
             }
 
-
+    /**
+     * Manages the placement of the starter card.
+     *
+     * @throws RemoteException if an RMI error occurs
+     */
             private static void startercard() throws RemoteException {
                 try {
                     cli.clear();
@@ -299,6 +340,12 @@ public class ClientMainRMI {
 
             }
 
+    /**
+     * Starts a file watcher to monitor changes in the chat file and refresh the chat screen.
+     *
+     * @param filePath the path to the chat file
+     * @return the thread running the file watcher
+     */
     private static Thread startFileWatcher(String filePath) {
         Path path = Paths.get(filePath);
         try {
@@ -335,8 +382,11 @@ public class ClientMainRMI {
 
     }
 
-            /** Main game loop:*/
-
+    /**
+     * Main game loop that processes user commands and interacts with the game controller.
+     *
+     * @throws RemoteException if an RMI error occurs
+     */
         private static void mainGame() throws RemoteException {
 
 
@@ -592,10 +642,17 @@ public class ClientMainRMI {
         } //fine main game loop
 
 
-
-
-
-
+    /**
+     * Prompts the user to select a color for their player in the lobby.
+     *
+     * @param cli the command line interface
+     * @param client the client interface
+     * @param nickname the player's nickname
+     * @param id the game ID
+     * @param s the scanner for user input
+     * @param server the game manager controller interface
+     * @throws RemoteException if an RMI error occurs
+     */
 
     private static void selectColor(CommandLineInterface cli, SkeletonInterface client, String nickname, int id, Scanner s, GameManagerControllerInterface server) throws RemoteException {
         while (true) {
