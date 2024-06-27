@@ -16,19 +16,42 @@ import java.rmi.server.UnicastRemoteObject;
 import java.util.Date;
 import java.util.concurrent.TimeUnit;
 
+//todo aggiungere sistema di semafori per thread, serve?
+
+/**
+ * This class represents a TCP-based client-side skeleton for handling communication with a server.
+ * It implements SkeletonInterface for remote communication and Serializable for object serialization.
+ */
+
 public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterface, Serializable {
 
+    /**
+     * Thread used for sending heartbeat signals to the server at regular intervals.
+     * This helps in maintaining the connection and informing the server about client's availability.
+     */
     private  class ConnectionSignal extends Thread {
 
         private String nickname;
+
         private Socket heartbeatSocket;
 
-
+        /**
+         * Constructor to initialize the ConnectionSignal thread with the client's nickname and heartbeat socket.
+         * @param nickname        The nickname of the client.
+         * @param heartbeatSocket The socket used for sending heartbeat signals.
+         */
 
         public ConnectionSignal(String nickname, Socket heartbeatSocket){
             this.nickname= nickname;
             this.heartbeatSocket= heartbeatSocket;
         }
+
+        /**
+         * The run method of the thread.
+         * Sends the client's nickname to the server at regular intervals to indicate client's presence.
+         * Handles interruptions and exceptions related to I/O operations.
+         */
+
         @Override
         public void run() {
 
@@ -47,16 +70,29 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
                     throw new RuntimeException(e);
                 } catch (IOException e) {
                     Thread.currentThread().interrupt();
+                   // throw new RuntimeException(e); //todo commentare
                 }
         }
     }
 
+    /**
+     * Thread used for managing incoming messages from the server and sending responses.
+     * Handles various commands received from the server and performs corresponding actions.
+     */
     private  class PrintManager extends Thread {
 
         private String nickname;
+
         private Socket heartbeatSocket;
+
         private Socket heartbeatSocket2;
 
+        /**
+         * Constructor to initialize the PrintManager thread with client's nickname and sockets for input and output.
+         * @param nickname         The nickname of the client.
+         * @param heartbeatSocket  The socket used for receiving messages from the server.
+         * @param heartbeatSocket2 The socket used for sending responses to the server.
+         */
 
         public PrintManager(String nickname, Socket heartbeatSocket, Socket heartbeatSocket2) {
             this.nickname = nickname;
@@ -64,6 +100,11 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
             this.heartbeatSocket2=heartbeatSocket2;
         }
 
+        /**
+         * The run method of the thread.
+         * Handles incoming messages from the server, processes commands, and sends appropriate responses.
+         * Manages exceptions and interruptions during the execution.
+         */
         @Override
         public void run() {
 
@@ -130,8 +171,6 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
 
 
                             default:
-                               // System.out.println("non valido il comando porcavacca: " + clientMessage);
-
 
                         }
 
@@ -139,7 +178,7 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
                         throw new RuntimeException(e);
                     } catch (Exception e) {
                         Thread.currentThread().interrupt();
-
+                     //   throw new RuntimeException(e); //todo commentare
                     }
                 }
                 } catch(RemoteException e){
@@ -154,18 +193,32 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
 
     }
 
-
-
-
     private String nickname;
+
     private Socket heartbeatSocket;
+
     private Socket heartbeatSocket2;
+
     GameManagerControllerInterface server;
+
     CommandLineInterface commandLineInterface = new CommandLineInterface();
+
     private boolean turnFlag = false;
+
     private boolean drawFlag= false;
+
     private boolean placeFlag= false;
+
     String CHAT_FILE = "main/resources/systemchat/";
+
+    /**
+     * Constructs a new instance of SkeletonTCP with the provided heartbeat sockets.
+     * This class serves as a server-side skeleton implementation using TCP sockets
+     * for communication with clients.
+     * @param heartbeatSocket  The socket used for receiving heartbeat signals from clients.
+     * @param heartbeatSocket2 The socket used for sending responses and data to clients.
+     * @throws RemoteException If an error related to remote communication occurs.
+     */
 
     public SkeletonTCP(Socket heartbeatSocket, Socket heartbeatSocket2)throws RemoteException {
         this.heartbeatSocket = heartbeatSocket;
@@ -173,6 +226,11 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
 
     }
 
+    /**
+     * Appends the specified message to the chat file.
+     * @param message The message to append to the chat file.
+     * @throws RemoteException If an error related to remote communication occurs.
+     */
     public void messageToChat(String message)throws RemoteException{
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(CHAT_FILE, true))) {
             writer.write(message);
@@ -187,6 +245,10 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
 
     }
 
+    /**
+     * Initiates a connection signal by starting background threads for heartbeat communication.
+     * @param nickname The nickname associated with the connection signal.
+     */
     public void sendConnectionSignal(String nickname){
         this.nickname=nickname;
         ConnectionSignal task = new ConnectionSignal(nickname, heartbeatSocket);
@@ -195,14 +257,31 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
         task2.start();
     }
 
+    /**
+     * Pauses the current thread for the specified timeout duration.
+     * @param timeout The duration in seconds for which to pause the thread.
+     * @throws RemoteException If an error related to remote communication occurs.
+     * @throws InterruptedException If the thread is interrupted while sleeping.
+     */
     public void freeze(int timeout) throws RemoteException, InterruptedException {
         TimeUnit.SECONDS.sleep(timeout);
     }
-    public void send(String s)throws RemoteException{//todo ragionare stampa gui
+
+    /**
+     * Sends a message to the client interface and appends it to the chat log.
+     * @param s The message to send.
+     * @throws RemoteException If an error related to remote communication occurs.
+     */
+    public void send(String s)throws RemoteException{//todo pensare comando per stampa gui
             System.out.println(s);
             messageToChat(s);
     }
 
+    /**
+     * Clears the command line interface and draws the start screen with the specified screen number.
+     * @param screen The screen number to draw (not currently used in the implementation).
+     * @throws RemoteException If an error related to remote communication occurs.
+     */
     public void drawStartScreen(int screen)throws RemoteException{
         commandLineInterface.clear();
         commandLineInterface.drawStartScreen(7);
@@ -219,7 +298,12 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
         commandLineInterface.drawChat(file);
     }
 
-    /** Methods for drawing the main gameplay*/
+    /**
+     * Draws the main gameplay screen for a specific player and game.
+     * @param player The player whose screen is being drawn.
+     * @param game The game context in which the player is participating.
+     * @throws RemoteException If an error related to remote communication occurs.
+     */
     public void drawPlayingScreen(Player player, Game game)throws RemoteException{
  //       Thread thread = new Thread(() -> {
             commandLineInterface.clear();
@@ -228,19 +312,30 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
    //     thread.start();
     }
 
-
-
+    /**
+     * Draws the common area of the game for a specific player.
+     * @param game The game context in which the player is participating.
+     * @param player The player whose common area is being drawn.
+     * @throws RemoteException If an error related to remote communication occurs.
+     */
     public void drawCommonArea(Game game, Player player)throws RemoteException{
         commandLineInterface.clear();
         commandLineInterface.drawCommonArea(game, player);
     }
 
-
-
+    /**
+     * Draws the final screen of the game after it has concluded.
+     * @param game The game context that has concluded.
+     * @throws RemoteException If an error related to remote communication occurs.
+     */
     public void drawFinalScreen(Game game)throws RemoteException{
         commandLineInterface.clear();
        commandLineInterface.drawFinalScreen(game);
     }
+
+    /**
+     * Getters and Setters
+     * */
 
     public boolean isTurnFlag() {
         return turnFlag;

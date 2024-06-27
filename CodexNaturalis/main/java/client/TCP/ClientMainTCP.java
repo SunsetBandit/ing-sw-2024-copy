@@ -27,23 +27,59 @@ import java.util.*;
 import java.util.concurrent.TimeUnit;
 
 //FUNCTIONING CLASS CLIENT MAIN RMI non toccare NON Toccare
+/**
+ * The client main with socket connection
+ * */
+
 public class ClientMainTCP<T> {
+    /**
+     * Boolean to check if it is connected or not
+     * */
     private static boolean TCPconnection = true;
+    /**
+     * Cli associated to the client
+     * */
     private static CommandLineInterface cli = new CommandLineInterface();
+    /**
+     * Nickname that identify uniquely the player
+     * */
     private static String nickname;  // identificatore univoco del giocatore
+    /**
+     * Id that identify uniquely the game
+     * */
     private static int id = 0;// identificatore univoco della partita
+    /**
+     * Game controller associated to the client
+     * */
     private static GameControllerInterface gameController;
+
     private static Scanner s;
+
     private static SkeletonInterface client;
+    /**
+     * Server associated to the client
+     * */
     private static GameManagerControllerInterface server;
+
     private static ObjectOutputStream outputStream;
+
     private static ObjectInputStream inputStream;
+
     private static Object response;
+
+    /**
+     * Generic Constructor
+     * */
 
     public ClientMainTCP() throws RemoteException {
     }
 
+    /**
+     * Main
+     * */
+
     public  synchronized static void main(String[] argv) {
+
         try (Socket socket = new Socket("127.0.0.1", 5090);
              Socket heartbeatSocket = new Socket("127.0.0.1", 5091);
              Socket heartbeatSocket2 = new Socket ("127.0.0.1", 5092))
@@ -76,10 +112,6 @@ public class ClientMainTCP<T> {
 
             // Uncomment these methods if you have implementations for them
             chooseNickname();
-            // lobby();
-            // objective();
-            // startercard();
-            // mainGame();
 
         } catch (Exception e) {
             System.out.println("[System] Server failed: " + e);
@@ -91,9 +123,12 @@ public class ClientMainTCP<T> {
 
 
     /**
-     * Choosing a nickname:
+     * Choosing a nickname and setting it:
+     * @throws NicknameAlreadyTakenException nickname has already been taken
+     * @throws CrashedPlayerReturnException in the case you are crashed:
+     * you will be redirected in the current state of the game
      */
-    private  /*synchronized*/ static void chooseNickname() throws Exception {
+    private static void chooseNickname() throws Exception {
         while (true) {
             try {
                 System.out.println("Enter Your name and press Enter:");
@@ -168,7 +203,6 @@ public class ClientMainTCP<T> {
 
         }
 
-        // message print on the server
         String msg = nickname + " got connected";
         outputStream.writeObject("send");
         outputStream.flush();
@@ -180,9 +214,18 @@ public class ClientMainTCP<T> {
     }
 
     /**
-     * Lobby loop:
+     * Handles the lobby for joining or creating a game.
+     * This method repeatedly displays the lobby and prompts the user to either join an existing game or create a new one.
+     * Depending on the user's input, it processes the request and handles various exceptions that may occur during
+     * the operation, such as invalid number format, game being full, or no available games.
+     * If the user chooses to join a game, the method requests the list of available games, prompts the user for a game ID,
+     * and attempts to join the specified game. If successful, the user is prompted to select a color for the game.
+     * If the user chooses to create a new game, the method sends a request to create a game, displays the new game ID,
+     * and prompts the user to select a color for the game.
+     * After a successful join or create operation, the method sets up the game controller and prepares for the game start.
+     * @throws Exception if an unexpected error occurs during the lobby operations
      */
-    private /*synchronized*/ static void lobby() throws Exception {
+    private static void lobby() throws Exception {
         label:
         while (true) {
             drawLobby();
@@ -255,7 +298,18 @@ public class ClientMainTCP<T> {
         preGame();
     }
 
-    private /*synchronized*/ static void preGame() throws Exception {
+
+    /**
+     * Handles the pre-game lobby operations.
+     * This method checks if the game has started and, if not, continually displays the lobby status and waits for the
+     * host to start the game. It allows the host to start the game and other players to exit the game if desired.
+     * If the user is the host, they have the option to start the game. If the user is not the host, they wait for the
+     * host to start the game. Users can also exit the current game and return to the lobby.
+     * Various exceptions are handled, including cases where the user tries to start the game without being the host or
+     * without enough players.
+     * @throws Exception if an unexpected error occurs during the pre-game operations
+     */
+    private static void preGame() throws Exception {
 
         cicle:
 
@@ -266,7 +320,7 @@ public class ClientMainTCP<T> {
 
         boolean isStarted = (boolean) handleResponse(inputStream.readObject());
 
-        while (!isStarted) {
+        while (!isStarted) {//todo once it bugged, understand why
             drawLobby();
 
             outputStream.writeObject("isHost");
@@ -345,9 +399,13 @@ public class ClientMainTCP<T> {
 
 
     /**
-     * First turn:
+     * Handles the selection of an objective card at the beginning of the game.
+     * This method displays the player's objective hand and prompts them to select one of the two available objective cards.
+     * The player can pick an objective card by entering the corresponding command (!0 or !1).
+     * The selected objective card is then sent to the server, and the method proceeds to the next phase of the game.
+     * @throws Exception if an unexpected error occurs during the objective card selection process
      */
-    private /*synchronized*/ static void objective() throws Exception {
+    private static void objective() throws Exception {
         label:
         while (true) {
             try {
@@ -386,7 +444,14 @@ public class ClientMainTCP<T> {
         startercard();
     }
 
-
+    /**
+     * Handles the placement of the starter card and draws the starting hand for the player.
+     * This method prompts the player to choose a side to place their starter card (front or back).
+     * Depending on the player's choice, it sends the corresponding request to the server to place the starter card.
+     * After placing the card, the method then sends a request to draw the player's starting hand.
+     * Once the starter card is placed and the starting hand is drawn, the method proceeds to the main game phase.
+     * @throws Exception if an unexpected error occurs during the starter card placement process
+     */
     private synchronized static void startercard() throws Exception {
         try {
             drawPlayingScreen();
@@ -451,10 +516,16 @@ public class ClientMainTCP<T> {
 
 
     /**
-     * Main game loop:
+     * Handles the main game loop.
+     * This method continuously processes player commands while the game is in progress. It displays the game screen and
+     * waits for user input to perform various actions such as viewing the common area, placing a card, drawing a card,
+     * viewing help, or chatting with other players.
+     * The method ensures that the correct game state and flags are checked before allowing certain actions. It handles
+     * various exceptions that may occur during gameplay.
+     * Once the game state is identified as ENDED, it displays the final screen and exits the game.
+     * @throws Exception if an unexpected error occurs during the main game operations
      */
-
-    private /*synchronized*/ static void mainGame() throws Exception {
+    private static void mainGame() throws Exception {
 
         Player.GameState gameState = getGameState();
 
@@ -769,7 +840,7 @@ public class ClientMainTCP<T> {
 
 //
                         break;
-                    default:
+                    default: //todo: write in the chat
                         break;
                 }
             } catch (Exception e) {
@@ -790,9 +861,16 @@ public class ClientMainTCP<T> {
         }
 
 
-    } //fine main game loop
+    }
 
-
+    /**
+     * Starts a file watcher thread that monitors changes to a specified file and updates the chat display when the file is modified.
+     * This method sets up a {@link WatchService} to monitor the specified file path for modification events.
+     * When a modification event is detected, the chat display is updated by calling {@code client.drawChat(chat)}.
+     * The file watcher runs on a separate daemon thread to avoid blocking the main program flow.
+     * @param filePath the path of the file to be monitored for changes
+     * @return the file watcher thread, or {@code null} if an I/O error occurs while setting up the watch service
+     */
     private static Thread startFileWatcher(String filePath) {
         Path path = Paths.get(filePath);
         try {
@@ -824,7 +902,7 @@ public class ClientMainTCP<T> {
             return fileWatcherThread;
         } catch (IOException e) {
             e.printStackTrace();
-            return null; //bo cambiare
+            return null;
         }
 
     }
@@ -832,6 +910,16 @@ public class ClientMainTCP<T> {
 
     }
 
+    /**
+     * Sets the color for a player in the game.
+     * This method sends a request to the server to set the color for a specified player. The allowed colors are "blue",
+     * "red", "yellow", "green", and "black". If the provided color is not valid, an {@link InvalidColorException} is thrown.
+     * @param id       the game ID
+     * @param nickname the player's nickname
+     * @param color    the color to be set for the player
+     * @throws InvalidColorException if the provided color is not one of the allowed colors
+     * @throws Exception             if an error occurs during communication with the server
+     */
     private static void setColor(int id, String nickname, String color) throws Exception {
         if (color.equalsIgnoreCase("blue") || color.equalsIgnoreCase("red") || color.equalsIgnoreCase("yellow") || color.equalsIgnoreCase("green") || color.equalsIgnoreCase("black")) {
             outputStream.writeObject("setColor");
@@ -854,7 +942,20 @@ public class ClientMainTCP<T> {
 
     }
 
-
+    /**
+     * Allows the player to select a color for their character in the game.
+     * This method repeatedly prompts the player to pick a color from the available options and sends a request to the
+     * server to set the chosen color. The available colors are "blue", "red", "yellow", "green", and "black". If the
+     * selected color is invalid, an {@link InvalidColorException} is thrown. The method exits if the game state changes
+     * to {@link Player.GameState#OBJECTIVE}.
+     * @param cli      the command line interface used to interact with the player
+     * @param client   the client interface for communicating with the server
+     * @param nickname the player's nickname
+     * @param id       the game ID
+     * @param s        the scanner used for input
+     * @param server   the game manager controller interface
+     * @throws Exception if an error occurs during communication with the server or if an invalid color is selected
+     */
     private synchronized static void selectColor(CommandLineInterface cli, SkeletonInterface client, String nickname, int id, Scanner s, GameManagerControllerInterface server) throws Exception {
         while (true) {
             try {
@@ -901,6 +1002,16 @@ public class ClientMainTCP<T> {
 
     }
 
+    /**
+     * Handles the response received from the server.
+     * If the response is an instance of {@link Exception}, it prints the exception message,
+     * rethrows the exception preserving its original stack trace, and throws the rethrown
+     * exception. If the exception message is {@code null}, it sets the message to "null".
+     * If the response is not an exception, it returns the response object.
+     * @param response the response object received from the server
+     * @return the response object if it's not an exception
+     * @throws Exception if the response is an exception, rethrown with preserved stack trace
+     */
     private synchronized static Object handleResponse(Object response) throws Exception {
 
         if (response instanceof Exception receivedException) {
@@ -931,6 +1042,10 @@ public class ClientMainTCP<T> {
         }
     }
 
+    /**
+     * Setters and getters
+     * */
+
     private synchronized static void setId() throws Exception {
         outputStream.writeObject("getGameIdFromNickname");
         outputStream.flush();
@@ -956,6 +1071,12 @@ public class ClientMainTCP<T> {
 
     }
 
+    /**
+     * Retrieves a player's information from the server based on the provided nickname.
+     * @param nick the nickname of the player to search for
+     * @return the Player object containing the player's details
+     * @throws Exception if there are any issues during the retrieval process
+     */
     private static Player findPlayerByNickname(String nick) throws Exception {
         outputStream.writeObject("findPlayerByNickname");
         outputStream.flush();
@@ -1024,6 +1145,9 @@ public class ClientMainTCP<T> {
         return player;
     }
 
+    /**
+     * Draws the playing screen
+     * */
     synchronized static void drawPlayingScreen() throws Exception {
         cli.clear();
         Player player = findPlayerByNickname(nickname);
@@ -1035,8 +1159,14 @@ public class ClientMainTCP<T> {
 
     }
 
+    /**
+     * Draws the lobby screen based on the current state received from the server.
+     * This method updates the CLI with lobby information retrieved from the server.
+     * @throws Exception if there are any issues during the communication with the server
+     */
     static  void drawLobby() throws Exception {
 
+        //TODO AGGIORNARE DA GETGAMEMANAGER IN GUI SOCKET!!!
         cli.clear();
         outputStream.writeObject("drawLobby");
         outputStream.flush();
@@ -1067,12 +1197,19 @@ public class ClientMainTCP<T> {
 
     }
 
+    /**
+     * Draws Objective hand
+     * @throws Exception
+     * */
     private static synchronized void drawObjectiveHand() throws Exception {
         cli.clear();
         Player player = findPlayerByNickname(nickname);
         cli.drawObjectiveHand(player);
     }
 
+    /**
+     * Draws Common area
+     * @throws Exception*/
     private synchronized static void drawCommonArea() throws Exception {
 
         cli.clear();
@@ -1089,6 +1226,10 @@ public class ClientMainTCP<T> {
 
     }
 
+    /**
+     * Getter of Game Manager
+     * @throws Exception
+     * */
     private static GameManager getGameManager() throws Exception {
         outputStream.writeObject("drawLobby");
         outputStream.flush();
@@ -1118,6 +1259,12 @@ public class ClientMainTCP<T> {
         return gameManager;
     }
 
+    /**
+     * Retrieves a Game object from the server based on the provided ID.
+     * @param idd the ID of the game to retrieve
+     * @return the Game object corresponding to the given ID
+     * @throws Exception if there are any issues during the communication with the server
+     */
     private static Game findGameById(int idd) throws Exception {
         outputStream.writeObject("findGameById");
         outputStream.flush();
