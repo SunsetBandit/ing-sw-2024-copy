@@ -210,7 +210,7 @@ public class GameManager implements Serializable{
                     for (Player p: game.getPlayers()){
                         waitingPlayers.remove(p);
                     }
-                    findGameControllerByGameId(game.getId()).createChatFile();//todo check it
+                    findGameControllerByGameId(game.getId()).createChatFile();
                     game.setStarted(true);
                 }else{
                     throw new NotEnoughPlayersException("Not enough players to start.");
@@ -261,7 +261,7 @@ public class GameManager implements Serializable{
                 }
             }else{
                     if(player.getColor()!=null)game.addToAvailableColors(player.getColor());
-                findGameControllerByGameId(game.getId()).deleteChatFile();//todo check it
+                findGameControllerByGameId(game.getId()).deleteChatFile();
                     game.removePlayer(player);
                     selectedGame.remove(player,game);
                 games.remove(game);
@@ -402,7 +402,7 @@ public class GameManager implements Serializable{
                   }
               }catch(RemoteException e){
                   System.out.println("eccezione remota "+ player);
-                  // aggiungere gestione todo
+                  // aggiungere gestione todo perchè mi manda eccezione ma i crashed player non dovrebbero stare qui
               }
           }
 

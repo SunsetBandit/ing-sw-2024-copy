@@ -266,7 +266,7 @@ public class ClientMainTCP<T> {
 
         boolean isStarted = (boolean) handleResponse(inputStream.readObject());
 
-        while (!isStarted) {//todo once it bugged, understand why
+        while (!isStarted) {
             drawLobby();
 
             outputStream.writeObject("isHost");
@@ -769,7 +769,7 @@ public class ClientMainTCP<T> {
 
 //
                         break;
-                    default: //todo: write in the chat
+                    default:
                         break;
                 }
             } catch (Exception e) {
@@ -784,11 +784,6 @@ public class ClientMainTCP<T> {
             cli.drawFinalScreen(game);
             System.out.println("gioco finito");
 
-//
-//            outputStream.writeObject("exitGame");
-//            outputStream.writeObject(id);
-//            outputStream.writeObject(nickname);
-            //server.exitGame(id, nickname);  //todo questo esplode, risolvere
         } catch (Exception e) {
             e.printStackTrace();
             throw new RuntimeException(e);
@@ -1042,7 +1037,6 @@ public class ClientMainTCP<T> {
 
     static  void drawLobby() throws Exception {
 
-        //TODO AGGIORNARE DA GETGAMEMANAGER IN GUI SOCKET!!!
         cli.clear();
         outputStream.writeObject("drawLobby");
         outputStream.flush();

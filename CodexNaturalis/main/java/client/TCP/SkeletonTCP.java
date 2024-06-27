@@ -16,7 +16,6 @@ import java.rmi.server.UnicastRemoteObject;
 import java.util.Date;
 import java.util.concurrent.TimeUnit;
 
-//todo aggiungere sistema di semafori per thread, serve?
 public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterface, Serializable {
 
     private  class ConnectionSignal extends Thread {
@@ -48,7 +47,6 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
                     throw new RuntimeException(e);
                 } catch (IOException e) {
                     Thread.currentThread().interrupt();
-                   // throw new RuntimeException(e); //todo commentare
                 }
         }
     }
@@ -141,7 +139,7 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
                         throw new RuntimeException(e);
                     } catch (Exception e) {
                         Thread.currentThread().interrupt();
-                     //   throw new RuntimeException(e); //todo commentare
+
                     }
                 }
                 } catch(RemoteException e){
@@ -200,7 +198,7 @@ public class SkeletonTCP extends UnicastRemoteObject implements SkeletonInterfac
     public void freeze(int timeout) throws RemoteException, InterruptedException {
         TimeUnit.SECONDS.sleep(timeout);
     }
-    public void send(String s)throws RemoteException{//todo pensare comando per stampa gui
+    public void send(String s)throws RemoteException{//todo ragionare stampa gui
             System.out.println(s);
             messageToChat(s);
     }

@@ -139,7 +139,7 @@ public class Verifier implements Serializable {
 
         boolean isEnable = true;
 
-        HashMap<Item, Integer> occurrences =  new HashMap<>(grid.getCounter());  //todo check debug placing a forbidden gold
+        HashMap<Item, Integer> occurrences =  new HashMap<>(grid.getCounter());
 
         ArrayList<Item> costList = card.getCost();
 

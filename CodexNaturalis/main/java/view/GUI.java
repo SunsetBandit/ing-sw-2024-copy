@@ -1483,7 +1483,7 @@ public class GUI extends Application {
 
                 card.setOnMouseClicked(mouseEvent -> {
                     try {
-                        gameController.flipCard(nickname, card.getAssociatedObject().getPlayingCard().getId());//todo check
+                        gameController.flipCard(nickname, card.getAssociatedObject().getPlayingCard().getId());
                         drawHand(playerHand, nickname);
                     } catch (RemoteException e) {
                         throw new RuntimeException(e);

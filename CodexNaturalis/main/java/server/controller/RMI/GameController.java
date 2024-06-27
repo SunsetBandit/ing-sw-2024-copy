@@ -325,7 +325,6 @@ public class GameController extends UnicastRemoteObject implements Serializable,
                     player.setGameState(Player.GameState.MAINGAME);
                     game.getGameNotifier().Turn();
                 }
-                //todo tcp
             } catch (IOException | ClassNotFoundException e) {
                 throw new RuntimeException(e);
             }
@@ -416,7 +415,6 @@ public class GameController extends UnicastRemoteObject implements Serializable,
 
               }
                addObjectivesPoints(player);
-            //  player.setGameState(Player.GameState.ENDED); //todo questa da problemi con il socket per le sequenze di eventi
                game.getGameNotifier().Turn();
 
            }

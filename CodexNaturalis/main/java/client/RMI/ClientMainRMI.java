@@ -219,7 +219,7 @@ public class ClientMainRMI {
             private static void preGame() throws RemoteException, InterruptedException {
 
                 cicle:
-                while(!server.getGameManager().findGameById(id).isStarted()){//todo once it bugged, understand why
+                while(!server.getGameManager().findGameById(id).isStarted()){
                     cli.clear();
                     client.drawLobby(server.getGameManager(), 2);
 
@@ -622,7 +622,7 @@ public class ClientMainRMI {
 
 //
                             break;
-                        default: //todo: write in the chat
+                        default:
                             break;
                     }
                 } catch (Exception e) {
@@ -632,7 +632,7 @@ public class ClientMainRMI {
             try {
                 System.out.println("gioco finito");
                 String color = s.nextLine().trim();
-                server.exitGame(id, nickname);  //todo questo esplode, risolvere
+                server.exitGame(id, nickname);
             } catch (Exception e) {
                 e.printStackTrace();
                 throw new RuntimeException(e);
