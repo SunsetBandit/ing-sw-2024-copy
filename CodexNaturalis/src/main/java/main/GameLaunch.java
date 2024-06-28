@@ -1,4 +1,4 @@
-package main.java;
+package main.java.main;
 
 import main.java.client.RMI.ClientMainRMI;
 import main.java.client.TCP.ClientMainTCP;
@@ -23,11 +23,11 @@ public class GameLaunch {
                     System.exit(1);
                 }else{
 
-                        if(args[1].equals("-rmi")){
-                            ClientMainRMI.main(args);
-                        }else{
-                            ClientMainTCP.main(args);
-                        }
+                    if(args[1].equals("-rmi")){
+                        ClientMainRMI.main(args);
+                    }else{
+                        ClientMainTCP.main(args);
+                    }
 
                 }
                 break;
@@ -36,7 +36,7 @@ public class GameLaunch {
                     System.err.println("Too many arguments.");
                     System.exit(1);
                 }else{
-                    GUI.launch(args);
+                    GUI.main(args);
                 }
                 break;
             default:

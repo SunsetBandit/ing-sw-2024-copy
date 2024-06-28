@@ -55,7 +55,7 @@ public class Skeleton extends UnicastRemoteObject implements SkeletonInterface, 
     private boolean turnFlag = false;
     private boolean drawFlag= false;
     private boolean placeFlag= false;
-    String CHAT_FILE = "main/resources/systemchat";
+    String CHAT_FILE = "systemchat";
     private String nickname;
 
     /**

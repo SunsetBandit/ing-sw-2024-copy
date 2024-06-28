@@ -28,7 +28,10 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Rectangle;
-import javafx.stage.*;
+import javafx.stage.Modality;
+import javafx.stage.Screen;
+import javafx.stage.Stage;
+import javafx.stage.StageStyle;
 import javafx.util.Duration;
 import main.java.Exceptions.*;
 import main.java.client.RMI.Skeleton;
@@ -45,7 +48,10 @@ import main.java.server.remoteInterfaces.GameControllerInterface;
 import main.java.server.remoteInterfaces.GameManagerControllerInterface;
 import main.java.server.remoteInterfaces.SkeletonInterface;
 
-import java.io.*;
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+import java.net.URL;
 import java.nio.file.*;
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
@@ -88,6 +94,10 @@ public class GUI extends Application {
     public GUI() throws RemoteException, NotBoundException {
     }
 
+    public static void main(String[] args) {
+        launch(args);
+    }
+
     /** The GUI starts here where we set up the connection.
      * @param primaryStage the main stage to show*/
     @Override
@@ -101,7 +111,8 @@ public class GUI extends Application {
                 server = (GameManagerControllerInterface) registry.lookup("GameManager");
                 client = new Skeleton(server);
             } catch (RemoteException | NotBoundException e) {
-                throw new RuntimeException(e);
+                System.out.println("[System]: Cannot connect to server.");
+                System.exit(1);
             }
 
         primaryStage.setFullScreen(true);
@@ -1266,65 +1277,73 @@ public class GUI extends Application {
             String cardImagePath = "";
             if (!droppedCard.getPlayingCard().isSide()) {
                 if (cardId < 10) {
-                    cardImagePath = "file:main/resources/Cards/Fronts/00" + cardId + ".png";
+                    cardImagePath = "/Cards/Fronts/00" + cardId + ".png";
                 } else if (cardId < 100) {
-                    cardImagePath = "file:main/resources/Cards/Fronts/0" + cardId + ".png";
+                    cardImagePath = "/Cards/Fronts/0" + cardId + ".png";
                 } else {
-                    cardImagePath = "file:main/resources/Cards/Fronts/" + cardId + ".png";
+                    cardImagePath = "/Cards/Fronts/" + cardId + ".png";
                 }
             } else {
 
                 if (cardId < 11) {
-                    cardImagePath = "file:main/resources/Cards/Backs/001.png";
+                    cardImagePath = "/Cards/Backs/001.png";
                 } else if (cardId < 21) {
-                    cardImagePath = "file:main/resources/Cards/Backs/011.png";
+                    cardImagePath = "/Cards/Backs/011.png";
                 } else if (cardId < 31) {
-                    cardImagePath = "file:main/resources/Cards/Backs/021.png";
+                    cardImagePath = "/Cards/Backs/021.png";
                 } else if (cardId < 41) {
-                    cardImagePath = "file:main/resources/Cards/Backs/031.png";
+                    cardImagePath = "/Cards/Backs/031.png";
                 } else if (cardId < 51) {
-                    cardImagePath = "file:main/resources/Cards/Backs/041.png";
+                    cardImagePath = "/Cards/Backs/041.png";
                 } else if (cardId < 61) {
-                    cardImagePath = "file:main/resources/Cards/Backs/051.png";
+                    cardImagePath = "/Cards/Backs/051.png";
                 } else if (cardId < 71) {
-                    cardImagePath = "file:main/resources/Cards/Backs/061.png";
+                    cardImagePath = "/Cards/Backs/061.png";
                 } else if (cardId < 81) {
-                    cardImagePath = "file:main/resources/Cards/Backs/071.png";
+                    cardImagePath = "/Cards/Backs/071.png";
                 } else if (cardId < 87) {
-                    cardImagePath = "file:main/resources/Cards/Backs/0" + cardId + ".png";
+                    cardImagePath = "/Cards/Backs/0" + cardId + ".png";
                 } else if (cardId < 102) {
-                    cardImagePath = "file:main/resources/Cards/Backs/087.png";
+                    cardImagePath = "/Cards/Backs/087.png";
                 } else {
-                    cardImagePath = "file:main/resources/Cards/Backs/" + cardId + ".png";
+                    cardImagePath = "/Cards/Backs/" + cardId + ".png";
                 }
             }
 
 
-            ImageView imageView = new ImageView(new Image(cardImagePath, cardX, cardY, false, false));
-            imageView.setFitWidth(cardX);
-            imageView.setFitHeight(cardY);
-            imageView.setPreserveRatio(true);
+            URL imageUrl = getClass().getResource(cardImagePath);
+            if (imageUrl == null) {
+                System.err.println("Impossibile trovare l'immagine: " + cardImagePath);
+            } else {
+                // Carica l'immagine dall'URL
+                Image image = new Image(imageUrl.toExternalForm());
 
-            // Create CardView containing the ImageView
-            CardView cardView = new CardView(droppedCard, imageView);
+                ImageView imageView = new ImageView(image);
+                imageView.setFitWidth(cardX);
+                imageView.setFitHeight(cardY);
+                imageView.setPreserveRatio(true);
 
-            // Add the CardView to the pane
-            pane.getChildren().add(cardView);
+                // Aggiungi l'ImageView a dove serve nel tuo layout
+                // Ad esempio, aggiungi a un'istanza di Pane o ad un altro layout JavaFX
+                pane.getChildren().add(imageView);
 
-            // Use listeners to center the imageView when the pane's size changes
-            pane.widthProperty().addListener((obs, oldVal, newVal) -> {
+                // Use listeners to center the imageView when the pane's size changes
+                pane.widthProperty().addListener((obs, oldVal, newVal) -> {
+                    imageView.setTranslateX((pane.getWidth() - imageView.getFitWidth()) / 2);
+                });
+
+                pane.heightProperty().addListener((obs, oldVal, newVal) -> {
+                    imageView.setTranslateY((pane.getHeight() - imageView.getFitHeight()) / 2);
+                });
+
+                // Initial positioning
                 imageView.setTranslateX((pane.getWidth() - imageView.getFitWidth()) / 2);
-            });
-
-            pane.heightProperty().addListener((obs, oldVal, newVal) -> {
                 imageView.setTranslateY((pane.getHeight() - imageView.getFitHeight()) / 2);
-            });
 
-            // Initial positioning
-            imageView.setTranslateX((pane.getWidth() - imageView.getFitWidth()) / 2);
-            imageView.setTranslateY((pane.getHeight() - imageView.getFitHeight()) / 2);
+                pane.setViewOrder(-numCardPlaced[0]);
+            }
 
-            pane.setViewOrder(-numCardPlaced[0]);
+
         }
 
         /**
@@ -1352,10 +1371,10 @@ public class GUI extends Application {
                     Deck<GoldCard> goldDeck = server.getGameManager().findGameById(server.getGameIdFromNickname(nickname)).getCommonArea().getGoldDeck();
                     GoldCard topGold = goldDeck.getCards().get(goldDeck.getIndexOfTheHeadCard());
                     switch (topGold.getKingdom()) {
-                        case MUSHROOM -> image = new Image("file:main/resources/Cards/Backs/041.png");
-                        case PLANT -> image = new Image("file:main/resources/Cards/Backs/051.png");
-                        case ANIMAL -> image = new Image("file:main/resources/Cards/Backs/061.png");
-                        case INSECT -> image = new Image("file:main/resources/Cards/Backs/071.png");
+                        case MUSHROOM -> image = new Image(getClass().getResourceAsStream("/Cards/Backs/041.png"));
+                        case PLANT -> image = new Image(getClass().getResourceAsStream("/Cards/Backs/051.png"));
+                        case ANIMAL -> image = new Image(getClass().getResourceAsStream("/Cards/Backs/061.png"));
+                        case INSECT -> image = new Image(getClass().getResourceAsStream("/Cards/Backs/071.png"));
                     }
                     imageView = new ImageView();
                     break;
@@ -1363,10 +1382,10 @@ public class GUI extends Application {
                     Deck<ResourceCard> resourceDeck = server.getGameManager().findGameById(server.getGameIdFromNickname(nickname)).getCommonArea().getResourceDeck();
                     ResourceCard topRes = resourceDeck.getCards().get(resourceDeck.getIndexOfTheHeadCard());
                     switch (topRes.getKingdom()) {
-                        case MUSHROOM -> image = new Image("file:main/resources/Cards/Backs/001.png");
-                        case PLANT -> image = new Image("file:main/resources/Cards/Backs/011.png");
-                        case ANIMAL -> image = new Image("file:main/resources/Cards/Backs/021.png");
-                        case INSECT -> image = new Image("file:main/resources/Cards/Backs/031.png");
+                        case MUSHROOM -> image = new Image(getClass().getResourceAsStream("/Cards/Backs/001.png"));
+                        case PLANT -> image = new Image(getClass().getResourceAsStream("/Cards/Backs/011.png"));
+                        case ANIMAL -> image = new Image(getClass().getResourceAsStream("/Cards/Backs/021.png"));
+                        case INSECT -> image = new Image(getClass().getResourceAsStream("/Cards/Backs/031.png"));
                     }
                     break;
             }
@@ -1470,13 +1489,13 @@ public class GUI extends Application {
                 int cardId = goldCard.getId();
                 String cardImagePath;
                 if (cardId < 10) {
-                    cardImagePath = "file:main/resources/Cards/Fronts/00" + cardId + ".png";
+                    cardImagePath = "/Cards/Fronts/00" + cardId + ".png";
                 } else if (cardId < 100) {
-                    cardImagePath = "file:main/resources/Cards/Fronts/0" + cardId + ".png";
+                    cardImagePath = "/Cards/Fronts/0" + cardId + ".png";
                 } else {
-                    cardImagePath = "file:main/resources/Cards/Fronts/" + cardId + ".png";
+                    cardImagePath = "/Cards/Fronts/" + cardId + ".png";
                 }
-                Image cardImage = new Image(cardImagePath, cardX, cardY, false, false);
+                Image cardImage = new Image(getClass().getResourceAsStream(cardImagePath), cardX, cardY, false, false);
                 PlayableCard playableCard = new PlayableCard(goldCard);
                 CardView card = new CardView(playableCard, new ImageView(cardImage));
                 card.getImageView().setFitWidth(cardX);
@@ -1513,13 +1532,13 @@ public class GUI extends Application {
                 int cardId = resourceCard.getId();
                 String cardImagePath;
                 if (cardId < 10) {
-                    cardImagePath = "file:main/resources/Cards/Fronts/00" + cardId + ".png";
+                    cardImagePath = "/Cards/Fronts/00" + cardId + ".png";
                 } else if (cardId < 100) {
-                    cardImagePath = "file:main/resources/Cards/Fronts/0" + cardId + ".png";
+                    cardImagePath = "/Cards/Fronts/0" + cardId + ".png";
                 } else {
-                    cardImagePath = "file:main/resources/Cards/Fronts/" + cardId + ".png";
+                    cardImagePath = "/Cards/Fronts/" + cardId + ".png";
                 }
-                Image cardImage = new Image(cardImagePath, cardX, cardY, false, false);
+                Image cardImage = new Image(getClass().getResourceAsStream(cardImagePath), cardX, cardY, false, false);
                 PlayableCard playableCard = new PlayableCard(resourceCard);
                 CardView card = new CardView(playableCard, new ImageView(cardImage));
                 card.getImageView().setFitWidth(cardX);
@@ -1568,13 +1587,13 @@ public class GUI extends Application {
                 int cardId = oc.getId();
                 String cardImagePath = "";
                 if (cardId < 10) {
-                    cardImagePath = "file:main/resources/Cards/Fronts/00" + cardId + ".png";
+                    cardImagePath = "/Cards/Fronts/00" + cardId + ".png";
                 } else if (cardId < 100) {
-                    cardImagePath = "file:main/resources/Cards/Fronts/0" + cardId + ".png";
+                    cardImagePath = "/Cards/Fronts/0" + cardId + ".png";
                 } else {
-                    cardImagePath = "file:main/resources/Cards/Fronts/" + cardId + ".png";
+                    cardImagePath = "/Cards/Fronts/" + cardId + ".png";
                 }
-                Image cardImage = new Image(cardImagePath, cardX, cardY, false, false);
+                Image cardImage = new Image(getClass().getResourceAsStream(cardImagePath), cardX, cardY, false, false);
                 ImageView card = new ImageView(cardImage);
                 objectiveHand.getChildren().add(card);
 
@@ -1619,38 +1638,38 @@ public class GUI extends Application {
                 String cardImagePath = "";
                 if (!((PlayableCard) rc).getPlayingCard().isSide()) {
                     if (cardId < 10) {
-                        cardImagePath = "file:main/resources/Cards/Fronts/00" + cardId + ".png";
+                        cardImagePath = "/Cards/Fronts/00" + cardId + ".png";
                     } else if (cardId < 100) {
-                        cardImagePath = "file:main/resources/Cards/Fronts/0" + cardId + ".png";
+                        cardImagePath = "/Cards/Fronts/0" + cardId + ".png";
                     } else {
                         cardImagePath = "file:main/resources/Cards/Fronts/" + cardId + ".png";
                     }
                 } else {
                     if (cardId < 11) {
-                        cardImagePath = "file:main/resources/Cards/Backs/001.png";
+                        cardImagePath = "/Cards/Backs/001.png";
                     } else if (cardId < 21) {
-                        cardImagePath = "file:main/resources/Cards/Backs/011.png";
+                        cardImagePath = "/Cards/Backs/011.png";
                     } else if (cardId < 31) {
-                        cardImagePath = "file:main/resources/Cards/Backs/021.png";
+                        cardImagePath = "/Cards/Backs/021.png";
                     } else if (cardId < 41) {
-                        cardImagePath = "file:main/resources/Cards/Backs/031.png";
+                        cardImagePath = "/Cards/Backs/031.png";
                     } else if (cardId < 51) {
-                        cardImagePath = "file:main/resources/Cards/Backs/041.png";
+                        cardImagePath = "/Cards/Backs/041.png";
                     } else if (cardId < 61) {
-                        cardImagePath = "file:main/resources/Cards/Backs/051.png";
+                        cardImagePath = "/Cards/Backs/051.png";
                     } else if (cardId < 71) {
-                        cardImagePath = "file:main/resources/Cards/Backs/061.png";
+                        cardImagePath = "/Cards/Backs/061.png";
                     } else if (cardId < 81) {
-                        cardImagePath = "file:main/resources/Cards/Backs/071.png";
+                        cardImagePath = "/Cards/Backs/071.png";
                     } else if (cardId < 87) {
-                        cardImagePath = "file:main/resources/Cards/Backs/0" + cardId + ".png";
+                        cardImagePath = "/Cards/Backs/0" + cardId + ".png";
                     } else if (cardId < 102) {
-                        cardImagePath = "file:main/resources/Cards/Backs/087.png";
+                        cardImagePath = "/Cards/Backs/087.png";
                     } else {
-                        cardImagePath = "file:main/resources/Cards/Backs/" + cardId + ".png";
+                        cardImagePath = "/Cards/Backs/" + cardId + ".png";
                     }
                 }
-                Image cardImage = new Image(cardImagePath, cardX, cardY, false, false);
+                Image cardImage = new Image(getClass().getResourceAsStream(cardImagePath), cardX, cardY, false, false);
                 CardView card = new CardView((PlayableCard) rc, new ImageView(cardImage));
                 card.getImageView().setFitWidth(cardX);
                 card.getImageView().setFitHeight(cardY);
@@ -1811,9 +1830,8 @@ public class GUI extends Application {
             double screenWidth = bounds.getWidth();
             double screenHeight = bounds.getHeight();
 
-            File file = new File("main/resources/loginBackground.jpg");
-            String imageUrl = file.toURI().toString();
-            Image backgroundImage = new Image(imageUrl);
+
+            Image backgroundImage = new Image(getClass().getResourceAsStream("/loginBackground.jpg"));
 
 
             // Create a background image
@@ -1827,7 +1845,8 @@ public class GUI extends Application {
 
 
             // Create the image view
-            Image image = new Image("codexlogo1.png");
+            Image image = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/codexlogo1.png")));
+
             ImageView imageView = new ImageView(image);
 
             // Bind image dimensions to stage dimensions for resizing
@@ -2088,9 +2107,7 @@ public class GUI extends Application {
         }
 
 
-        public static void main(String[] args) {
-            launch(args);
-        }
+
 
 
     }

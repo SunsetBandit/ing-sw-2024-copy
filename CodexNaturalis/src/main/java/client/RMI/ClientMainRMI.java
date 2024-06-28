@@ -74,7 +74,7 @@ public class ClientMainRMI {
 
         } catch(Exception e){
             System.out.println("[System] Server failed: " + e);
-            e.printStackTrace();
+            //e.printStackTrace();
         }
         //keep sending msgs
         System.out.println("End of the game");

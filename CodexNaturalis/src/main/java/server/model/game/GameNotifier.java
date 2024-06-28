@@ -1,17 +1,13 @@
 package main.java.server.model.game;
 
-import com.beust.ah.A;
-import main.java.server.model.card.ObjectiveCard;
 import main.java.server.model.player.Player;
-import main.java.server.remoteInterfaces.GameControllerInterface;
-import main.java.server.remoteInterfaces.SkeletonInterface;
 
-import java.io.*;
+import java.io.IOException;
+import java.io.ObjectOutputStream;
+import java.io.Serializable;
 import java.rmi.RemoteException;
 import java.util.ArrayList;
 import java.util.Iterator;
-import java.util.Map;
-import java.util.concurrent.TimeUnit;
 
 public class GameNotifier implements Serializable {
     /**
@@ -230,7 +226,7 @@ public class GameNotifier implements Serializable {
         }
             long startTime = System.currentTimeMillis();
 
-            while(System.currentTimeMillis() - startTime < 10000){//todo 600000
+            while(System.currentTimeMillis() - startTime < 30000){
                  crashedPlayers = 0;
                 ArrayList<Player> pp = game.getPlayers();
                 for (Player player : pp) {
@@ -318,7 +314,7 @@ public class GameNotifier implements Serializable {
      * @throws InterruptedException
      * */
     public void checkEndGame(Player player) throws RemoteException, InterruptedException {
-            if (player.getPlayerArea().getScore()>=1){ //todo >= 20
+            if (player.getPlayerArea().getScore()>=1){
                 this.endOfTheGame("\n!!!ENDGAME!!!\n" + player.getNickname()+ " has reached 20 points, the game will end next turn");
 
             }

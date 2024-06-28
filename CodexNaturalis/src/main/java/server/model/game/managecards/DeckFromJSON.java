@@ -15,7 +15,7 @@ public class DeckFromJSON<T> extends Deck implements Serializable {
     public DeckFromJSON(String fileJSONtoInitializeDeck) {
         ObjectMapper mapper = new ObjectMapper();
         try {
-            InputStream inputStream = getClass().getClassLoader().getResourceAsStream(fileJSONtoInitializeDeck);
+            InputStream inputStream = getClass().getResourceAsStream(fileJSONtoInitializeDeck);
             if (inputStream == null) {
                 throw new IOException("Resource " + fileJSONtoInitializeDeck + " not found");
             }

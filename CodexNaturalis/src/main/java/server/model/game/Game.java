@@ -4,7 +4,6 @@ import main.java.Exceptions.*;
 import main.java.server.model.card.ObjectiveCard;
 import main.java.server.model.player.Player;
 
-import java.io.Serial;
 import java.io.Serializable;
 import java.util.*;
 
@@ -130,10 +129,10 @@ public class Game implements Serializable {
      * */
     private void initializeCommonArea() {
         commonArea = new CommonArea(2, 2, 2,
-                "json/resource.json",
-                "json/gold.json",
-                "json/starter.json",
-                "json/objective.json");
+                "/json/resource.json",
+                "/json/gold.json",
+                "/json/starter.json",
+                "/json/objective.json");
 
         /*riporto path relativi, ho dovuto mettere quelli assoluti per poter andare avanti a fare altro prchè altrimenti non mi girava il codice
                 "main/resources/json/resource.json",
