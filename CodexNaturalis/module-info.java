@@ -14,14 +14,14 @@ module PSP43 {
     requires org.slf4j;
 
 
-    exports main.java.view;
-    exports main.java.server.model.card;
-    exports main.java.server.remoteInterfaces to java.rmi;
-    exports main.java.server.model.game;
-    exports main.java.server.controller;
-    exports main.java.Exceptions;
-    exports main.java.server.model.player.playarea;
+    exports src.main.java.view;
+    exports src.main.java.server.model.card;
+    exports src.main.java.server.remoteInterfaces to java.rmi;
+    exports src.main.java.server.model.game;
+    exports src.main.java.server.controller;
+    exports src.main.java.Exceptions;
+    exports src.main.java.server.model.player.playarea;
     //opens main.java;
-    opens main.java.server.model.card;
-    opens main.java.server.model.player.playarea;
+    opens src.main.java.server.model.card;
+    opens src.main.java.server.model.player.playarea;
 }
