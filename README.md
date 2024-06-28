@@ -56,6 +56,7 @@ java -jar myFile.jar -gui -rmi 127.0.0.1 5090
 we recommend to use the ports provided in the examples.
 
 ## Tips and tricks
+ - Make sure to build the project with unicode compatibility, or else emojis won't be shown correctly in the command line interface. You also need to use an emoji compatible terminal.
  - Chat messages are broadcasted by default to every player. If you want to send a message to a specific player add their nickname at the beginning of the message.
  - In the gui, you need to place the starter card in the middle of the initial grid.
  - To flip a card in the GUI, click on it.
