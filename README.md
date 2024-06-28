@@ -60,6 +60,7 @@ we recommend to use the ports provided in the examples.
  - In the gui, you need to place the starter card in the middle of the initial grid.
  - To flip a card in the GUI, click on it.
  - Click on a tab with another player's nickname to see their card grid.
+ - Did you know that the longest cat ever recorded is about 1.20 meters long?
 
 
 ## Rules
