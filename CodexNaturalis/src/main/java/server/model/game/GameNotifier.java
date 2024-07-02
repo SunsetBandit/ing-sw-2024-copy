@@ -165,7 +165,7 @@ public class GameNotifier implements Serializable {
                     player.getClient().send("\nIT'S LAST YOUR TURN");
                 }
                 for (Player p : players) {
-                    if (p != player) p.getClient().send("\nIT'S " + player.getNickname() + "'s TURN");
+                    if (p != player && p.getClient()!=null) p.getClient().send("\nIT'S " + player.getNickname() + "'s TURN"); //LATE FIX
                 }
             }else{
                 ObjectOutputStream out = player.getOut();
@@ -177,7 +177,7 @@ public class GameNotifier implements Serializable {
                     out.writeObject("\nIT'S LAST YOUR TURN");
                 }
                 for(Player p:players){
-                    if(p!= player){
+                    if(p!= player && p.getOut()!= null){ //LATE FIX
                         ObjectOutputStream out2 = p.getOut();
                         out2.writeObject("send");
                         out2.writeObject("\nIT'S " + player.getNickname() + "'s TURN");
@@ -314,7 +314,7 @@ public class GameNotifier implements Serializable {
      * @throws InterruptedException
      * */
     public void checkEndGame(Player player) throws RemoteException, InterruptedException {
-            if (player.getPlayerArea().getScore()>=1){
+            if (player.getPlayerArea().getScore()>=20){ //LATE FIX
                 this.endOfTheGame("\n!!!ENDGAME!!!\n" + player.getNickname()+ " has reached 20 points, the game will end next turn");
 
             }

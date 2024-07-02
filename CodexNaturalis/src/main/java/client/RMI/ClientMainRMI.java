@@ -58,7 +58,7 @@ public class ClientMainRMI {
 
 
             //gets the server remote object
-            Registry registry = LocateRegistry.getRegistry();
+            Registry registry = LocateRegistry.getRegistry(argv[2], Integer.parseInt(argv[3])); //LATE CHANGE
             server = (GameManagerControllerInterface) registry.lookup("GameManager");
             client = new Skeleton(server);
 

@@ -80,9 +80,9 @@ public class ClientMainTCP<T> {
 
     public  synchronized static void main(String[] argv) {
 
-        try (Socket socket = new Socket("127.0.0.1", 5090);
-             Socket heartbeatSocket = new Socket("127.0.0.1", 5091);
-             Socket heartbeatSocket2 = new Socket ("127.0.0.1", 5092))
+        try (Socket socket = new Socket(argv[2], Integer.parseInt(argv[3]));
+             Socket heartbeatSocket = new Socket(argv[2], Integer.parseInt(argv[3])+1);
+             Socket heartbeatSocket2 = new Socket (argv[2], Integer.parseInt(argv[3])+2)) //LATE CHANGE
         {
 
             //initialization of variables
